@@ -3,7 +3,7 @@ import { withClient } from "@/lib/db";
 import { requireActiveSession } from "@/lib/auth";
 import { can, isSalesRep } from "@/lib/rbac";
 import { isValidUuid } from "@/lib/security";
-import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealQuoteDateSql } from "@/lib/utils";
+import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealQuoteDateSql, dealTotalInclGstSql } from "@/lib/utils";
 import { ensureDealSplitsTable, effectiveDealSharesCte } from "@/lib/deal-splits";
 
 export async function GET(request: NextRequest) {
@@ -164,7 +164,7 @@ export async function GET(request: NextRequest) {
           ),
           client.query(
             `WITH ${effectiveDealSharesCte()}
-             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id)::int as count, COALESCE(SUM(d.quoted_price * eds.share_ratio), 0)::numeric as "quotedPrice"
+             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id)::int as count, COALESCE(SUM(${dealTotalInclGstSql("d")} * eds.share_ratio), 0)::numeric as "quotedPrice"
              FROM deals d
              JOIN effective_deal_shares eds ON eds.deal_id = d.id
              WHERE d.tenant_id = $1 AND eds.rep_id = ANY($2::uuid[])

@@ -110,16 +110,25 @@ export async function GET(request: NextRequest) {
       const params: any[] = [...baseParams];
 
       const RNR_COUNT_EXPR = `COALESCE((SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id AND disposition IN ('RNR', 'Ringing No Response', 'Ring No Response')), l.rnr_count, 0)`;
+      const DEMO_SCHEDULED_LEAD_SQL = `(
+        l.status = 'demo_scheduled'
+        OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled')
+      )`;
       const DEMO_DONE_LEAD_SQL = `(
-        l.status = 'demo_done'
-        OR EXISTS (SELECT 1 FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.task_type = 'product_demo' AND st.status = 'completed')
-        OR EXISTS (SELECT 1 FROM call_logs cl WHERE cl.lead_id = l.id AND cl.disposition IN ('Demo Done', 'Demo Completed'))
-        OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_done')
+        (
+          l.status = 'demo_done'
+          OR EXISTS (SELECT 1 FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.task_type = 'product_demo' AND st.status = 'completed')
+          OR EXISTS (SELECT 1 FROM call_logs cl WHERE cl.lead_id = l.id AND cl.disposition IN ('Demo Done', 'Demo Completed'))
+          OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_done')
+        )
+        AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled')
       )`;
 
       if (status && status !== "all") {
         if (status === "interested") {
           conditions.push(`(l.status = 'interested' OR l.is_interested = true)`);
+        } else if (status === "demo_scheduled") {
+          conditions.push(DEMO_SCHEDULED_LEAD_SQL);
         } else if (status === "demo_done") {
           conditions.push(DEMO_DONE_LEAD_SQL);
         } else if (status === "new") {
@@ -259,6 +268,10 @@ export async function GET(request: NextRequest) {
         `SELECT COUNT(id)::int as count FROM leads l WHERE ${statusWhereClause} AND ${DEMO_DONE_LEAD_SQL}`,
         statusBaseParams
       );
+      const demoScheduledLeadsRes = await client.query(
+        `SELECT COUNT(id)::int as count FROM leads l WHERE ${statusWhereClause} AND ${DEMO_SCHEDULED_LEAD_SQL}`,
+        statusBaseParams
+      );
       const rnrBucketCountsRes = await client.query(
         `SELECT
            COUNT(*) FILTER (WHERE ${RNR_COUNT_EXPR} = 1)::int as rnr_1,
@@ -321,6 +334,7 @@ export async function GET(request: NextRequest) {
       });
       stats.new = effectiveNewRnrRes.rows[0]?.pure_new ?? stats.new;
       stats.rnr = effectiveNewRnrRes.rows[0]?.effective_rnr ?? stats.rnr;
+      stats.demo_scheduled = demoScheduledLeadsRes.rows[0]?.count || 0;
       stats.demo_done = demoDoneLeadsRes.rows[0]?.count || 0;
 
       const mappedLeads = leadsRes.rows.map((l) => {

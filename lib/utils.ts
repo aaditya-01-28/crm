@@ -371,8 +371,17 @@ export function interestedCallSql(alias = ""): string {
 }
 
 /**
- * Resolves the display/booking value for a pipeline deal, preferring Final Amount
- * (from linked payment or closed-won dossier) over base quotedPrice.
+ * SQL expression returning a deal's Total Amount Including 18% GST:
+ * prefers the linked payment's final_amount if > 0, otherwise ROUND(quoted_price * 1.18, 2).
+ */
+export function dealTotalInclGstSql(dealAlias = "d"): string {
+  const d = dealAlias ? `${dealAlias}.` : "";
+  return `COALESCE(NULLIF((SELECT p.final_amount FROM payments p WHERE p.deal_id = ${d}id ORDER BY p.created_at DESC LIMIT 1), 0), ROUND(COALESCE(${d}quoted_price, 0) * 1.18, 2))`;
+}
+
+/**
+ * Resolves the display/booking value for a pipeline deal including 18% GST,
+ * preferring Final Amount (from linked payment or closed-won dossier) over base quotedPrice * 1.18.
  */
 export function getDealDisplayAmount(deal: {
   quotedPrice?: string | number | null;
@@ -390,7 +399,8 @@ export function getDealDisplayAmount(deal: {
     } catch {}
   }
 
-  return Number(deal.quotedPrice || 0);
+  const base = Number(deal.quotedPrice || 0);
+  return base > 0 ? Math.round(base * 1.18 * 100) / 100 : 0;
 }
 
 /**

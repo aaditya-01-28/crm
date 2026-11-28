@@ -246,17 +246,17 @@ export async function PATCH(
       }
 
       // Update lead status according to deal stage
-      if (stage === "closed_won" && deal.lead_id) {
+      if (newStage === "closed_won" && deal.lead_id) {
         await client.query("UPDATE leads SET status = 'won', updated_at = NOW() WHERE id = $1 AND tenant_id = $2", [
           deal.lead_id,
           tenantId,
         ]);
-      } else if (stage === "closed_lost" && deal.lead_id) {
+      } else if (newStage === "closed_lost" && deal.lead_id) {
         await client.query("UPDATE leads SET status = 'lost', updated_at = NOW() WHERE id = $1 AND tenant_id = $2", [
           deal.lead_id,
           tenantId,
         ]);
-      } else if (stage === "demo_done" && deal.lead_id) {
+      } else if (newStage === "demo_done" && deal.lead_id) {
         await client.query("UPDATE leads SET status = 'demo_done', updated_at = NOW() WHERE id = $1 AND tenant_id = $2", [
           deal.lead_id,
           tenantId,
@@ -265,12 +265,12 @@ export async function PATCH(
           "UPDATE scheduled_tasks SET status = 'completed', updated_at = NOW() WHERE lead_id = $1 AND tenant_id = $2 AND task_type = 'product_demo' AND status = 'pending'",
           [deal.lead_id, tenantId]
         );
-      } else if (stage === "demo_scheduled" && deal.lead_id) {
+      } else if (newStage === "demo_scheduled" && deal.lead_id) {
         await client.query(
           "UPDATE leads SET status = 'demo_scheduled', updated_at = NOW() WHERE id = $1 AND tenant_id = $2",
           [deal.lead_id, tenantId]
         );
-      } else if ((stage === "quote_sent" || stage === "payment_pending") && deal.lead_id) {
+      } else if ((newStage === "quote_sent" || newStage === "payment_pending") && deal.lead_id) {
         await client.query(
           "UPDATE leads SET status = 'deal_created', updated_at = NOW() WHERE id = $1 AND tenant_id = $2",
           [deal.lead_id, tenantId]

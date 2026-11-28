@@ -343,8 +343,16 @@ export async function POST(request: NextRequest) {
 
             if (searchSuffix.length >= 7) {
               const existingLeadRes = await client.query(
-                `SELECT id, assigned_rep_id as "assignedRepId" FROM leads WHERE tenant_id = $1 AND phone_number LIKE $2 LIMIT 1`,
-                [tenantId, `%${searchSuffix}`]
+                `SELECT id, assigned_rep_id as "assignedRepId"
+                 FROM leads
+                 WHERE tenant_id = $1
+                   AND (
+                     phone_number = $2
+                     OR RIGHT(REGEXP_REPLACE(phone_number, '\\D', '', 'g'), 10) = $3
+                   )
+                 ORDER BY updated_at DESC
+                 LIMIT 1`,
+                [tenantId, phoneNumber, searchSuffix]
               );
 
               if (existingLeadRes.rows.length > 0) {

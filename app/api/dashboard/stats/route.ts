@@ -3,7 +3,7 @@ import { withClient } from "@/lib/db";
 import { normalizeRole, isManagerOrAdmin, isSalesRep } from "@/lib/rbac";
 import { requireActiveSession } from "@/lib/auth";
 import { isValidUuid } from "@/lib/security";
-import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql } from "@/lib/utils";
+import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealTotalInclGstSql } from "@/lib/utils";
 import { ensureDealSplitsTable, effectiveDealSharesCte } from "@/lib/deal-splits";
 
 export async function GET(request: NextRequest) {
@@ -273,8 +273,9 @@ export async function GET(request: NextRequest) {
       const dealWhereClause = targetUserId ? "d.tenant_id = $1 AND d.rep_id = $2" : "d.tenant_id = $1";
       const dealParams = targetUserId ? [tenantId, targetUserId] : [tenantId];
 
+      const dealTotalSql = dealTotalInclGstSql("d");
       const activeDealsRes = await client.query(
-        `SELECT d.id, d.quoted_price as "quotedPrice", d.stage, d.service_type as "serviceType",
+        `SELECT d.id, ${dealTotalSql} as "quotedPrice", d.stage, d.service_type as "serviceType",
                 d.expected_closing_date as "expectedClosingDate",
                 l.company_name as "companyName", l.contact_name as "contactName",
                 u.full_name as "repFullName"
@@ -307,7 +308,7 @@ export async function GET(request: NextRequest) {
             `WITH ${effectiveDealSharesCte()}
              SELECT
                COUNT(DISTINCT CASE WHEN d.stage = 'closed_won' THEN d.id END)::int as "wonDealsCount",
-               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN d.quoted_price * eds.share_ratio ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} * eds.share_ratio ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
                COUNT(DISTINCT CASE WHEN d.stage = 'closed_lost' THEN d.id END)::int as "lostDealsCount"
              FROM deals d
              JOIN effective_deal_shares eds ON eds.deal_id = d.id AND eds.rep_id = $2
@@ -319,7 +320,7 @@ export async function GET(request: NextRequest) {
         : await client.query(
             `SELECT
                COUNT(CASE WHEN d.stage = 'closed_won' THEN 1 END)::int as "wonDealsCount",
-               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN d.quoted_price ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
                COUNT(CASE WHEN d.stage = 'closed_lost' THEN 1 END)::int as "lostDealsCount"
              FROM deals d
              WHERE d.tenant_id = $1
@@ -338,7 +339,7 @@ export async function GET(request: NextRequest) {
             `WITH ${effectiveDealSharesCte()}
              SELECT
                COUNT(DISTINCT CASE WHEN d.stage = 'closed_won' THEN d.id END)::int as "allTimeWonDealsCount",
-               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN d.quoted_price * eds.share_ratio ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} * eds.share_ratio ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
                COUNT(DISTINCT CASE WHEN d.stage = 'closed_lost' THEN d.id END)::int as "allTimeLostDealsCount"
              FROM deals d
              JOIN effective_deal_shares eds ON eds.deal_id = d.id AND eds.rep_id = $2
@@ -348,7 +349,7 @@ export async function GET(request: NextRequest) {
         : await client.query(
             `SELECT
                COUNT(CASE WHEN d.stage = 'closed_won' THEN 1 END)::int as "allTimeWonDealsCount",
-               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN d.quoted_price ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
                COUNT(CASE WHEN d.stage = 'closed_lost' THEN 1 END)::int as "allTimeLostDealsCount"
              FROM deals d
              WHERE d.tenant_id = $1`,
@@ -436,7 +437,7 @@ export async function GET(request: NextRequest) {
       }));
 
       const dealsByStageRes = await client.query(
-        `SELECT d.stage, COUNT(d.id)::int as count, COALESCE(SUM(d.quoted_price), 0)::numeric as value
+        `SELECT d.stage, COUNT(d.id)::int as count, COALESCE(SUM(${dealTotalSql}), 0)::numeric as value
          FROM deals d
          WHERE ${dealWhereClause}
          GROUP BY d.stage`,
@@ -666,7 +667,7 @@ export async function GET(request: NextRequest) {
              GROUP BY rep_id
            ) dd_agg ON u.id = dd_agg.rep_id
            LEFT JOIN (
-             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id) as won_deals, SUM(d.quoted_price * eds.share_ratio) as won_revenue
+             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id) as won_deals, SUM(${dealTotalSql} * eds.share_ratio) as won_revenue
              FROM deals d
              JOIN effective_deal_shares eds ON eds.deal_id = d.id
              WHERE d.tenant_id = $1 AND d.stage = 'closed_won'
@@ -674,7 +675,7 @@ export async function GET(request: NextRequest) {
              GROUP BY eds.rep_id
            ) dl ON u.id = dl.rep_id
            LEFT JOIN (
-             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id) as all_won_deals, SUM(d.quoted_price * eds.share_ratio) as all_won_revenue
+             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id) as all_won_deals, SUM(${dealTotalSql} * eds.share_ratio) as all_won_revenue
              FROM deals d
              JOIN effective_deal_shares eds ON eds.deal_id = d.id
              WHERE d.tenant_id = $1 AND d.stage = 'closed_won'
