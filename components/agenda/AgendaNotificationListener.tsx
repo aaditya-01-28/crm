@@ -132,7 +132,7 @@ export function AgendaNotificationListener() {
     let isCancelled = false;
 
     async function checkReminders() {
-      if (isCancelled) return;
+      if (isCancelled || (typeof document !== "undefined" && document.hidden)) return;
       try {
         const res = await fetch("/api/tasks");
         if (!res.ok) return;
@@ -266,13 +266,18 @@ export function AgendaNotificationListener() {
       }
     }
 
-    // Run immediately on mount, then every 20 seconds
+    // Run immediately on mount, then every 45 seconds (pausing when tab is hidden)
     checkReminders();
-    const interval = setInterval(checkReminders, 20_000);
+    const interval = setInterval(checkReminders, 45_000);
+    const onVisChange = () => {
+      if (!document.hidden) checkReminders();
+    };
+    document.addEventListener("visibilitychange", onVisChange);
 
     return () => {
       isCancelled = true;
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisChange);
     };
   }, []);
 

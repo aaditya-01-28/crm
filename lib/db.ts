@@ -56,6 +56,15 @@ async function ensureCoreSchema(client: PoolClient) {
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_call_target INTEGER DEFAULT 60;`);
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER DEFAULT 1;`);
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS subscription_status VARCHAR(30) DEFAULT 'active';`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS max_users INTEGER DEFAULT 25;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS max_leads INTEGER DEFAULT 50000;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS subscription_expires_at TIMESTAMPTZ;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS brand_logo_url TEXT;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS brand_primary_color VARCHAR(20);`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS whatsapp_pitch_template TEXT;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS support_email VARCHAR(255);`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS billing_notes TEXT;`);
     await client.query(`ALTER TABLE call_logs ADD COLUMN IF NOT EXISTS recording_url TEXT;`);
     await client.query(`ALTER TABLE call_logs ADD COLUMN IF NOT EXISTS log_source TEXT DEFAULT 'dialer_web';`);
     await client.query(`ALTER TABLE call_logs ADD COLUMN IF NOT EXISTS is_interested BOOLEAN DEFAULT NULL;`);
@@ -144,7 +153,15 @@ export async function queryUserById(id: string) {
               u.previous_login_at as "previousLoginAt",
               u.last_login_at as "lastLoginAt",
               o.name as "tenantName",
-              COALESCE(o.is_active, true) as "orgIsActive"
+              COALESCE(o.is_active, true) as "orgIsActive",
+              COALESCE(o.plan_tier, 'internal') as "planTier",
+              COALESCE(o.subscription_status, 'active') as "subscriptionStatus",
+              COALESCE(o.max_users, 25)::int as "maxUsers",
+              o.subscription_expires_at as "subscriptionExpiresAt",
+              o.brand_logo_url as "brandLogoUrl",
+              o.brand_primary_color as "brandPrimaryColor",
+              o.whatsapp_pitch_template as "whatsappPitchTemplate",
+              o.support_email as "supportEmail"
        FROM users u
        JOIN organizations o ON u.tenant_id = o.id
        WHERE u.id = $1 LIMIT 1`,
@@ -164,9 +181,27 @@ export async function queryUserById(id: string) {
       mustChangePassword: Boolean(r.mustChangePassword),
       tokenVersion: Number(r.tokenVersion ?? 1),
       orgIsActive: Boolean(r.orgIsActive ?? true),
+      planTier: r.planTier || "internal",
+      subscriptionStatus: r.subscriptionStatus || "active",
+      maxUsers: Number(r.maxUsers ?? 25),
+      subscriptionExpiresAt: r.subscriptionExpiresAt ? new Date(r.subscriptionExpiresAt).toISOString() : null,
+      brandLogoUrl: r.brandLogoUrl || null,
+      brandPrimaryColor: r.brandPrimaryColor || null,
+      whatsappPitchTemplate: r.whatsappPitchTemplate || null,
+      supportEmail: r.supportEmail || null,
       previousLoginAt: r.previousLoginAt ? new Date(r.previousLoginAt).toISOString() : null,
       lastLoginAt: r.lastLoginAt ? new Date(r.lastLoginAt).toISOString() : null,
-      tenant: { name: r.tenantName },
+      tenant: {
+        name: r.tenantName,
+        planTier: r.planTier || "internal",
+        subscriptionStatus: r.subscriptionStatus || "active",
+        maxUsers: Number(r.maxUsers ?? 25),
+        subscriptionExpiresAt: r.subscriptionExpiresAt ? new Date(r.subscriptionExpiresAt).toISOString() : null,
+        brandLogoUrl: r.brandLogoUrl || null,
+        brandPrimaryColor: r.brandPrimaryColor || null,
+        whatsappPitchTemplate: r.whatsappPitchTemplate || null,
+        supportEmail: r.supportEmail || null,
+      },
     };
   });
 }
@@ -186,6 +221,14 @@ export async function queryUserByEmail(email: string) {
       mustChangePassword: boolean;
       tokenVersion: number;
       orgIsActive: boolean;
+      planTier: string;
+      subscriptionStatus: string;
+      maxUsers: number;
+      subscriptionExpiresAt: Date | null;
+      brandLogoUrl: string | null;
+      brandPrimaryColor: string | null;
+      whatsappPitchTemplate: string | null;
+      supportEmail: string | null;
       previousLoginAt: Date | null;
       lastLoginAt: Date | null;
       tenantName: string;
@@ -196,6 +239,14 @@ export async function queryUserByEmail(email: string) {
               COALESCE(u.must_change_password, false) as "mustChangePassword",
               COALESCE(u.token_version, 1)::int as "tokenVersion",
               COALESCE(o.is_active, true) as "orgIsActive",
+              COALESCE(o.plan_tier, 'internal') as "planTier",
+              COALESCE(o.subscription_status, 'active') as "subscriptionStatus",
+              COALESCE(o.max_users, 25)::int as "maxUsers",
+              o.subscription_expires_at as "subscriptionExpiresAt",
+              o.brand_logo_url as "brandLogoUrl",
+              o.brand_primary_color as "brandPrimaryColor",
+              o.whatsapp_pitch_template as "whatsappPitchTemplate",
+              o.support_email as "supportEmail",
               u.previous_login_at as "previousLoginAt",
               u.last_login_at as "lastLoginAt", o.name as "tenantName"
        FROM users u
@@ -220,10 +271,26 @@ export async function queryUserByEmail(email: string) {
       mustChangePassword: Boolean(r.mustChangePassword),
       tokenVersion: Number(r.tokenVersion ?? 1),
       orgIsActive: Boolean(r.orgIsActive ?? true),
+      planTier: r.planTier || "internal",
+      subscriptionStatus: r.subscriptionStatus || "active",
+      maxUsers: Number(r.maxUsers ?? 25),
+      subscriptionExpiresAt: r.subscriptionExpiresAt ? new Date(r.subscriptionExpiresAt).toISOString() : null,
+      brandLogoUrl: r.brandLogoUrl || null,
+      brandPrimaryColor: r.brandPrimaryColor || null,
+      whatsappPitchTemplate: r.whatsappPitchTemplate || null,
+      supportEmail: r.supportEmail || null,
       previousLoginAt: r.previousLoginAt ? new Date(r.previousLoginAt).toISOString() : null,
       lastLoginAt: r.lastLoginAt ? new Date(r.lastLoginAt).toISOString() : null,
       tenant: {
         name: r.tenantName,
+        planTier: r.planTier || "internal",
+        subscriptionStatus: r.subscriptionStatus || "active",
+        maxUsers: Number(r.maxUsers ?? 25),
+        subscriptionExpiresAt: r.subscriptionExpiresAt ? new Date(r.subscriptionExpiresAt).toISOString() : null,
+        brandLogoUrl: r.brandLogoUrl || null,
+        brandPrimaryColor: r.brandPrimaryColor || null,
+        whatsappPitchTemplate: r.whatsappPitchTemplate || null,
+        supportEmail: r.supportEmail || null,
       },
     };
   });

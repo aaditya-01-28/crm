@@ -7,6 +7,7 @@ import {
   setAuthCookies,
 } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/security";
+import { isPlatformOwnerEmail, isSubscriptionActive } from "@/lib/plans";
 
 export async function POST(request: NextRequest) {
   try {
@@ -40,9 +41,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!user.orgIsActive) {
+    const subCheck = isSubscriptionActive({
+      orgIsActive: user.orgIsActive,
+      subscriptionStatus: user.subscriptionStatus,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
+    });
+    if (!subCheck.active) {
       return NextResponse.json(
-        { error: "This organization workspace has been suspended. Please contact Textora Support." },
+        { error: subCheck.reason || "This organization workspace has been suspended. Please contact support." },
         { status: 403 }
       );
     }
@@ -104,6 +110,8 @@ export async function POST(request: NextRequest) {
         email: user.email,
         role: user.role,
         tenantName: user.tenant.name,
+        tenant: user.tenant,
+        isPlatformOwner: isPlatformOwnerEmail(user.email),
         avatarUrl: user.avatarUrl ?? null,
         mustChangePassword,
         lastLoginAt: previousLoginTimestamp,

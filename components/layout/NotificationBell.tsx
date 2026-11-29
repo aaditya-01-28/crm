@@ -82,8 +82,21 @@ export function NotificationBell() {
 
   useEffect(() => {
     fetchTasks();
-    const interval = setInterval(fetchTasks, 20_000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (typeof document === "undefined" || !document.hidden) {
+        fetchTasks();
+      }
+    }, 45_000);
+    const onVisChange = () => {
+      if (!document.hidden) {
+        fetchTasks();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisChange);
+    };
   }, []);
 
   // Close dropdown on click outside

@@ -3,12 +3,26 @@
 import { createContext, useContext } from "react";
 import { isManagerOrAdmin, isAdmin, normalizeRole } from "@/lib/rbac";
 
+export interface TenantBrandingInfo {
+  name: string;
+  planTier?: string;
+  subscriptionStatus?: string;
+  maxUsers?: number;
+  subscriptionExpiresAt?: string | null;
+  brandLogoUrl?: string | null;
+  brandPrimaryColor?: string | null;
+  whatsappPitchTemplate?: string | null;
+  supportEmail?: string | null;
+}
+
 interface SessionContextValue {
   role: string;
   userId: string;
   userName?: string;
   userEmail?: string;
   userPhone?: string;
+  isPlatformOwner?: boolean;
+  tenant?: TenantBrandingInfo;
 }
 
 const SessionContext = createContext<SessionContextValue>({
@@ -17,6 +31,8 @@ const SessionContext = createContext<SessionContextValue>({
   userName: "User",
   userEmail: "",
   userPhone: "",
+  isPlatformOwner: false,
+  tenant: { name: "Textora Engage" },
 });
 
 export function SessionProvider({
@@ -25,6 +41,8 @@ export function SessionProvider({
   userName,
   userEmail,
   userPhone,
+  isPlatformOwner,
+  tenant,
   children,
 }: {
   role: string;
@@ -32,6 +50,8 @@ export function SessionProvider({
   userName?: string;
   userEmail?: string;
   userPhone?: string;
+  isPlatformOwner?: boolean;
+  tenant?: TenantBrandingInfo;
   children: React.ReactNode;
 }) {
   return (
@@ -42,6 +62,8 @@ export function SessionProvider({
         userName: userName || "User",
         userEmail: userEmail || "",
         userPhone: userPhone || "",
+        isPlatformOwner: Boolean(isPlatformOwner),
+        tenant: tenant || { name: "Textora Engage" },
       }}
     >
       {children}

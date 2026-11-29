@@ -2,6 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { withClient } from "@/lib/db";
+import { isSubscriptionActive } from "@/lib/plans";
 
 const rawSecret =
   process.env.JWT_SECRET ||
@@ -42,6 +43,8 @@ export interface SessionDbState {
   isActive: boolean;
   tokenVersion: number;
   orgIsActive: boolean;
+  subscriptionStatus?: string | null;
+  subscriptionExpiresAt?: string | Date | null;
   mustChangePassword?: boolean;
 }
 
@@ -96,7 +99,15 @@ export function validateSessionRecord(
   session: JWTPayload,
   dbUser: SessionDbState | null
 ): JWTPayload | null {
-  if (!dbUser || !dbUser.isActive || !dbUser.orgIsActive) {
+  if (!dbUser || !dbUser.isActive) {
+    return null;
+  }
+  const subCheck = isSubscriptionActive({
+    orgIsActive: dbUser.orgIsActive,
+    subscriptionStatus: dbUser.subscriptionStatus,
+    subscriptionExpiresAt: dbUser.subscriptionExpiresAt,
+  });
+  if (!subCheck.active) {
     return null;
   }
   const sessionTokenVersion = typeof session.tokenVersion === "number" ? session.tokenVersion : 1;
@@ -158,7 +169,9 @@ export async function requireActiveSession(
                 u.is_active as "isActive",
                 COALESCE(u.token_version, 1)::int as "tokenVersion",
                 COALESCE(u.must_change_password, false) as "mustChangePassword",
-                COALESCE(o.is_active, true) as "orgIsActive"
+                COALESCE(o.is_active, true) as "orgIsActive",
+                COALESCE(o.subscription_status, 'active') as "subscriptionStatus",
+                o.subscription_expires_at as "subscriptionExpiresAt"
          FROM users u
          JOIN organizations o ON u.tenant_id = o.id
          WHERE u.id = $1
