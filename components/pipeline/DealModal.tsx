@@ -1076,14 +1076,14 @@ export function DealModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-2xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto border border-gray-100 flex flex-col relative">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto border border-[var(--border-hairline)] flex flex-col relative">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white/95 backdrop-blur-xs z-20">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-hairline)] sticky top-0 bg-white/95 backdrop-blur-xs z-20">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-gray-200 transition"
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] transition"
               title="Close modal (Esc)"
               aria-label="Close modal"
             >
@@ -1091,7 +1091,7 @@ export function DealModal({
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-gray-900 text-lg">
+                <h3 className="font-bold text-[var(--text-primary)] text-lg">
                   {isEdit
                     ? canEdit
                       ? "Edit Deal Pipeline"
@@ -1110,7 +1110,7 @@ export function DealModal({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 {isEdit
                   ? canEdit
                     ? "Modify commercial values, package stages, or manage pipeline details."
@@ -1122,7 +1122,7 @@ export function DealModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 transition hidden sm:inline-flex"
+            className="text-[var(--text-muted)] hover:text-[var(--text-secondary)] p-1.5 rounded-lg hover:bg-[var(--bg-surface-2)] transition hidden sm:inline-flex"
             title="Close (Esc)"
           >
             <X className="w-5 h-5" />
@@ -1131,11 +1131,11 @@ export function DealModal({
 
         <div className="p-6 space-y-6">
           {/* Section 1: Customer Identification & Auto-Fill */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-4">
+          <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Search className="w-4 h-4 text-emerald-600" />
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
                   Customer & Lead Search
                 </h4>
               </div>
@@ -1174,16 +1174,16 @@ export function DealModal({
                   }}
                   disabled={!canEdit}
                   placeholder="Type name, company, or phone number to auto-fill..."
-                  className="w-full pl-9 pr-8 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs font-medium disabled:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                  className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface-1)] border border-slate-300 rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                 />
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-3" />
                 {isSearching ? (
                   <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin absolute right-3 top-3" />
                 ) : leadSearch ? (
                   <button
                     type="button"
                     onClick={handleClearLead}
-                    className="text-gray-400 hover:text-gray-600 absolute right-3 top-3"
+                    className="text-[var(--text-muted)] hover:text-[var(--text-secondary)] absolute right-3 top-3"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1192,10 +1192,10 @@ export function DealModal({
 
               {/* Suggestions Dropdown */}
               {showLeadDrop && (
-                <div className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-xl shadow-xl z-30 mt-1 max-h-64 overflow-y-auto divide-y divide-gray-100">
+                <div className="absolute top-full left-0 right-0 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl shadow-xl z-30 mt-1 max-h-64 overflow-y-auto divide-y divide-[var(--border-hairline)]">
                   {leadOptions.length > 0 ? (
                     <>
-                      <div className="px-3 py-1.5 bg-gray-50 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                      <div className="px-3 py-1.5 bg-[var(--bg-surface-2)] text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
                         Matching Leads ({leadOptions.length}) - Click to auto-fill
                       </div>
                       {leadOptions.map((l) => (
@@ -1206,26 +1206,26 @@ export function DealModal({
                           className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/70 transition flex items-center justify-between group"
                         >
                           <div>
-                            <p className="font-semibold text-sm text-gray-900 group-hover:text-emerald-700">
+                            <p className="font-semibold text-sm text-[var(--text-primary)] group-hover:text-emerald-700">
                               {l.companyName || l.contactName || "Unnamed Lead"}
                             </p>
-                            <p className="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
+                            <p className="text-xs text-[var(--text-muted)] flex items-center gap-2 mt-0.5">
                               <span className="font-mono text-emerald-700 font-medium">
                                 📞 {l.phoneNumber}
                               </span>
                               {l.contactName && l.companyName && (
-                                <span className="text-gray-400">• {l.contactName}</span>
+                                <span className="text-[var(--text-muted)]">• {l.contactName}</span>
                               )}
                               {l.businessVertical && (
-                                <span className="bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded text-[10px]">
+                                <span className="bg-[var(--bg-surface-2)] text-[var(--text-secondary)] px-1.5 py-0.2 rounded text-[10px]">
                                   {l.businessVertical}
                                 </span>
                               )}
                             </p>
                             {l.serviceType && (
-                              <p className="text-[11px] text-gray-400 mt-0.5 truncate max-w-sm">
+                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate max-w-sm">
                                 Interested in:{" "}
-                                <span className="text-gray-600">{l.serviceType}</span>
+                                <span className="text-[var(--text-secondary)]">{l.serviceType}</span>
                               </p>
                             )}
                           </div>
@@ -1237,13 +1237,13 @@ export function DealModal({
                     </>
                   ) : (
                     <div className="p-4 text-center">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-[var(--text-muted)]">
                         No leads found matching &ldquo;{leadSearch}&rdquo;
                       </p>
                     </div>
                   )}
 
-                  <div className="p-2 bg-gray-50">
+                  <div className="p-2 bg-[var(--bg-surface-2)]">
                     <button
                       type="button"
                       onClick={handleCreateAsNewCustomer}
@@ -1258,15 +1258,15 @@ export function DealModal({
             </div>
 
             {/* Customer Details Inputs */}
-            <div className="pt-2 border-t border-slate-200">
-              <p className="text-[11px] font-semibold text-slate-600 mb-2.5 flex items-center gap-1">
-                <User className="w-3.5 h-3.5 text-slate-400" />
+            <div className="pt-2 border-t border-[var(--border-hairline)]">
+              <p className="text-[11px] font-semibold text-[var(--text-secondary)] mb-2.5 flex items-center gap-1">
+                <User className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 Customer Dossier Details {leadId && "(Editable for this deal)"}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                     Phone Number <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -1277,14 +1277,14 @@ export function DealModal({
                       placeholder="e.g. 9876543210"
                       required
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
-                    <Phone className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+                    <Phone className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                     Contact Person Name
                   </label>
                   <div className="relative">
@@ -1294,14 +1294,14 @@ export function DealModal({
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="e.g. Dr. Rajesh Sharma"
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
-                    <User className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+                    <User className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                     Company / Organization
                   </label>
                   <div className="relative">
@@ -1311,14 +1311,14 @@ export function DealModal({
                       onChange={(e) => setCompanyName(e.target.value)}
                       placeholder="e.g. Apex Health Diagnostic"
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
-                    <Building2 className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+                    <Building2 className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                     Address / Location / City
                   </label>
                   <div className="relative">
@@ -1328,9 +1328,9 @@ export function DealModal({
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="e.g. Indiranagar, Bangalore"
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
-                    <MapPin className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+                    <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
                 </div>
               </div>
@@ -1358,7 +1358,7 @@ export function DealModal({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
                   <Tag className="w-3.5 h-3.5 text-emerald-600" />
                   Deal Commercials & Pipeline Stage
                   {commercials.length > 1 && (
@@ -1367,7 +1367,7 @@ export function DealModal({
                     </span>
                   )}
                 </h4>
-                <p className="text-[11px] text-gray-500 mt-0.5">
+                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                   Fields change dynamically based on the selected pipeline stage.
                 </p>
               </div>
@@ -1377,7 +1377,7 @@ export function DealModal({
                 (s) => !commercials.map((c) => c.serviceType).includes(s)
               ) && (
                 <div className="hidden sm:flex items-center gap-1 text-[11px]">
-                  <span className="text-gray-400">Quick add:</span>
+                  <span className="text-[var(--text-muted)]">Quick add:</span>
                   {selectedServices
                     .filter((s) => !commercials.map((c) => c.serviceType).includes(s))
                     .map((s) => (
@@ -1403,15 +1403,15 @@ export function DealModal({
                 return (
                   <div
                     key={idx}
-                    className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4 shadow-2xs relative transition-all"
+                    className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-4 shadow-2xs relative transition-all"
                   >
                     {/* Header: Package Number, Service badge & Remove */}
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                    <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5">
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">
                           {idx + 1}
                         </span>
-                        <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                        <h5 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wide">
                           Commercial Package #{idx + 1}
                         </h5>
                         <span className="text-[11px] font-semibold text-emerald-900 bg-emerald-100/90 border border-emerald-300 px-2.5 py-0.5 rounded-full">
@@ -1436,7 +1436,7 @@ export function DealModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {/* Pipeline Stage Dropdown */}
                       <div>
-                        <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                        <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                           Pipeline Stage <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
@@ -1444,7 +1444,7 @@ export function DealModal({
                             value={item.stage}
                             onChange={(e) => updateCommercial(idx, "stage", e.target.value)}
                             disabled={!canEdit}
-                            className="w-full pl-9 pr-3 py-2 bg-white border-2 border-emerald-600/40 focus:border-emerald-600 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-gray-900 cursor-pointer shadow-2xs disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed disabled:border-gray-300"
+                            className="w-full pl-9 pr-3 py-2 bg-[var(--bg-surface-1)] border-2 border-emerald-600/40 focus:border-emerald-600 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-[var(--text-primary)] cursor-pointer shadow-2xs disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:border-gray-300"
                           >
                             {STAGES.map((s) => (
                               <option key={s.value} value={s.value}>
@@ -1458,14 +1458,14 @@ export function DealModal({
 
                       {/* Respective Service Selection */}
                       <div>
-                        <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                        <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                           Respective Service Interest <span className="text-rose-500">*</span>
                         </label>
                         <select
                           value={item.serviceType}
                           onChange={(e) => updateCommercial(idx, "serviceType", e.target.value)}
                           disabled={!canEdit}
-                          className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-gray-800 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                          className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                         >
                           {selectedServices.length > 0 && (
                             <optgroup label="Selected Interested Services">
@@ -1506,7 +1506,7 @@ export function DealModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Demo Date & Time <span className="text-rose-500">*</span>
                             </label>
                             <DateTime12hInput
@@ -1518,7 +1518,7 @@ export function DealModal({
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Meeting Link (Google Meet / Zoom URL)
                             </label>
                             <input
@@ -1527,12 +1527,12 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "meetingLink", e.target.value)}
                               placeholder="https://meet.google.com/abc-defg-hij"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 font-mono text-gray-800 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 font-mono text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Key Decision Maker / Attendee
                             </label>
                             <input
@@ -1541,12 +1541,12 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "decisionMakerName", e.target.value)}
                               placeholder="e.g. Dr. Rajesh Sharma (Director)"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Target Credits / Volume Discussed
                             </label>
                             <input
@@ -1555,13 +1555,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "quantity", e.target.value)}
                               placeholder="e.g. 50000"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                          <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                             Demo Agenda & Features to Demonstrate
                           </label>
                           <textarea
@@ -1573,7 +1573,7 @@ export function DealModal({
                             rows={2}
                             placeholder="WhatsApp Business API walkthrough, template approvals, auto-reply chatbot, CRM integration..."
                             disabled={!canEdit}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 resize-none text-gray-800 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 resize-none text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                           />
                         </div>
                       </div>
@@ -1594,7 +1594,7 @@ export function DealModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               When to Contact Back for Update? <span className="text-rose-500">*</span>
                             </label>
                             <DateTime12hInput
@@ -1609,14 +1609,14 @@ export function DealModal({
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Follow-Up Channel
                             </label>
                             <select
                               value={item.followupChannel || "phone"}
                               onChange={(e) => updateCommercial(idx, "followupChannel", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="phone">📞 Phone Call</option>
                               <option value="whatsapp">💬 WhatsApp Message</option>
@@ -1625,7 +1625,7 @@ export function DealModal({
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Credits / Volume Discussed <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1635,28 +1635,75 @@ export function DealModal({
                               placeholder="e.g. 25000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
-                              Estimated Budget / Quoted Price (₹) <span className="text-rose-500">*</span>
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
+                              Original Amount (₹ Base) <span className="text-rose-500">*</span>
                             </label>
                             <input
                               type="number"
-                              value={item.quotedPrice}
-                              onChange={(e) => updateCommercial(idx, "quotedPrice", e.target.value)}
+                              step="0.01"
+                              value={item.originalAmount || item.quotedPrice || ""}
+                              onChange={(e) => {
+                                const orig = e.target.value;
+                                const num = parseFloat(orig) || 0;
+                                const tax = (num * 0.18).toFixed(2);
+                                const tdsVal = parseFloat(item.tds || "0") || 0;
+                                const finalVal = Math.max(0, num + parseFloat(tax) - tdsVal).toFixed(2);
+                                updateCommercial(idx, "originalAmount", orig);
+                                updateCommercial(idx, "quotedPrice", orig);
+                                updateCommercial(idx, "taxAmount", tax);
+                                updateCommercial(idx, "finalAmount", finalVal);
+                              }}
                               placeholder="e.g. 15000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
+                              GST Amount (₹ 18%)
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={item.taxAmount ?? (parseFloat(item.originalAmount || item.quotedPrice || "0") * 0.18).toFixed(2)}
+                              onChange={(e) => {
+                                const tax = e.target.value;
+                                const orig = parseFloat(item.originalAmount || item.quotedPrice || "0") || 0;
+                                const tdsVal = parseFloat(item.tds || "0") || 0;
+                                const finalVal = Math.max(0, orig + (parseFloat(tax) || 0) - tdsVal).toFixed(2);
+                                updateCommercial(idx, "taxAmount", tax);
+                                updateCommercial(idx, "finalAmount", finalVal);
+                              }}
+                              disabled={!canEdit}
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-xs font-semibold text-teal-900 mb-1 block">
+                              Final Amount (Incl. GST) <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={item.finalAmount ?? (parseFloat(item.originalAmount || item.quotedPrice || "0") * 1.18).toFixed(2)}
+                              onChange={(e) => updateCommercial(idx, "finalAmount", e.target.value)}
+                              required
+                              disabled={!canEdit}
+                              className="w-full px-3 py-2 bg-teal-100/70 border border-teal-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 font-mono font-bold text-teal-950 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                          <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                             Client Feedback & Discussion Points During Demo
                           </label>
                           <textarea
@@ -1668,7 +1715,7 @@ export function DealModal({
                             rows={2}
                             placeholder="Client positive on WhatsApp API, asked to share formal quote for 25k credits with SLA details..."
                             disabled={!canEdit}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 resize-none text-gray-800 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500 resize-none text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                           />
                         </div>
                       </div>
@@ -1689,7 +1736,7 @@ export function DealModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Services Quantity (Credits) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1699,12 +1746,12 @@ export function DealModal({
                               placeholder="e.g. 50000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Original Amount (₹ Base) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1725,12 +1772,12 @@ export function DealModal({
                               placeholder="e.g. 25000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Tax Amount (₹ 18% GST) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1746,12 +1793,12 @@ export function DealModal({
                                 updateCommercial(idx, "finalAmount", finalVal);
                               }}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               TDS (₹ Deducted if any)
                             </label>
                             <input
@@ -1767,7 +1814,7 @@ export function DealModal({
                                 updateCommercial(idx, "finalAmount", finalVal);
                               }}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -1782,12 +1829,12 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "finalAmount", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-amber-100/70 border border-amber-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-950 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-amber-100/70 border border-amber-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-950 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Quotation Sent Date <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1796,12 +1843,12 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "quoteSentDate", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Quote Validity / Expected Close Date
                             </label>
                             <input
@@ -1809,12 +1856,12 @@ export function DealModal({
                               value={item.closingDate}
                               onChange={(e) => updateCommercial(idx, "closingDate", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           <div className="sm:col-span-2">
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Contact Back Date for Update <span className="text-rose-500">*</span>
                             </label>
                             <DateTime12hInput
@@ -1830,7 +1877,7 @@ export function DealModal({
                         </div>
 
                         <div>
-                          <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                          <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                             Quotation Terms & Negotiation Notes
                           </label>
                           <textarea
@@ -1839,7 +1886,7 @@ export function DealModal({
                             rows={2}
                             placeholder="Official quote PDF sent on WhatsApp/Email. Promised volume pricing 26p/WA message if closed this week..."
                             disabled={!canEdit}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 resize-none text-gray-800 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 resize-none text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                           />
                         </div>
                       </div>
@@ -1860,7 +1907,7 @@ export function DealModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Services Quantity (Credits) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1869,12 +1916,12 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "quantity", e.target.value)}
                               placeholder="e.g. 50000"
                               required
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-mono"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-mono"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Original Amount (₹ Base) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1883,19 +1930,19 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "quotedPrice", e.target.value)}
                               placeholder="e.g. 20000"
                               required
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-mono"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-mono"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Expected Payment Mode <span className="text-rose-500">*</span>
                             </label>
                             <select
                               value={item.paymentMode || "UPI / QR"}
                               onChange={(e) => updateCommercial(idx, "paymentMode", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="UPI / QR">UPI / QR Code</option>
                               <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT / RTGS)</option>
@@ -1906,7 +1953,7 @@ export function DealModal({
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                            <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                               Payment Due Date <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -1914,7 +1961,7 @@ export function DealModal({
                               value={item.closingDate || new Date().toISOString().split("T")[0]}
                               onChange={(e) => updateCommercial(idx, "closingDate", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
                         </div>
@@ -1922,14 +1969,14 @@ export function DealModal({
                         {/* GST breakdown */}
                         <div className="bg-white/90 border border-orange-200 rounded-lg p-2.5 flex items-center justify-between text-xs">
                           <div>
-                            <span className="text-gray-500">Base:</span>{" "}
-                            <strong className="text-gray-800">
+                            <span className="text-[var(--text-muted)]">Base:</span>{" "}
+                            <strong className="text-[var(--text-primary)]">
                               ₹{parseFloat(item.quotedPrice || "0").toLocaleString("en-IN")}
                             </strong>
                           </div>
                           <div>
-                            <span className="text-gray-500">+ 18% GST:</span>{" "}
-                            <strong className="text-gray-800">
+                            <span className="text-[var(--text-muted)]">+ 18% GST:</span>{" "}
+                            <strong className="text-[var(--text-primary)]">
                               ₹{(parseFloat(item.quotedPrice || "0") * 0.18).toLocaleString("en-IN")}
                             </strong>
                           </div>
@@ -1942,7 +1989,7 @@ export function DealModal({
                         </div>
 
                         <div>
-                          <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                          <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                             Payment Follow-up / Release Remarks
                           </label>
                           <textarea
@@ -1950,7 +1997,7 @@ export function DealModal({
                             onChange={(e) => updateCommercial(idx, "notes", e.target.value)}
                             rows={2}
                             placeholder="Proforma invoice shared. Finance person confirmed NEFT will be initiated by 2 PM..."
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 resize-none text-gray-800"
+                            className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-500 resize-none text-[var(--text-primary)]"
                           />
                         </div>
                       </div>
@@ -1988,7 +2035,7 @@ export function DealModal({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           {/* 1. Executive Name */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Executive Name
                             </label>
                             <input
@@ -1996,13 +2043,13 @@ export function DealModal({
                               value={item.executiveName ?? (isEdit ? (deal?.rep?.fullName || "") : (currentUser?.fullName || ""))}
                               onChange={(e) => updateCommercial(idx, "executiveName", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 2. *Executive Email ID */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               *Executive Email ID <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2011,13 +2058,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "executiveEmail", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 3. Date */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Date <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2026,13 +2073,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "wonDate", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 4. User Type */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               User Type <span className="text-rose-500">*</span>
                             </label>
                             <select
@@ -2042,7 +2089,7 @@ export function DealModal({
                                 updateCommercial(idx, "userType", e.target.value);
                               }}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="new_user">New User</option>
                               <option value="existing_user">Existing User (Top-up)</option>
@@ -2052,14 +2099,14 @@ export function DealModal({
 
                           {/* 5. Payment Mode */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Payment Mode <span className="text-rose-500">*</span>
                             </label>
                             <select
                               value={item.paymentMode || "Bank Transfer (NEFT/RTGS)"}
                               onChange={(e) => updateCommercial(idx, "paymentMode", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT / RTGS)</option>
                               <option value="UPI / QR">UPI / QR Code</option>
@@ -2072,7 +2119,7 @@ export function DealModal({
 
                           {/* 6. Product Name */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Product Name <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2082,13 +2129,13 @@ export function DealModal({
                               placeholder="e.g. WhatsApp API / Bulk SMS"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 7. Credits to be Added */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Credits to be Added <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2101,13 +2148,13 @@ export function DealModal({
                               placeholder="e.g. 50000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 8. User ID */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               User ID (Portal / Client Account ID) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2120,13 +2167,13 @@ export function DealModal({
                               placeholder="e.g. TXT_99021 or client portal username"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-emerald-900 font-bold disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-emerald-900 font-bold disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 9. Customer Company Name */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Customer Company Name
                             </label>
                             <input
@@ -2135,13 +2182,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "customerCompanyName", e.target.value)}
                               placeholder="Company name"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 10. Customer Name */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Customer Name
                             </label>
                             <input
@@ -2150,13 +2197,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "customerName", e.target.value)}
                               placeholder="Customer contact person"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 11. Customer Contact Number */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Customer Contact Number <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2166,13 +2213,13 @@ export function DealModal({
                               required
                               placeholder="e.g. 9876543210"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 12. Customer Email ID */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Customer Email ID <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2185,13 +2232,13 @@ export function DealModal({
                               required
                               placeholder="billing@customercompany.com"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 13. Product Descriptions */}
                           <div className="sm:col-span-2">
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Product Descriptions
                             </label>
                             <textarea
@@ -2199,13 +2246,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "productDescription", e.target.value)}
                               rows={2}
                               placeholder="Detailed package specs, rate per message (e.g. 0.28/WA), green tick setup, DLT template registration included..."
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 resize-none text-gray-800"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 resize-none text-[var(--text-primary)]"
                             />
                           </div>
 
                           {/* 14. Original Amount */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Original Amount (₹ Base) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2225,13 +2272,13 @@ export function DealModal({
                               placeholder="e.g. 50000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 15. Tax Amount */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Tax Amount (₹ 18% GST)
                             </label>
                             <input
@@ -2246,13 +2293,13 @@ export function DealModal({
                                 updateCommercial(idx, "finalAmount", finalVal);
                               }}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-slate-50 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-2)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 16. TDS */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               TDS (₹ Deducted if any)
                             </label>
                             <input
@@ -2268,13 +2315,13 @@ export function DealModal({
                               }}
                               placeholder="0"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 17. Final Amount */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Final Amount (₹ Total Received) <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2283,13 +2330,13 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "finalAmount", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-emerald-50/80 border border-emerald-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-emerald-900 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-emerald-50/80 border border-emerald-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-emerald-900 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 18. GSTIN Number */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               GSTIN Number (Optional)
                             </label>
                             <input
@@ -2302,13 +2349,13 @@ export function DealModal({
                               placeholder="29AAAAA0000A1Z5"
                               maxLength={15}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
                           {/* 19. Payment Screenshot */}
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Payment Screenshot / UTR Reference <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -2318,32 +2365,32 @@ export function DealModal({
                               placeholder="Paste UTR / Bank Ref or upload image link"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
                         </div>
 
                         {/* 2-Rep Percentage Split Allocation (on Primary Package) */}
                         {idx === 0 && (
-                          <div className="bg-white border border-emerald-200 rounded-xl p-3.5 space-y-3 text-xs">
+                          <div className="bg-[var(--bg-surface-1)] border border-emerald-200 rounded-xl p-3.5 space-y-3 text-xs">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                               <div>
-                                <p className="font-bold text-gray-800">
+                                <p className="font-bold text-[var(--text-primary)]">
                                   Split Deal Revenue Between 2 Reps?
                                 </p>
-                                <p className="text-[11px] text-gray-500">
+                                <p className="text-[11px] text-[var(--text-muted)]">
                                   Upon Ops Approval, deal & percentage revenue reflect on both reps&apos; dashboards and EOD reports.
                                 </p>
                               </div>
-                              <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-lg w-fit shrink-0">
+                              <div className="flex items-center gap-1.5 bg-[var(--bg-surface-2)] p-1 rounded-lg w-fit shrink-0">
                                 <button
                                   type="button"
                                   disabled={!canEdit}
                                   onClick={() => setIsSplitDeal(false)}
                                   className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                                     !isSplitDeal
-                                      ? "bg-white text-emerald-700 shadow-2xs"
-                                      : "text-gray-500 hover:text-gray-700"
+                                      ? "bg-[var(--bg-surface-1)] text-emerald-700 shadow-2xs"
+                                      : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                                   }`}
                                 >
                                   No (100%)
@@ -2360,7 +2407,7 @@ export function DealModal({
                                   className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                                     isSplitDeal
                                       ? "bg-emerald-600 text-white shadow-2xs"
-                                      : "text-gray-500 hover:text-gray-700"
+                                      : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                                   }`}
                                 >
                                   Yes (Split %)
@@ -2371,14 +2418,14 @@ export function DealModal({
                             {isSplitDeal && (
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-100">
                                 <div className="space-y-1.5">
-                                  <label className="font-semibold text-gray-700 block">
+                                  <label className="font-semibold text-[var(--text-secondary)] block">
                                     1st Rep (Primary Owner)
                                   </label>
                                   <select
                                     value={primaryRepId}
                                     onChange={(e) => setPrimaryRepId(e.target.value)}
                                     disabled={!canEdit}
-                                    className="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                                    className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
                                   >
                                     <option value="">Select Primary Rep...</option>
                                     {teamMembers.map((m) => (
@@ -2388,7 +2435,7 @@ export function DealModal({
                                     ))}
                                   </select>
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[11px] text-gray-500">Share %:</span>
+                                    <span className="text-[11px] text-[var(--text-muted)]">Share %:</span>
                                     <input
                                       type="number"
                                       min="1"
@@ -2417,14 +2464,14 @@ export function DealModal({
                                 </div>
 
                                 <div className="space-y-1.5">
-                                  <label className="font-semibold text-gray-700 block">
+                                  <label className="font-semibold text-[var(--text-secondary)] block">
                                     2nd Rep (Split Partner) <span className="text-rose-500">*</span>
                                   </label>
                                   <select
                                     value={partnerRepId}
                                     onChange={(e) => setPartnerRepId(e.target.value)}
                                     disabled={!canEdit}
-                                    className="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                                    className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
                                   >
                                     <option value="">Select Split Partner...</option>
                                     {teamMembers
@@ -2436,7 +2483,7 @@ export function DealModal({
                                       ))}
                                   </select>
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[11px] text-gray-500">Share %:</span>
+                                    <span className="text-[11px] text-[var(--text-muted)]">Share %:</span>
                                     <input
                                       type="number"
                                       min="1"
@@ -2509,7 +2556,7 @@ export function DealModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Primary Lost Reason <span className="text-rose-500">*</span>
                             </label>
                             <select
@@ -2517,7 +2564,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "lostReason", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 font-medium disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="Chose Competitor">Chose Competitor</option>
                               <option value="Budget / Pricing Mismatch">Budget / Pricing Mismatch</option>
@@ -2531,7 +2578,7 @@ export function DealModal({
 
                           {item.lostReason === "Chose Competitor" && (
                             <div>
-                              <label className="font-semibold text-gray-700 mb-1 block">
+                              <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                                 Competitor Name
                               </label>
                               <input
@@ -2539,13 +2586,13 @@ export function DealModal({
                                 value={item.competitorName || ""}
                                 onChange={(e) => updateCommercial(idx, "competitorName", e.target.value)}
                                 placeholder="e.g. Gupshup, Wati, Aisensy, Kaleyra"
-                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500"
+                                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500"
                               />
                             </div>
                           )}
 
                           <div>
-                            <label className="font-semibold text-gray-700 mb-1 block">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                               Future Re-contact / Renewal Date (Optional)
                             </label>
                             <input
@@ -2553,16 +2600,16 @@ export function DealModal({
                               value={item.recontactDate || ""}
                               onChange={(e) => updateCommercial(idx, "recontactDate", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
-                            <p className="text-[10px] text-gray-500 mt-0.5">
+                            <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
                               Follow up when their competitor annual contract is up for renewal.
                             </p>
                           </div>
                         </div>
 
                         <div>
-                          <label className="font-semibold text-gray-700 mb-1 block">
+                          <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
                             Lost Remarks & Customer Feedback
                           </label>
                           <textarea
@@ -2574,7 +2621,7 @@ export function DealModal({
                             rows={2}
                             placeholder="Feedback shared by client, what pricing or feature they got elsewhere, or key takeaways..."
                             disabled={!canEdit}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 resize-none text-gray-800 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 resize-none text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                           />
                         </div>
                       </div>
@@ -2599,7 +2646,7 @@ export function DealModal({
 
               {/* Commercials Summary Badge */}
               {commercials.length > 1 && (
-                <div className="text-xs font-medium text-slate-700 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between sm:justify-start gap-3">
+                <div className="text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface-2)] px-3 py-2 rounded-xl border border-[var(--border-hairline)] flex items-center justify-between sm:justify-start gap-3">
                   <span>
                     Packages: <strong>{commercials.length}</strong>
                   </span>
@@ -2622,7 +2669,7 @@ export function DealModal({
         </div>
 
         {/* Modal Actions Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/80 sticky bottom-0 z-20">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-2)] sticky bottom-0 z-20">
           <div className="flex items-center gap-3">
             {isEdit && canDelete && (
               <button
@@ -2637,7 +2684,7 @@ export function DealModal({
               </button>
             )}
 
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-[var(--text-muted)]">
               {leadId ? (
                 <span className="text-emerald-700 font-medium">
                   Linked to existing lead ({leadId.slice(0, 8)}...)
@@ -2652,7 +2699,7 @@ export function DealModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-white font-medium transition"
+              className="px-4 py-2 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-1)] font-medium transition"
             >
               {isEdit && !canEdit ? "Close" : "Cancel"}
             </button>
@@ -2688,16 +2735,16 @@ export function DealModal({
         {/* Delete Confirmation Dialog */}
         {showDeleteConfirm && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 backdrop-blur-2xs animate-in fade-in duration-150">
-            <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
+            <div className="bg-[var(--bg-surface-1)] rounded-xl shadow-2xl max-w-sm w-full p-5 border border-[var(--border-hairline)] space-y-4">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                   <Trash2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">
+                  <h4 className="text-sm font-bold text-[var(--text-primary)]">
                     Delete Deal from Pipeline?
                   </h4>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
                     Are you sure you want to delete this deal for{" "}
                     <strong>{companyName || contactName || "this customer"}</strong>?
                     This will remove the deal and its metrics permanently from the pipeline.
@@ -2705,12 +2752,12 @@ export function DealModal({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(false)}
                   disabled={deleting}
-                  className="px-3 py-1.5 text-xs text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 font-medium transition"
+                  className="px-3 py-1.5 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] font-medium transition"
                 >
                   Cancel
                 </button>

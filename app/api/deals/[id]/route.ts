@@ -175,14 +175,12 @@ export async function PATCH(
         newNotes = JSON.stringify({
           ...existingDossier,
           ...(newStage === "quote_sent"
-            ? {
-                quoteSentDate: body.quoteSentDate ?? existingDossier.quoteSentDate ?? getISTDateString(),
-                originalAmount: baseAmt,
-                taxAmount: taxAmt,
-                tds: tdsAmt,
-                finalAmount: finalAmt,
-              }
+            ? { quoteSentDate: body.quoteSentDate ?? existingDossier.quoteSentDate ?? getISTDateString() }
             : {}),
+          originalAmount: baseAmt,
+          taxAmount: taxAmt,
+          tds: tdsAmt,
+          finalAmount: finalAmt,
           contactBackDate: body.contactBackDate ?? existingDossier.contactBackDate ?? null,
           followupChannel: body.followupChannel ?? existingDossier.followupChannel ?? null,
           notes: closingNotes ?? body.demoFeedback ?? existingDossier.notes ?? null,
