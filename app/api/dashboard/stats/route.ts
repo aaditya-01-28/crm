@@ -371,7 +371,7 @@ export async function GET(request: NextRequest) {
       const wonDealsRes = targetUserId
         ? await client.query(
             `WITH ${effectiveDealSharesCte()}
-             SELECT d.id, (d.quoted_price * eds.share_ratio) as "quotedPrice", d.stage, d.service_type as "serviceType",
+             SELECT d.id, (${dealTotalSql} * eds.share_ratio) as "quotedPrice", d.stage, d.service_type as "serviceType",
                     ${closeDateSql} as "closedAt", d.created_at as "createdAt",
                     eds.percentage as "splitPercentage", eds.is_split as "isSplit",
                     l.id as "leadId", l.company_name as "companyName", l.contact_name as "contactName",
@@ -396,7 +396,7 @@ export async function GET(request: NextRequest) {
             [tenantId, targetUserId]
           )
         : await client.query(
-            `SELECT d.id, d.quoted_price as "quotedPrice", d.stage, d.service_type as "serviceType",
+            `SELECT d.id, ${dealTotalSql} as "quotedPrice", d.stage, d.service_type as "serviceType",
                     ${closeDateSql} as "closedAt", d.created_at as "createdAt",
                     100.0 as "splitPercentage", false as "isSplit",
                     l.id as "leadId", l.company_name as "companyName", l.contact_name as "contactName",

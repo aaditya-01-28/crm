@@ -167,11 +167,21 @@ export async function PATCH(
           decisionMakerName: body.decisionMakerName ?? existingDossier.decisionMakerName ?? null,
           notes: closingNotes ?? body.demoNotes ?? existingDossier.notes ?? null,
         });
-      } else if ((newStage === "demo_done" || newStage === "quote_sent") && (body.contactBackDate || body.followupChannel || body.quoteSentDate || closingNotes !== undefined)) {
+      } else if ((newStage === "demo_done" || newStage === "quote_sent") && (body.contactBackDate || body.followupChannel || body.quoteSentDate || body.finalAmount !== undefined || closingNotes !== undefined)) {
+        const baseAmt = body.originalAmount ?? newPrice;
+        const taxAmt = body.taxAmount ?? existingDossier.taxAmount ?? (Number(baseAmt || 0) * 0.18).toFixed(2);
+        const tdsAmt = body.tds ?? existingDossier.tds ?? "0";
+        const finalAmt = body.finalAmount ?? existingDossier.finalAmount ?? (Number(baseAmt || 0) + Number(taxAmt || 0) - Number(tdsAmt || 0)).toFixed(2);
         newNotes = JSON.stringify({
           ...existingDossier,
           ...(newStage === "quote_sent"
-            ? { quoteSentDate: body.quoteSentDate ?? existingDossier.quoteSentDate ?? getISTDateString() }
+            ? {
+                quoteSentDate: body.quoteSentDate ?? existingDossier.quoteSentDate ?? getISTDateString(),
+                originalAmount: baseAmt,
+                taxAmount: taxAmt,
+                tds: tdsAmt,
+                finalAmount: finalAmt,
+              }
             : {}),
           contactBackDate: body.contactBackDate ?? existingDossier.contactBackDate ?? null,
           followupChannel: body.followupChannel ?? existingDossier.followupChannel ?? null,

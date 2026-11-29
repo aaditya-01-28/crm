@@ -317,7 +317,7 @@ export function DealModal({
 
   // Multi-service State (Top-level customer interested services)
   const [selectedServices, setSelectedServices] = useState<string[]>(
-    deal?.serviceType ? parseServices(deal.serviceType) : ["WhatsApp API"]
+    deal?.serviceType ? parseServices(deal.serviceType) : ["WhatsApp API (Meta - Marketing)"]
   );
 
   // Dynamic Array of Deal Commercials & Pipeline Stages
@@ -643,10 +643,10 @@ export function DealModal({
     setAddress("");
     setCustomerHistory(null);
     setTouchedFields(new Set());
-    setSelectedServices(["WhatsApp API"]);
+    setSelectedServices(["WhatsApp API (Meta - Marketing)"]);
     setCommercials([
       {
-        serviceType: "WhatsApp API",
+        serviceType: "WhatsApp API (Meta - Marketing)",
         quantity: "0",
         quotedPrice: "0",
         stage: "quote_sent",
@@ -919,7 +919,11 @@ export function DealModal({
             stage: firstC.stage,
             splitConfig: splitPayload,
             closingNotes: firstC.notes || firstC.demoNotes || firstC.demoFeedback || firstC.lostRemarks || null,
-            quotedPrice: parseFloat(firstC.quotedPrice) || 0,
+            quotedPrice: parseFloat(firstC.originalAmount || firstC.quotedPrice) || 0,
+            originalAmount: firstC.originalAmount || firstC.quotedPrice,
+            taxAmount: firstC.taxAmount,
+            tds: firstC.tds,
+            finalAmount: firstC.finalAmount,
             expectedClosingDate:
               firstC.stage === "closed_won" && firstC.wonDate
                 ? firstC.wonDate
@@ -1701,16 +1705,84 @@ export function DealModal({
 
                           <div>
                             <label className="text-xs font-semibold text-gray-700 mb-1 block">
-                              Quoted Amount (₹ INR) <span className="text-rose-500">*</span>
+                              Original Amount (₹ Base) <span className="text-rose-500">*</span>
                             </label>
                             <input
                               type="number"
-                              value={item.quotedPrice}
-                              onChange={(e) => updateCommercial(idx, "quotedPrice", e.target.value)}
+                              step="0.01"
+                              value={item.originalAmount || item.quotedPrice || ""}
+                              onChange={(e) => {
+                                const orig = e.target.value;
+                                const num = parseFloat(orig) || 0;
+                                const tax = (num * 0.18).toFixed(2);
+                                const tdsVal = parseFloat(item.tds || "0") || 0;
+                                const finalVal = Math.max(0, num + parseFloat(tax) - tdsVal).toFixed(2);
+                                updateCommercial(idx, "originalAmount", orig);
+                                updateCommercial(idx, "quotedPrice", orig);
+                                updateCommercial(idx, "taxAmount", tax);
+                                updateCommercial(idx, "finalAmount", finalVal);
+                              }}
                               placeholder="e.g. 25000"
                               required
                               disabled={!canEdit}
                               className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                              Tax Amount (₹ 18% GST) <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={item.taxAmount ?? (parseFloat(item.originalAmount || item.quotedPrice || "0") * 0.18).toFixed(2)}
+                              onChange={(e) => {
+                                const tax = e.target.value;
+                                const orig = parseFloat(item.originalAmount || item.quotedPrice || "0") || 0;
+                                const tdsVal = parseFloat(item.tds || "0") || 0;
+                                const finalVal = Math.max(0, orig + (parseFloat(tax) || 0) - tdsVal).toFixed(2);
+                                updateCommercial(idx, "taxAmount", tax);
+                                updateCommercial(idx, "finalAmount", finalVal);
+                              }}
+                              disabled={!canEdit}
+                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                              TDS (₹ Deducted if any)
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={item.tds || "0"}
+                              onChange={(e) => {
+                                const tdsVal = e.target.value;
+                                const orig = parseFloat(item.originalAmount || item.quotedPrice || "0") || 0;
+                                const tax = parseFloat(item.taxAmount ?? (orig * 0.18).toFixed(2)) || 0;
+                                const finalVal = Math.max(0, orig + tax - (parseFloat(tdsVal) || 0)).toFixed(2);
+                                updateCommercial(idx, "tds", tdsVal);
+                                updateCommercial(idx, "finalAmount", finalVal);
+                              }}
+                              disabled={!canEdit}
+                              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-xs font-semibold text-amber-900 mb-1 block">
+                              Final Amount (Incl. Tax - TDS) <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={item.finalAmount ?? (parseFloat(item.originalAmount || item.quotedPrice || "0") * 1.18).toFixed(2)}
+                              onChange={(e) => updateCommercial(idx, "finalAmount", e.target.value)}
+                              required
+                              disabled={!canEdit}
+                              className="w-full px-3 py-2 bg-amber-100/70 border border-amber-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-950 disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed"
                             />
                           </div>
 

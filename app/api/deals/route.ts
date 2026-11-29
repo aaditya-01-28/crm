@@ -443,10 +443,20 @@ export async function POST(request: NextRequest) {
             decisionMakerName: item.decisionMakerName,
             notes: item.closingNotes || item.demoNotes || null,
           });
-        } else if ((item.stage === "demo_done" || item.stage === "quote_sent") && (item.contactBackDate || item.followupChannel || item.quoteSentDate)) {
+        } else if ((item.stage === "demo_done" || item.stage === "quote_sent") && (item.contactBackDate || item.followupChannel || item.quoteSentDate || item.finalAmount !== undefined)) {
+          const baseAmt = item.originalAmount ?? item.quotedPrice ?? 0;
+          const taxAmt = item.taxAmount ?? (Number(baseAmt || 0) * 0.18).toFixed(2);
+          const tdsAmt = item.tds ?? "0";
+          const finalAmt = item.finalAmount ?? (Number(baseAmt || 0) + Number(taxAmt || 0) - Number(tdsAmt || 0)).toFixed(2);
           closingNotesToStore = JSON.stringify({
             ...(item.stage === "quote_sent"
-              ? { quoteSentDate: item.quoteSentDate || getISTDateString() }
+              ? {
+                  quoteSentDate: item.quoteSentDate || getISTDateString(),
+                  originalAmount: baseAmt,
+                  taxAmount: taxAmt,
+                  tds: tdsAmt,
+                  finalAmount: finalAmt,
+                }
               : {}),
             contactBackDate: item.contactBackDate,
             followupChannel: item.followupChannel,
