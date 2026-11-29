@@ -43,10 +43,13 @@ import {
   parseServices,
 } from "@/lib/utils";
 import { MultiServiceSelect } from "@/components/common/MultiServiceSelect";
+import { sanitizeExternalUrl } from "@/lib/url-safety";
 import { MultiLanguageSelect } from "@/components/common/MultiLanguageSelect";
+import { DateTime12hInput } from "@/components/common/DateTime12hInput";
 import { AudioRecordingPlayer } from "@/components/calls/AudioRecordingPlayer";
 import { toast } from "sonner";
 import { useCanAssignLeads, useIsAdmin, useSession } from "@/components/layout/SessionProvider";
+import { isManagerOrAdmin } from "@/lib/rbac";
 
 interface LeadDetailModalProps {
   leadId: string;
@@ -90,6 +93,128 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
   // Delete lead state (Level 3 Super Admin only)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const canEditLogs = isManagerOrAdmin(role);
+
+  const isoToLocalInput = (iso: string | null | undefined) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  // Delete timeline log state (Level 3 Super Admin only)
+  const [confirmDeleteLogId, setConfirmDeleteLogId] = useState<string | null>(null);
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
+
+  // Edit timeline / task log state (Level 2 Manager & Level 3 Super Admin)
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editLogDisposition, setEditLogDisposition] = useState("");
+  const [editLogRemark, setEditLogRemark] = useState("");
+  const [editLogScheduledTime, setEditLogScheduledTime] = useState("");
+  const [editLogCallTime, setEditLogCallTime] = useState("");
+  const [savingEditLog, setSavingEditLog] = useState(false);
+
+  const startEditingItem = (opts: {
+    id: string;
+    disposition?: string;
+    remark?: string | null;
+    scheduledTime?: string | null;
+    callTime?: string | null;
+  }) => {
+    setConfirmDeleteLogId(null);
+    setEditingItemId(opts.id);
+    setEditLogDisposition(opts.disposition || "");
+    setEditLogRemark(opts.remark || "");
+    setEditLogScheduledTime(isoToLocalInput(opts.scheduledTime));
+    setEditLogCallTime(isoToLocalInput(opts.callTime));
+  };
+
+  const handleSaveEditedLog = async (payload: {
+    callLogIds?: string[];
+    stageHistoryIds?: string[];
+    taskIds?: string[];
+    includeDisposition?: boolean;
+    includeCallTime?: boolean;
+  }) => {
+    setSavingEditLog(true);
+    try {
+      const body: Record<string, any> = {
+        callLogIds: payload.callLogIds || [],
+        stageHistoryIds: payload.stageHistoryIds || [],
+        taskIds: payload.taskIds || [],
+        remark: editLogRemark,
+        scheduledTime: editLogScheduledTime ? toUtcIsoString(editLogScheduledTime) : null,
+      };
+      if (payload.includeDisposition && editLogDisposition) {
+        body.disposition = editLogDisposition;
+      }
+      if (payload.includeCallTime && editLogCallTime) {
+        body.callTimestamp = toUtcIsoString(editLogCallTime);
+      }
+
+      const res = await fetch(`/api/leads/${leadId}/timeline/edit`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to update log entry");
+      }
+      toast.success("Log updated & synced across Agenda and Reports ✅");
+      setEditingItemId(null);
+      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["call-logs"] });
+      queryClient.invalidateQueries({ queryKey: ["eod-reports"] });
+      onLeadUpdated?.();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update log");
+    } finally {
+      setSavingEditLog(false);
+    }
+  };
+
+  const handleDeleteTimelineItem = async (item: {
+    id: string;
+    sourceRefs: {
+      callLogIds: string[];
+      stageHistoryIds: string[];
+      revertTaskIds: string[];
+      deleteTaskIds: string[];
+      dealIds: string[];
+      isDemoDone: boolean;
+    };
+  }) => {
+    setDeletingLogId(item.id);
+    try {
+      const res = await fetch(`/api/leads/${leadId}/timeline/delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item.sourceRefs),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete log entry");
+      }
+      toast.success("Activity log deleted & reports updated");
+      setConfirmDeleteLogId(null);
+      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["call-logs"] });
+      queryClient.invalidateQueries({ queryKey: ["eod-reports"] });
+      onLeadUpdated?.();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete log entry");
+    } finally {
+      setDeletingLogId(null);
+    }
+  };
 
   const handleDeleteLead = async () => {
     setIsDeleting(true);
@@ -146,14 +271,17 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
   const [editCompanyName, setEditCompanyName] = useState("");
   const [editVertical, setEditVertical] = useState("");
   const [editAddress, setEditAddress] = useState("");
+  const [editSecondaryPhone, setEditSecondaryPhone] = useState("");
+  const [editSecondaryPhoneType, setEditSecondaryPhoneType] = useState<"both" | "call" | "whatsapp">("both");
   const [editServices, setEditServices] = useState<string[]>([]);
   const [editLanguages, setEditLanguages] = useState<string[]>([]);
   const [editAssignedRepId, setEditAssignedRepId] = useState("");
   const [savingInfo, setSavingInfo] = useState(false);
   const [isDialing, setIsDialing] = useState(false);
 
-  async function handlePushToDial() {
+  async function handlePushToDial(targetPhone?: string) {
     if (!lead) return;
+    const dialNumber = targetPhone || lead.phoneNumber;
     setIsDialing(true);
     try {
       const res = await fetch("/api/telephony/push-to-dial", {
@@ -161,7 +289,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           leadId: lead.id,
-          phoneNumber: lead.phoneNumber,
+          phoneNumber: dialNumber,
           contactName: lead.contactName,
           companyName: lead.companyName,
         }),
@@ -172,7 +300,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         setIsDialing(false);
         return;
       }
-      toast.success(`📲 Dial command sent to your paired phone for ${lead.phoneNumber}!`);
+      toast.success(`📲 Dial command sent to your paired phone for ${dialNumber}!`);
       setTimeout(() => setIsDialing(false), 5000);
     } catch {
       toast.error("Network error triggering call");
@@ -186,6 +314,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
       setEditCompanyName(lead.companyName || "");
       setEditVertical(lead.businessVertical || "");
       setEditAddress((lead.customMetadata as any)?.address || "");
+      setEditSecondaryPhone((lead.customMetadata as any)?.secondaryPhone || "");
+      setEditSecondaryPhoneType((lead.customMetadata as any)?.secondaryPhoneType || "both");
       setEditServices(lead.serviceType ? parseServices(lead.serviceType) : []);
       setEditLanguages(lead.preferredLanguage ? lead.preferredLanguage.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
       setEditAssignedRepId(lead.assignedRep?.id || "");
@@ -235,6 +365,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           companyName: editCompanyName.trim() || null,
           businessVertical: editVertical.trim() || null,
           address: editAddress.trim() || null,
+          secondaryPhone: editSecondaryPhone.replace(/\D/g, "").slice(-10) || null,
+          secondaryPhoneType: editSecondaryPhoneType,
           serviceType: editServices.join(", ") || null,
           preferredLanguage: editLanguages.join(", ") || null,
           ...(canAssign ? { assignedRepId: editAssignedRepId || null } : {}),
@@ -368,6 +500,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
       scheduledTime?: string | null;
       logSource?: string | null;
       isInterested?: boolean;
+      sourceRefs: {
+        callLogIds: string[];
+        stageHistoryIds: string[];
+        revertTaskIds: string[];
+        deleteTaskIds: string[];
+        dealIds: string[];
+        isDemoDone: boolean;
+      };
     }> = [];
 
     // 1. Stage History records (from persistent lead_stage_history table)
@@ -411,8 +551,16 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           repName: h.rep?.fullName || "Representative",
           notes: h.notes,
           meetingLink: meta?.meetingLink || null,
-          scheduledTime: meta?.demoDatetime || meta?.callbackDatetime || null,
+          scheduledTime: meta?.demoDatetime || meta?.callbackDatetime || meta?.retryTime || meta?.scheduledTime || meta?.demoDate || null,
           isInterested: Boolean(meta?.isInterested),
+          sourceRefs: {
+            callLogIds: [],
+            stageHistoryIds: [h.id],
+            revertTaskIds: [],
+            deleteTaskIds: [],
+            dealIds: [],
+            isDemoDone: h.stageName === "Demo Done" || h.stageName === "Demo Completed",
+          },
         });
       });
     }
@@ -434,6 +582,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             notes: t.notes,
             meetingLink: t.meetingLink,
             scheduledTime: t.scheduledTime,
+            sourceRefs: {
+              callLogIds: [],
+              stageHistoryIds: [],
+              revertTaskIds: [],
+              deleteTaskIds: [t.id],
+              dealIds: [],
+              isDemoDone: false,
+            },
           });
 
           // If completed, Demo Done event
@@ -448,6 +604,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               title: "Product Demo Completed",
               repName: t.rep?.fullName,
               notes: t.notes || "Product demo conducted and completed.",
+              sourceRefs: {
+                callLogIds: [],
+                stageHistoryIds: [],
+                revertTaskIds: [t.id],
+                deleteTaskIds: [],
+                dealIds: [],
+                isDemoDone: true,
+              },
             });
           }
         } else if (t.taskType === "callback") {
@@ -462,6 +626,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             repName: t.rep?.fullName,
             notes: t.notes,
             scheduledTime: t.scheduledTime,
+            sourceRefs: {
+              callLogIds: [],
+              stageHistoryIds: [],
+              revertTaskIds: [],
+              deleteTaskIds: [t.id],
+              dealIds: [],
+              isDemoDone: false,
+            },
           });
         }
       });
@@ -491,6 +663,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             title: `Deal Stage: ${stageLabel}`,
             repName: d.rep?.fullName,
             notes: d.closingNotes || `${d.serviceType} (${d.quantity} credits / units)`,
+            sourceRefs: {
+              callLogIds: [],
+              stageHistoryIds: [],
+              revertTaskIds: [],
+              deleteTaskIds: [],
+              dealIds: [d.id],
+              isDemoDone: false,
+            },
           });
         }
       });
@@ -541,6 +721,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           recordingUrl: log.recordingUrl,
           logSource: log.logSource,
           isInterested: Boolean(log.isInterested),
+          sourceRefs: {
+            callLogIds: [log.id],
+            stageHistoryIds: [],
+            revertTaskIds: [],
+            deleteTaskIds: [],
+            dealIds: [],
+            isDemoDone: log.disposition === "Demo Done" || log.disposition === "Demo Completed",
+          },
         });
       });
     }
@@ -632,8 +820,28 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         if (item.type === "call" && itemTime < new Date(prev.timestamp).getTime()) {
           prev.timestamp = item.timestamp;
         }
+
+        // Merge sourceRefs so deleting this merged card removes all companion records
+        prev.sourceRefs = {
+          callLogIds: Array.from(new Set([...prev.sourceRefs.callLogIds, ...item.sourceRefs.callLogIds])),
+          stageHistoryIds: Array.from(new Set([...prev.sourceRefs.stageHistoryIds, ...item.sourceRefs.stageHistoryIds])),
+          revertTaskIds: Array.from(new Set([...prev.sourceRefs.revertTaskIds, ...item.sourceRefs.revertTaskIds])),
+          deleteTaskIds: Array.from(new Set([...prev.sourceRefs.deleteTaskIds, ...item.sourceRefs.deleteTaskIds])),
+          dealIds: Array.from(new Set([...prev.sourceRefs.dealIds, ...item.sourceRefs.dealIds])),
+          isDemoDone: prev.sourceRefs.isDemoDone || item.sourceRefs.isDemoDone,
+        };
       } else {
-        deduped.push({ ...item });
+        deduped.push({
+          ...item,
+          sourceRefs: {
+            callLogIds: [...item.sourceRefs.callLogIds],
+            stageHistoryIds: [...item.sourceRefs.stageHistoryIds],
+            revertTaskIds: [...item.sourceRefs.revertTaskIds],
+            deleteTaskIds: [...item.sourceRefs.deleteTaskIds],
+            dealIds: [...item.sourceRefs.dealIds],
+            isDemoDone: item.sourceRefs.isDemoDone,
+          },
+        });
       }
     });
 
@@ -746,7 +954,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           <div className="flex items-center gap-3 mt-4 pt-4 border-t border-slate-800/80">
             <button
               type="button"
-              onClick={handlePushToDial}
+              onClick={() => handlePushToDial()}
               disabled={isDialing}
               className="flex-1 flex items-center justify-center gap-2 bg-[#00c853] hover:bg-[#00b248] text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm cursor-pointer disabled:opacity-60"
               title="Dispatches call directly to your paired Textora Dialer mobile phone"
@@ -768,13 +976,58 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               WhatsApp Pitch
             </a>
           </div>
+
+          {/* Secondary / Alternate Call & WhatsApp Number */}
+          {(lead.customMetadata as any)?.secondaryPhone && (
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
+              <div className="flex items-center gap-2 text-slate-300">
+                <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="font-semibold text-white">
+                  2nd Number: {(lead.customMetadata as any).secondaryPhone}
+                </span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 uppercase">
+                  {(lead.customMetadata as any).secondaryPhoneType === "call"
+                    ? "Call Only"
+                    : (lead.customMetadata as any).secondaryPhoneType === "whatsapp"
+                    ? "WhatsApp Only"
+                    : "Call & WA"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {(lead.customMetadata as any).secondaryPhoneType !== "whatsapp" && (
+                  <button
+                    type="button"
+                    onClick={() => handlePushToDial((lead.customMetadata as any).secondaryPhone)}
+                    disabled={isDialing}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
+                  >
+                    <Smartphone className="w-3 h-3" />
+                    Call 2nd
+                  </button>
+                )}
+                {(lead.customMetadata as any).secondaryPhoneType !== "call" && (
+                  <a
+                    href={buildWALink((lead.customMetadata as any).secondaryPhone, WA_PITCH)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold flex items-center gap-1 transition"
+                  >
+                    <MessageCircle className="w-3 h-3" />
+                    WA 2nd
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
+        {/* Scrollable Content Below Header (Edit Info Form, Status Bar, Tabs & History) */}
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         {/* Inline Edit Form if isEditingInfo is true */}
         {isEditingInfo && (
           <form
             onSubmit={handleSaveInfo}
-            className="bg-emerald-50/90 border-b border-emerald-200 p-4 space-y-3 animate-in fade-in duration-150"
+            className="bg-emerald-50/90 border-b border-emerald-200 p-4 space-y-3 shrink-0 animate-in fade-in duration-150"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-emerald-950 uppercase tracking-wide">
@@ -840,6 +1093,34 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   placeholder="e.g. Indiranagar, Bangalore"
                   className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                  Alternate / 2nd Number (Call or WhatsApp)
+                </label>
+                <input
+                  type="tel"
+                  value={editSecondaryPhone}
+                  onChange={(e) => setEditSecondaryPhone(e.target.value)}
+                  placeholder="10-digit alternate number"
+                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                  2nd Number Usage
+                </label>
+                <select
+                  value={editSecondaryPhoneType}
+                  onChange={(e) => setEditSecondaryPhoneType(e.target.value as "both" | "call" | "whatsapp")}
+                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                >
+                  <option value="both">Call &amp; WhatsApp</option>
+                  <option value="call">Call Only</option>
+                  <option value="whatsapp">WhatsApp Only</option>
+                </select>
               </div>
 
               <div className="sm:col-span-2">
@@ -984,7 +1265,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-gray-200 px-6 bg-white gap-6">
+        <div className="flex border-b border-gray-200 px-6 bg-white gap-6 sticky top-0 z-10 shrink-0">
           <button
             onClick={() => setActiveTab("timeline")}
             className={cn(
@@ -1024,7 +1305,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         </div>
 
         {/* Tab Content Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="p-6 space-y-6">
           {/* TAB 1: Interaction Timeline */}
           {activeTab === "timeline" && (
             <div className="space-y-4">
@@ -1110,6 +1391,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         { value: "Already Using Our Service", label: "Using Our Service", compatible: false },
                         { value: "RNR", label: "RNR", compatible: false },
                         { value: "Not Interested", label: "Not Interested", compatible: false },
+                        { value: "Invalid", label: "Invalid Number", compatible: false },
                       ].map((opt) => {
                         const isSelected =
                           opt.value === "Interested"
@@ -1129,7 +1411,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                 } else {
                                   // Turn on Interested; clear incompatible single-select options
                                   setIsInterested(true);
-                                  const incompatible = ["RNR", "Not Interested", "Already Using Our Service"];
+                                  const incompatible = ["RNR", "Not Interested", "Invalid", "Already Using Our Service"];
                                   if (incompatible.includes(disposition) || disposition === "Connected") {
                                     setDisposition("Interested");
                                   }
@@ -1176,11 +1458,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           (Optional if client hasn&apos;t confirmed)
                         </span>
                       </div>
-                      <input
-                        type="datetime-local"
+                      <DateTime12hInput
                         value={callbackDatetime}
-                        onChange={(e) => setCallbackDatetime(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900"
+                        onChange={setCallbackDatetime}
                       />
                       <p className="text-[11px] text-gray-500">
                         💡 If left blank, this callback will still appear in your Follow-Up agenda and reminders so you won&apos;t miss it.
@@ -1201,11 +1481,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             (Optional if client hasn&apos;t confirmed)
                           </span>
                         </div>
-                        <input
-                          type="datetime-local"
+                        <DateTime12hInput
                           value={demoDatetime}
-                          onChange={(e) => setDemoDatetime(e.target.value)}
-                          className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 text-gray-900"
+                          onChange={setDemoDatetime}
                         />
                         <p className="text-[11px] text-gray-500 mt-1">
                           💡 If left blank, this demo reminder will still appear in your Follow-Up agenda so you won&apos;t miss it.
@@ -1253,11 +1531,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           (Optional closing callback)
                         </span>
                       </div>
-                      <input
-                        type="datetime-local"
+                      <DateTime12hInput
                         value={callbackDatetime}
-                        onChange={(e) => setCallbackDatetime(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 text-gray-900"
+                        onChange={setCallbackDatetime}
                       />
                       <p className="text-[11px] text-gray-500">
                         💡 A follow-up task will be added to your Agenda so you never miss calling back to close the deal.
@@ -1374,27 +1650,235 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-gray-400 shrink-0">
-                            {formatDateTime(item.timestamp)}
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs text-gray-400">
+                              {formatDateTime(item.timestamp)}
+                            </span>
+                            {canEditLogs && (item.sourceRefs.callLogIds.length > 0 || item.sourceRefs.stageHistoryIds.length > 0 || item.sourceRefs.deleteTaskIds.length > 0) && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  editingItemId === item.id
+                                    ? setEditingItemId(null)
+                                    : startEditingItem({
+                                        id: item.id,
+                                        disposition: item.badge,
+                                        remark: item.notes,
+                                        scheduledTime: item.scheduledTime,
+                                        callTime: item.sourceRefs.callLogIds.length > 0 ? item.timestamp : null,
+                                      })
+                                }
+                                title="Edit log / scheduled time (Level 2 & 3)"
+                                className="p-1 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {isLevel3Admin && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConfirmDeleteLogId(
+                                    confirmDeleteLogId === item.id ? null : item.id
+                                  )
+                                }
+                                disabled={deletingLogId === item.id}
+                                title="Delete log entry (Level 3 Super Admin only)"
+                                className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
 
-                        {/* Meeting Link for Demo Scheduled */}
-                        {item.meetingLink && (
-                          <div className="flex items-center gap-1.5 text-xs bg-purple-50/80 border border-purple-200 px-3 py-1.5 rounded-lg text-purple-800">
-                            <Video className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                            <span className="font-semibold shrink-0">Meeting Link:</span>
-                            <a
-                              href={item.meetingLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-purple-700 hover:text-purple-900 underline truncate inline-flex items-center gap-1"
-                            >
-                              {item.meetingLink}
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                            </a>
+                        {canEditLogs && editingItemId === item.id && (
+                          <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5 text-xs">
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-emerald-900">
+                                Edit Log Details (Level 2 &amp; 3)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEditingItemId(null)}
+                                className="text-gray-400 hover:text-gray-600"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            {(item.sourceRefs.callLogIds.length > 0 || item.sourceRefs.stageHistoryIds.length > 0) && (
+                              <div>
+                                <label className="text-[11px] font-semibold text-gray-700 block mb-1">
+                                  Outcome / Disposition
+                                </label>
+                                <select
+                                  value={editLogDisposition}
+                                  onChange={(e) => setEditLogDisposition(e.target.value)}
+                                  className="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 outline-none focus:ring-2 focus:ring-emerald-500"
+                                >
+                                  {[
+                                    "Interested",
+                                    "Connected",
+                                    "Callback",
+                                    "Demo Scheduled",
+                                    "Demo Done",
+                                    "Future Requirement",
+                                    "RNR",
+                                    "Not Interested",
+                                    "Invalid",
+                                    "Already Using Our Service",
+                                    "Already Purchased or Using Other Company Service",
+                                  ].map((opt) => (
+                                    <option key={opt} value={opt}>
+                                      {opt}
+                                    </option>
+                                  ))}
+                                  {editLogDisposition &&
+                                    ![
+                                      "Interested",
+                                      "Connected",
+                                      "Callback",
+                                      "Demo Scheduled",
+                                      "Demo Done",
+                                      "Future Requirement",
+                                      "RNR",
+                                      "Not Interested",
+                                      "Invalid",
+                                      "Already Using Our Service",
+                                      "Already Purchased or Using Other Company Service",
+                                    ].includes(editLogDisposition) && (
+                                      <option value={editLogDisposition}>{editLogDisposition}</option>
+                                    )}
+                                </select>
+                              </div>
+                            )}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-[11px] font-semibold text-gray-700">
+                                  Scheduled Meeting / Callback Time (12h AM/PM)
+                                </label>
+                                {editLogScheduledTime && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditLogScheduledTime("")}
+                                    className="text-[10px] text-rose-600 hover:underline font-medium"
+                                  >
+                                    Clear time
+                                  </button>
+                                )}
+                              </div>
+                              <DateTime12hInput
+                                value={editLogScheduledTime}
+                                onChange={setEditLogScheduledTime}
+                              />
+                            </div>
+                            {item.sourceRefs.callLogIds.length > 0 && (
+                              <div>
+                                <label className="text-[11px] font-semibold text-gray-700 block mb-1">
+                                  Call Logged Time (12h AM/PM)
+                                </label>
+                                <DateTime12hInput
+                                  value={editLogCallTime}
+                                  onChange={setEditLogCallTime}
+                                />
+                              </div>
+                            )}
+                            <div>
+                              <label className="text-[11px] font-semibold text-gray-700 block mb-1">
+                                Notes / Remark
+                              </label>
+                              <textarea
+                                rows={2}
+                                value={editLogRemark}
+                                onChange={(e) => setEditLogRemark(e.target.value)}
+                                className="w-full p-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                              />
+                            </div>
+                            <div className="flex justify-end gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setEditingItemId(null)}
+                                disabled={savingEditLog}
+                                className="px-3 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 font-medium"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleSaveEditedLog({
+                                    callLogIds: item.sourceRefs.callLogIds,
+                                    stageHistoryIds: item.sourceRefs.stageHistoryIds,
+                                    taskIds: Array.from(
+                                      new Set([
+                                        ...item.sourceRefs.deleteTaskIds,
+                                        ...item.sourceRefs.revertTaskIds,
+                                      ])
+                                    ),
+                                    includeDisposition:
+                                      item.sourceRefs.callLogIds.length > 0 ||
+                                      item.sourceRefs.stageHistoryIds.length > 0,
+                                    includeCallTime: item.sourceRefs.callLogIds.length > 0,
+                                  })
+                                }
+                                disabled={savingEditLog}
+                                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50"
+                              >
+                                {savingEditLog ? "Saving..." : "Save Changes"}
+                              </button>
+                            </div>
                           </div>
                         )}
+
+                        {isLevel3Admin && confirmDeleteLogId === item.id && (
+                          <div className="flex items-center justify-between gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs">
+                            <span className="text-red-800 font-medium">
+                              Delete this log from lead history &amp; reports?
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteLogId(null)}
+                                disabled={deletingLogId === item.id}
+                                className="px-2 py-1 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-medium"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTimelineItem(item)}
+                                disabled={deletingLogId === item.id}
+                                className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white font-semibold disabled:opacity-50"
+                              >
+                                {deletingLogId === item.id ? "Deleting..." : "Confirm Delete"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Meeting Link for Demo Scheduled */}
+                        {item.meetingLink && (() => {
+                          const safeLink = sanitizeExternalUrl(item.meetingLink);
+                          return (
+                            <div className="flex items-center gap-1.5 text-xs bg-purple-50/80 border border-purple-200 px-3 py-1.5 rounded-lg text-purple-800">
+                              <Video className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                              <span className="font-semibold shrink-0">Meeting Link:</span>
+                              {safeLink ? (
+                                <a
+                                  href={safeLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-purple-700 hover:text-purple-900 underline truncate inline-flex items-center gap-1"
+                                >
+                                  {safeLink}
+                                  <ExternalLink className="w-3 h-3 shrink-0" />
+                                </a>
+                              ) : (
+                                <span className="text-slate-600 truncate">{item.meetingLink}</span>
+                              )}
+                            </div>
+                          );
+                        })()}
 
                         {item.notes ? (
                           <p className="text-xs text-gray-700 bg-white p-2.5 rounded-lg border border-gray-100">
@@ -1482,16 +1966,36 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             {task.taskType.replace("_", " ")}
                           </span>
                         </div>
-                        <span
-                          className={cn(
-                            "text-xs px-2 py-0.5 rounded-full font-semibold",
-                            task.status === "completed"
-                              ? "bg-green-100 text-green-700"
-                              : "bg-amber-100 text-amber-700"
+                        <div className="flex items-center gap-1.5">
+                          {canEditLogs && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                editingItemId === `tab-task-${task.id}`
+                                  ? setEditingItemId(null)
+                                  : startEditingItem({
+                                      id: `tab-task-${task.id}`,
+                                      remark: task.notes,
+                                      scheduledTime: task.scheduledTime,
+                                    })
+                              }
+                              title="Edit scheduled date/time or notes (Level 2 & 3)"
+                              className="p-1 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
                           )}
-                        >
-                          {task.status}
-                        </span>
+                          <span
+                            className={cn(
+                              "text-xs px-2 py-0.5 rounded-full font-semibold",
+                              task.status === "completed"
+                                ? "bg-green-100 text-green-700"
+                                : "bg-amber-100 text-amber-700"
+                            )}
+                          >
+                            {task.status}
+                          </span>
+                        </div>
                       </div>
                       {task.scheduledTime ? (
                         <p className="text-xs text-gray-600">
@@ -1503,19 +2007,73 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           <span className="font-medium">Date & time: TBD (Client yet to confirm — follow-up required)</span>
                         </div>
                       )}
+                      {canEditLogs && editingItemId === `tab-task-${task.id}` && (
+                        <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-emerald-900">Edit Scheduled Follow-Up (12h AM/PM)</span>
+                            {editLogScheduledTime && (
+                              <button
+                                type="button"
+                                onClick={() => setEditLogScheduledTime("")}
+                                className="text-[10px] text-rose-600 hover:underline font-medium"
+                              >
+                                Clear time
+                              </button>
+                            )}
+                          </div>
+                          <DateTime12hInput
+                            value={editLogScheduledTime}
+                            onChange={setEditLogScheduledTime}
+                          />
+                          <textarea
+                            rows={2}
+                            value={editLogRemark}
+                            onChange={(e) => setEditLogRemark(e.target.value)}
+                            placeholder="Notes / remark..."
+                            className="w-full p-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                          />
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setEditingItemId(null)}
+                              className="px-2.5 py-1 rounded bg-white border border-gray-200 text-gray-700"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleSaveEditedLog({
+                                  taskIds: [task.id],
+                                  includeDisposition: false,
+                                })
+                              }
+                              disabled={savingEditLog}
+                              className="px-3 py-1 rounded bg-emerald-600 text-white font-semibold disabled:opacity-50"
+                            >
+                              {savingEditLog ? "Saving..." : "Save"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                       {task.notes && (
                         <p className="text-xs bg-gray-50 p-2 rounded-lg text-gray-700">{task.notes}</p>
                       )}
-                      {task.meetingLink && (
-                        <a
-                          href={task.meetingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-blue-600 hover:underline block"
-                        >
-                          🔗 Join Demo Meeting
-                        </a>
-                      )}
+                      {task.meetingLink && (() => {
+                        const safeTaskLink = sanitizeExternalUrl(task.meetingLink);
+                        return safeTaskLink ? (
+                          <a
+                            href={safeTaskLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-blue-600 hover:underline block"
+                          >
+                            Join Demo Meeting
+                          </a>
+                        ) : (
+                          <span className="text-xs text-slate-500 block">{task.meetingLink}</span>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>
@@ -1572,6 +2130,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               )}
             </div>
           )}
+        </div>
         </div>
       </div>
 

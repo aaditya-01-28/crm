@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withClient } from "@/lib/db";
 import { normalizeRole, isManagerOrAdmin, isSalesRep } from "@/lib/rbac";
-import { getSession } from "@/lib/auth";
-import { formatDuration, getISTDateRange, interestedCallSql } from "@/lib/utils";
+import { requireActiveSession } from "@/lib/auth";
+import { isValidUuid } from "@/lib/security";
+import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealTotalInclGstSql } from "@/lib/utils";
+import { ensureDealSplitsTable, effectiveDealSharesCte } from "@/lib/deal-splits";
 
 export async function GET(request: NextRequest) {
-  const session = await getSession(request);
+  const session = await requireActiveSession(request);
   if (!session?.tenantId || !session?.sub) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -24,7 +26,10 @@ export async function GET(request: NextRequest) {
   if (isSalesRep(role)) {
     targetUserId = currentUserId;
   } else if (requestedUserId && requestedUserId !== "all" && requestedUserId.trim() !== "") {
-    targetUserId = requestedUserId;
+    if (!isValidUuid(requestedUserId)) {
+      return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
+    }
+    targetUserId = requestedUserId.trim();
   }
 
   const now = new Date();
@@ -33,6 +38,84 @@ export async function GET(request: NextRequest) {
 
   try {
     return await withClient(async (client) => {
+      // Accounts & Operations users only receive payment verification aggregates (no sales/leads/calls leakage)
+      if (role === "accounts_ops") {
+        const [pendingRes, periodPayRes, allPayRes] = await Promise.all([
+          client.query(
+            `SELECT COUNT(id)::int as count, COALESCE(SUM(final_amount), 0)::numeric as value
+             FROM payments
+             WHERE tenant_id = $1 AND ops_approval_status IN ('pending_verification', 'pending')`,
+            [tenantId]
+          ),
+          client.query(
+            `SELECT COALESCE(SUM(CASE WHEN ops_approval_status = 'approved' THEN final_amount ELSE 0 END), 0)::numeric as "verifiedRevenue"
+             FROM payments
+             WHERE tenant_id = $1 AND created_at >= $2 AND created_at <= $3`,
+            [tenantId, startOfPeriod, endOfPeriod]
+          ),
+          client.query(
+            `SELECT COALESCE(SUM(CASE WHEN ops_approval_status = 'approved' THEN final_amount ELSE 0 END), 0)::numeric as "allTimeVerified",
+                    COALESCE(SUM(CASE WHEN ops_approval_status IN ('pending_verification', 'pending') THEN final_amount ELSE 0 END), 0)::numeric as "allTimePending"
+             FROM payments
+             WHERE tenant_id = $1`,
+            [tenantId]
+          ),
+        ]);
+
+        const opsMetrics = {
+          totalCalls: 0,
+          uniqueDials: 0,
+          connectedCalls: 0,
+          connectRate: 0,
+          interestedCalls: 0,
+          interestedRate: 0,
+          talkTimeMins: 0,
+          talkTimeFormatted: "0m 0s",
+          totalDurationSeconds: 0,
+          dispositionMap: {},
+          queueRemainingCount: 0,
+          unassignedLeadsCount: 0,
+          todayCallbacksCount: 0,
+          todayDemosCount: 0,
+          todayDemosDoneCount: 0,
+          overdueTasksCount: 0,
+          todayAgenda: [],
+          activeDealsCount: 0,
+          activePipelineValue: 0,
+          wonDealsCount: 0,
+          wonRevenueInPeriod: 0,
+          verifiedRevenue: Number(periodPayRes.rows[0]?.verifiedRevenue || 0),
+          winRate: 0,
+          allTimeWonDealsCount: 0,
+          allTimeWonRevenue: 0,
+          allTimeLostDealsCount: 0,
+          allTimeVerifiedRevenue: Number(allPayRes.rows[0]?.allTimeVerified || 0),
+          allTimePendingRevenue: Number(allPayRes.rows[0]?.allTimePending || 0),
+          recentWonDeals: [],
+          allDealsByStage: [],
+          recentDeals: [],
+          totalLeadsCount: 0,
+          leadsByStatus: [],
+          leadsByVertical: [],
+          leadsBySource: [],
+          leaderboard: [],
+          recentCalls: [],
+          pendingPaymentsCount: pendingRes.rows[0]?.count || 0,
+          pendingPaymentsValue: Number(pendingRes.rows[0]?.value || 0),
+        };
+
+        return NextResponse.json({
+          role,
+          period,
+          dateFrom: startOfPeriod.toISOString(),
+          dateTo: endOfPeriod.toISOString(),
+          targetUserId: null,
+          teamMembers: [],
+          metrics: opsMetrics,
+          stats: opsMetrics,
+        });
+      }
+
       // 1. Fetch team members (for dropdown)
       const teamRes = await client.query(
         `SELECT id, full_name as "fullName", email, role, phone_number as "phoneNumber"
@@ -43,10 +126,10 @@ export async function GET(request: NextRequest) {
       );
       const teamUsers = teamRes.rows;
 
-      // 2. Fetch call stats in period
+      // 2. Fetch call stats in period (exclude non-call sheet_import rows)
       const callWhereClause = targetUserId
-        ? "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND rep_id = $4"
-        : "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3";
+        ? "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND rep_id = $4 AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'"
+        : "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'";
       const callParams = targetUserId
         ? [tenantId, startOfPeriod, endOfPeriod, targetUserId]
         : [tenantId, startOfPeriod, endOfPeriod];
@@ -190,8 +273,9 @@ export async function GET(request: NextRequest) {
       const dealWhereClause = targetUserId ? "d.tenant_id = $1 AND d.rep_id = $2" : "d.tenant_id = $1";
       const dealParams = targetUserId ? [tenantId, targetUserId] : [tenantId];
 
+      const dealTotalSql = dealTotalInclGstSql("d");
       const activeDealsRes = await client.query(
-        `SELECT d.id, d.quoted_price as "quotedPrice", d.stage, d.service_type as "serviceType",
+        `SELECT d.id, ${dealTotalSql} as "quotedPrice", d.stage, d.service_type as "serviceType",
                 d.expected_closing_date as "expectedClosingDate",
                 l.company_name as "companyName", l.contact_name as "contactName",
                 u.full_name as "repFullName"
@@ -216,30 +300,61 @@ export async function GET(request: NextRequest) {
       const activeDealsCount = activeDeals.length;
       const activePipelineValue = activeDeals.reduce((sum, d) => sum + Number(d.quotedPrice || 0), 0);
 
-      const dealPeriodRes = await client.query(
-        `SELECT
-           COUNT(CASE WHEN d.stage = 'closed_won' THEN 1 END)::int as "wonDealsCount",
-           COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN d.quoted_price ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
-           COUNT(CASE WHEN d.stage = 'closed_lost' THEN 1 END)::int as "lostDealsCount"
-         FROM deals d
-         WHERE ${dealWhereClause} AND d.updated_at >= $${dealParams.length + 1} AND d.updated_at <= $${dealParams.length + 2}`,
-        [...dealParams, startOfPeriod, endOfPeriod]
-      );
+      await ensureDealSplitsTable(client);
+
+      const closeDateSql = dealCloseDateSql("d");
+      const dealPeriodRes = targetUserId
+        ? await client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT
+               COUNT(DISTINCT CASE WHEN d.stage = 'closed_won' THEN d.id END)::int as "wonDealsCount",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} * eds.share_ratio ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
+               COUNT(DISTINCT CASE WHEN d.stage = 'closed_lost' THEN d.id END)::int as "lostDealsCount"
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id AND eds.rep_id = $2
+             WHERE d.tenant_id = $1
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${closeDateSql} ELSE d.updated_at END) >= $3
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${closeDateSql} ELSE d.updated_at END) <= $4`,
+            [tenantId, targetUserId, startOfPeriod, endOfPeriod]
+          )
+        : await client.query(
+            `SELECT
+               COUNT(CASE WHEN d.stage = 'closed_won' THEN 1 END)::int as "wonDealsCount",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} ELSE 0 END), 0)::numeric as "wonRevenueInPeriod",
+               COUNT(CASE WHEN d.stage = 'closed_lost' THEN 1 END)::int as "lostDealsCount"
+             FROM deals d
+             WHERE d.tenant_id = $1
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${closeDateSql} ELSE d.updated_at END) >= $2
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${closeDateSql} ELSE d.updated_at END) <= $3`,
+            [tenantId, startOfPeriod, endOfPeriod]
+          );
 
       const wonDealsCount = dealPeriodRes.rows[0]?.wonDealsCount || 0;
       const wonRevenueInPeriod = Number(dealPeriodRes.rows[0]?.wonRevenueInPeriod || 0);
       const lostDealsInPeriod = dealPeriodRes.rows[0]?.lostDealsCount || 0;
 
-      // Lifetime/All-Time Deal Metrics (cumulative regardless of current period)
-      const allTimeDealsRes = await client.query(
-        `SELECT
-           COUNT(CASE WHEN d.stage = 'closed_won' THEN 1 END)::int as "allTimeWonDealsCount",
-           COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN d.quoted_price ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
-           COUNT(CASE WHEN d.stage = 'closed_lost' THEN 1 END)::int as "allTimeLostDealsCount"
-         FROM deals d
-         WHERE ${dealWhereClause}`,
-        dealParams
-      );
+      // Lifetime/All-Time Deal Metrics (cumulative regardless of current period; weighted for approved splits per rep)
+      const allTimeDealsRes = targetUserId
+        ? await client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT
+               COUNT(DISTINCT CASE WHEN d.stage = 'closed_won' THEN d.id END)::int as "allTimeWonDealsCount",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} * eds.share_ratio ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
+               COUNT(DISTINCT CASE WHEN d.stage = 'closed_lost' THEN d.id END)::int as "allTimeLostDealsCount"
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id AND eds.rep_id = $2
+             WHERE d.tenant_id = $1`,
+            [tenantId, targetUserId]
+          )
+        : await client.query(
+            `SELECT
+               COUNT(CASE WHEN d.stage = 'closed_won' THEN 1 END)::int as "allTimeWonDealsCount",
+               COALESCE(SUM(CASE WHEN d.stage = 'closed_won' THEN ${dealTotalSql} ELSE 0 END), 0)::numeric as "allTimeWonRevenue",
+               COUNT(CASE WHEN d.stage = 'closed_lost' THEN 1 END)::int as "allTimeLostDealsCount"
+             FROM deals d
+             WHERE d.tenant_id = $1`,
+            [tenantId]
+          );
 
       const allTimeWonDealsCount = allTimeDealsRes.rows[0]?.allTimeWonDealsCount || 0;
       const allTimeWonRevenue = Number(allTimeDealsRes.rows[0]?.allTimeWonRevenue || 0);
@@ -252,29 +367,57 @@ export async function GET(request: NextRequest) {
           ? Math.round((allTimeWonDealsCount / (allTimeWonDealsCount + allTimeLostDealsCount)) * 100)
           : 0);
 
-      // Recent Closed Won Deals (with linked payment verification status)
-      const wonDealsRes = await client.query(
-        `SELECT d.id, d.quoted_price as "quotedPrice", d.stage, d.service_type as "serviceType",
-                d.updated_at as "closedAt", d.created_at as "createdAt",
-                l.id as "leadId", l.company_name as "companyName", l.contact_name as "contactName",
-                l.phone_number as "phoneNumber",
-                u.full_name as "repFullName", u.id as "repId",
-                p.id as "paymentId", p.ops_approval_status as "opsApprovalStatus", p.final_amount as "paymentAmount"
-         FROM deals d
-         JOIN leads l ON d.lead_id = l.id
-         JOIN users u ON d.rep_id = u.id
-         LEFT JOIN LATERAL (
-           SELECT id, ops_approval_status, final_amount
-           FROM payments
-           WHERE deal_id = d.id
-           ORDER BY created_at DESC
-           LIMIT 1
-         ) p ON true
-         WHERE ${dealWhereClause} AND d.stage = 'closed_won'
-         ORDER BY d.updated_at DESC
-         LIMIT 10`,
-        dealParams
-      );
+      // Recent Closed Won Deals (including approved split attribution)
+      const wonDealsRes = targetUserId
+        ? await client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT d.id, (${dealTotalSql} * eds.share_ratio) as "quotedPrice", d.stage, d.service_type as "serviceType",
+                    ${closeDateSql} as "closedAt", d.created_at as "createdAt",
+                    eds.percentage as "splitPercentage", eds.is_split as "isSplit",
+                    l.id as "leadId", l.company_name as "companyName", l.contact_name as "contactName",
+                    l.phone_number as "phoneNumber",
+                    u.full_name as "repFullName", u.id as "repId",
+                    p.id as "paymentId", p.ops_approval_status as "opsApprovalStatus",
+                    (p.final_amount * eds.share_ratio) as "paymentAmount"
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id AND eds.rep_id = $2
+             JOIN leads l ON d.lead_id = l.id
+             JOIN users u ON d.rep_id = u.id
+             LEFT JOIN LATERAL (
+               SELECT id, ops_approval_status, final_amount
+               FROM payments
+               WHERE deal_id = d.id
+               ORDER BY created_at DESC
+               LIMIT 1
+             ) p ON true
+             WHERE d.tenant_id = $1 AND d.stage = 'closed_won'
+             ORDER BY ${closeDateSql} DESC
+             LIMIT 10`,
+            [tenantId, targetUserId]
+          )
+        : await client.query(
+            `SELECT d.id, ${dealTotalSql} as "quotedPrice", d.stage, d.service_type as "serviceType",
+                    ${closeDateSql} as "closedAt", d.created_at as "createdAt",
+                    100.0 as "splitPercentage", false as "isSplit",
+                    l.id as "leadId", l.company_name as "companyName", l.contact_name as "contactName",
+                    l.phone_number as "phoneNumber",
+                    u.full_name as "repFullName", u.id as "repId",
+                    p.id as "paymentId", p.ops_approval_status as "opsApprovalStatus", p.final_amount as "paymentAmount"
+             FROM deals d
+             JOIN leads l ON d.lead_id = l.id
+             JOIN users u ON d.rep_id = u.id
+             LEFT JOIN LATERAL (
+               SELECT id, ops_approval_status, final_amount
+               FROM payments
+               WHERE deal_id = d.id
+               ORDER BY created_at DESC
+               LIMIT 1
+             ) p ON true
+             WHERE d.tenant_id = $1 AND d.stage = 'closed_won'
+             ORDER BY ${closeDateSql} DESC
+             LIMIT 10`,
+            [tenantId]
+          );
 
       const recentWonDeals = wonDealsRes.rows.map((r) => ({
         id: r.id,
@@ -290,41 +433,65 @@ export async function GET(request: NextRequest) {
         paymentId: r.paymentId,
         opsApprovalStatus: r.opsApprovalStatus,
         paymentAmount: r.paymentAmount ? Number(r.paymentAmount) : null,
+        splitPercentage: r.isSplit ? Number(r.splitPercentage || 100) : null,
       }));
 
       const dealsByStageRes = await client.query(
-        `SELECT d.stage, COUNT(d.id)::int as count, COALESCE(SUM(d.quoted_price), 0)::numeric as value
+        `SELECT d.stage, COUNT(d.id)::int as count, COALESCE(SUM(${dealTotalSql}), 0)::numeric as value
          FROM deals d
          WHERE ${dealWhereClause}
          GROUP BY d.stage`,
         dealParams
       );
 
-      // 5. Verified & Pending Payments Revenue
-      const paymentWhereClause = targetUserId
-        ? "tenant_id = $1 AND rep_id = $2 AND ops_approval_status = 'approved' AND created_at >= $3 AND created_at <= $4"
-        : "tenant_id = $1 AND ops_approval_status = 'approved' AND created_at >= $2 AND created_at <= $3";
-      const paymentParams = targetUserId
-        ? [tenantId, targetUserId, startOfPeriod, endOfPeriod]
-        : [tenantId, startOfPeriod, endOfPeriod];
-
-      const paymentsAggRes = await client.query(
-        `SELECT COALESCE(SUM(final_amount), 0)::numeric as "verifiedRevenue"
-         FROM payments
-         WHERE ${paymentWhereClause}`,
-        paymentParams
-      );
+      // 5. Verified & Pending Payments Revenue (respecting approved rep percentage splits)
+      const effectivePaymentDate = `COALESCE(CASE WHEN pd.stage = 'closed_won' THEN ${dealCloseDateSql("pd")} ELSE NULL END, p.created_at)`;
+      const paymentsAggRes = targetUserId
+        ? await client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT COALESCE(SUM(p.final_amount * COALESCE(eds.share_ratio, CASE WHEN p.rep_id = $2 THEN 1.0 ELSE 0.0 END)), 0)::numeric as "verifiedRevenue"
+             FROM payments p
+             LEFT JOIN deals pd ON p.deal_id = pd.id
+             LEFT JOIN effective_deal_shares eds ON eds.deal_id = p.deal_id AND eds.rep_id = $2
+             WHERE p.tenant_id = $1
+               AND (eds.rep_id = $2 OR (p.rep_id = $2 AND p.deal_id IS NULL))
+               AND p.ops_approval_status = 'approved'
+               AND ${effectivePaymentDate} >= $3
+               AND ${effectivePaymentDate} <= $4`,
+            [tenantId, targetUserId, startOfPeriod, endOfPeriod]
+          )
+        : await client.query(
+            `SELECT COALESCE(SUM(p.final_amount), 0)::numeric as "verifiedRevenue"
+             FROM payments p
+             LEFT JOIN deals pd ON p.deal_id = pd.id
+             WHERE p.tenant_id = $1
+               AND p.ops_approval_status = 'approved'
+               AND ${effectivePaymentDate} >= $2
+               AND ${effectivePaymentDate} <= $3`,
+            [tenantId, startOfPeriod, endOfPeriod]
+          );
       const verifiedRevenue = Number(paymentsAggRes.rows[0]?.verifiedRevenue || 0);
 
       // Cumulative Payments Revenue (Approved vs Pending Verification)
-      const allTimePaymentsRes = await client.query(
-        `SELECT
-           COALESCE(SUM(CASE WHEN ops_approval_status = 'approved' THEN final_amount ELSE 0 END), 0)::numeric as "allTimeVerifiedRevenue",
-           COALESCE(SUM(CASE WHEN ops_approval_status = 'pending_verification' THEN final_amount ELSE 0 END), 0)::numeric as "allTimePendingRevenue"
-         FROM payments
-         WHERE ${targetUserId ? "tenant_id = $1 AND rep_id = $2" : "tenant_id = $1"}`,
-        targetUserId ? [tenantId, targetUserId] : [tenantId]
-      );
+      const allTimePaymentsRes = targetUserId
+        ? await client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT
+               COALESCE(SUM(CASE WHEN p.ops_approval_status = 'approved' THEN p.final_amount * COALESCE(eds.share_ratio, CASE WHEN p.rep_id = $2 THEN 1.0 ELSE 0.0 END) ELSE 0 END), 0)::numeric as "allTimeVerifiedRevenue",
+               COALESCE(SUM(CASE WHEN p.ops_approval_status = 'pending_verification' THEN p.final_amount * COALESCE(eds.share_ratio, CASE WHEN p.rep_id = $2 THEN 1.0 ELSE 0.0 END) ELSE 0 END), 0)::numeric as "allTimePendingRevenue"
+             FROM payments p
+             LEFT JOIN effective_deal_shares eds ON eds.deal_id = p.deal_id AND eds.rep_id = $2
+             WHERE p.tenant_id = $1 AND (eds.rep_id = $2 OR (p.rep_id = $2 AND p.deal_id IS NULL))`,
+            [tenantId, targetUserId]
+          )
+        : await client.query(
+            `SELECT
+               COALESCE(SUM(CASE WHEN ops_approval_status = 'approved' THEN final_amount ELSE 0 END), 0)::numeric as "allTimeVerifiedRevenue",
+               COALESCE(SUM(CASE WHEN ops_approval_status = 'pending_verification' THEN final_amount ELSE 0 END), 0)::numeric as "allTimePendingRevenue"
+             FROM payments
+             WHERE tenant_id = $1`,
+            [tenantId]
+          );
       const allTimeVerifiedRevenue = Number(allTimePaymentsRes.rows[0]?.allTimeVerifiedRevenue || 0);
       const allTimePendingRevenue = Number(allTimePaymentsRes.rows[0]?.allTimePendingRevenue || 0);
 
@@ -401,6 +568,7 @@ export async function GET(request: NextRequest) {
          JOIN leads l ON c.lead_id = l.id
          JOIN users u ON c.rep_id = u.id
          WHERE ${targetUserId ? "c.tenant_id = $1 AND c.call_timestamp >= $2 AND c.call_timestamp <= $3 AND c.rep_id = $4" : "c.tenant_id = $1 AND c.call_timestamp >= $2 AND c.call_timestamp <= $3"}
+           AND COALESCE(c.log_source, 'dialer_web') <> 'sheet_import'
          ORDER BY c.call_timestamp DESC
          LIMIT 8`,
         callParams
@@ -445,7 +613,8 @@ export async function GET(request: NextRequest) {
 
       if (isManagerOrAdmin(role) && !targetUserId) {
         const boardRes = await client.query(
-          `SELECT u.id as "repId", u.full_name as "repName", u.role as "repRole",
+          `WITH ${effectiveDealSharesCte()}
+           SELECT u.id as "repId", u.full_name as "repName", u.role as "repRole",
                   COALESCE(cl.total_calls, 0)::int as "totalCalls",
                   COALESCE(cl.connected_calls, 0)::int as "connectedCalls",
                   COALESCE(cl.interested_calls, 0)::int as "interestedCalls",
@@ -470,12 +639,20 @@ export async function GET(request: NextRequest) {
                     COALESCE(SUM(duration_seconds), 0) as talk_time_secs
              FROM call_logs
              WHERE tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3
+               AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'
              GROUP BY rep_id
            ) cl ON u.id = cl.rep_id
            LEFT JOIN (
-             SELECT rep_id, COUNT(id) as demos_booked
-             FROM scheduled_tasks
-             WHERE tenant_id = $1 AND task_type = 'product_demo' AND status = 'pending' AND scheduled_time >= $2 AND scheduled_time <= $3
+             SELECT rep_id, COUNT(DISTINCT lead_id) as demos_booked
+             FROM (
+               SELECT rep_id, lead_id FROM scheduled_tasks
+               WHERE tenant_id = $1 AND task_type = 'product_demo' AND status = 'pending'
+                 AND ((scheduled_time >= $2 AND scheduled_time <= $3) OR (created_at >= $2 AND created_at <= $3))
+               UNION
+               SELECT rep_id, lead_id FROM call_logs
+               WHERE tenant_id = $1 AND disposition = 'Demo Scheduled'
+                 AND call_timestamp >= $2 AND call_timestamp <= $3
+             ) db_agg
              GROUP BY rep_id
            ) st ON u.id = st.rep_id
            LEFT JOIN (
@@ -490,16 +667,19 @@ export async function GET(request: NextRequest) {
              GROUP BY rep_id
            ) dd_agg ON u.id = dd_agg.rep_id
            LEFT JOIN (
-             SELECT rep_id, COUNT(id) as won_deals, SUM(quoted_price) as won_revenue
-             FROM deals
-             WHERE tenant_id = $1 AND stage = 'closed_won' AND updated_at >= $2 AND updated_at <= $3
-             GROUP BY rep_id
+             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id) as won_deals, SUM(${dealTotalSql} * eds.share_ratio) as won_revenue
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id
+             WHERE d.tenant_id = $1 AND d.stage = 'closed_won'
+               AND ${dealCloseDateSql("d")} >= $2 AND ${dealCloseDateSql("d")} <= $3
+             GROUP BY eds.rep_id
            ) dl ON u.id = dl.rep_id
            LEFT JOIN (
-             SELECT rep_id, COUNT(id) as all_won_deals, SUM(quoted_price) as all_won_revenue
-             FROM deals
-             WHERE tenant_id = $1 AND stage = 'closed_won'
-             GROUP BY rep_id
+             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id) as all_won_deals, SUM(${dealTotalSql} * eds.share_ratio) as all_won_revenue
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id
+             WHERE d.tenant_id = $1 AND d.stage = 'closed_won'
+             GROUP BY eds.rep_id
            ) dl_all ON u.id = dl_all.rep_id
            WHERE u.tenant_id = $1 AND u.is_active = true AND u.role IN ('sales_rep', 'sales_manager')
            ORDER BY "wonRevenue" DESC, "allTimeWonRevenue" DESC, "totalCalls" DESC`,
@@ -618,7 +798,7 @@ export async function GET(request: NextRequest) {
   } catch (error: any) {
     console.error("[DASHBOARD_STATS_ERROR]", error);
     return NextResponse.json(
-      { error: error?.message || "Failed to generate dashboard statistics", details: String(error), stack: error?.stack },
+      { error: "Failed to generate dashboard statistics" },
       { status: 500 }
     );
   }

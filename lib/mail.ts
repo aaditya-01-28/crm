@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { escapeHtml } from "@/lib/security";
 
 interface SendResetEmailParams {
   to: string;
@@ -10,12 +11,14 @@ export async function sendPasswordResetEmail({
   to,
   fullName,
   resetUrl,
-}: SendResetEmailParams): Promise<{ success: boolean; delivered: boolean; resetUrl?: string }> {
+}: SendResetEmailParams): Promise<{ success: boolean; delivered: boolean }> {
   const host = process.env.SMTP_HOST;
   const port = parseInt(process.env.SMTP_PORT || "587", 10);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
   const from = process.env.SMTP_FROM || "noreply@textorasms.com";
+  const safeName = escapeHtml(fullName);
+  const safeUrl = escapeHtml(resetUrl);
 
   const emailHtml = `
   <!DOCTYPE html>
@@ -40,13 +43,13 @@ export async function sendPasswordResetEmail({
           Password Reset Request
         </h2>
         <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 16px;">
-          Hello <strong>${fullName}</strong>,
+          Hello <strong>${safeName}</strong>,
         </p>
         <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px;">
           We received a request to reset your password for your <strong>Textora Engage</strong> console account. Click the button below to choose a new secure password:
         </p>
         <div style="text-align: center; margin: 32px 0;">
-          <a href="${resetUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 32px; border-radius: 10px; text-decoration: none; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);">
+          <a href="${safeUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 32px; border-radius: 10px; text-decoration: none; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);">
             Reset Password
           </a>
         </div>
@@ -54,7 +57,7 @@ export async function sendPasswordResetEmail({
           Or copy and paste this link in your browser:
         </p>
         <div style="background-color: #f1f5f9; padding: 10px 14px; border-radius: 8px; word-break: break-all; font-size: 12px; color: #0284c7; font-family: monospace;">
-          ${resetUrl}
+          ${safeUrl}
         </div>
         <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
           <p style="font-size: 12px; color: #94a3b8; line-height: 1.5; margin: 0;">
@@ -88,23 +91,18 @@ export async function sendPasswordResetEmail({
         text: `Hello ${fullName},\n\nReset your Textora CRM password by clicking this link:\n${resetUrl}\n\nThis link is valid for 1 hour. If you didn't request this, ignore this email.`,
       });
 
-      console.log(`[MAIL] Password reset email successfully dispatched to ${to}`);
-      return { success: true, delivered: true, resetUrl };
+      return { success: true, delivered: true };
     } catch (error) {
       console.error("[MAIL ERROR] Failed to send email via SMTP:", error);
-      // Fallback: still log the link for dev/testing
-      console.log(`[MAIL DEV FALLBACK] Password Reset URL for ${to}: ${resetUrl}`);
-      return { success: true, delivered: false, resetUrl };
+      return { success: false, delivered: false };
     }
   }
 
-  // Local development / mock mode when SMTP credentials are not yet entered
-  console.log("------------------------------------------------------------");
-  console.log(`[MAIL DEV MODE] Password Reset Requested for: ${to} (${fullName})`);
-  console.log(`[MAIL DEV MODE] Reset URL: ${resetUrl}`);
-  console.log("------------------------------------------------------------");
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[MAIL DEV MODE] Password reset requested for: ${to}`);
+  }
 
-  return { success: true, delivered: false, resetUrl };
+  return { success: true, delivered: false };
 }
 
 interface SendResetRequestParams {
@@ -135,10 +133,10 @@ export async function sendPasswordResetRequestNotificationEmail({
       ? "Level 1 • Sales Representative"
       : requesterRole;
 
-  console.log("------------------------------------------------------------");
-  console.log(`[PASSWORD RESET REQUEST] Requester: ${requesterName} (${requesterEmail}, ${roleLabel})`);
-  console.log(`[PASSWORD RESET REQUEST] Organization Admin Notified: ${adminEmail}`);
-  console.log("------------------------------------------------------------");
+  const safeAdminName = escapeHtml(adminName);
+  const safeRequesterName = escapeHtml(requesterName);
+  const safeRequesterEmail = escapeHtml(requesterEmail);
+  const safeRoleLabel = escapeHtml(roleLabel);
 
   if (host && user && pass) {
     try {
@@ -157,13 +155,13 @@ export async function sendPasswordResetRequestNotificationEmail({
         <div style="font-family: sans-serif; padding: 20px; background: #f8fafc; color: #1e293b;">
           <div style="max-width: 500px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;">
             <h2 style="color: #0f172a; margin-top: 0;">Password Reset Request</h2>
-            <p>Hello <strong>${adminName}</strong>,</p>
-            <p><strong>${requesterName}</strong> (${roleLabel}) has requested a password reset for their Textora CRM console account.</p>
+            <p>Hello <strong>${safeAdminName}</strong>,</p>
+            <p><strong>${safeRequesterName}</strong> (${safeRoleLabel}) has requested a password reset for their Textora CRM console account.</p>
             <p>As a Level 3 Super Admin, please sign in to your Textora console, navigate to <strong>Team Management</strong>, and set a new password for this user.</p>
             <div style="background: #f1f5f9; padding: 12px; border-radius: 8px; font-size: 13px;">
-              <div><strong>Requester:</strong> ${requesterName}</div>
-              <div><strong>Email:</strong> ${requesterEmail}</div>
-              <div><strong>Role:</strong> ${roleLabel}</div>
+              <div><strong>Requester:</strong> ${safeRequesterName}</div>
+              <div><strong>Email:</strong> ${safeRequesterEmail}</div>
+              <div><strong>Role:</strong> ${safeRoleLabel}</div>
             </div>
           </div>
         </div>
@@ -172,7 +170,7 @@ export async function sendPasswordResetRequestNotificationEmail({
       return { success: true, delivered: true };
     } catch (err) {
       console.error("[MAIL ERROR] Failed to send admin notification:", err);
-      return { success: true, delivered: false };
+      return { success: false, delivered: false };
     }
   }
 
@@ -197,6 +195,9 @@ export async function sendTemporaryPasswordEmail({
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
   const from = process.env.SMTP_FROM || "noreply@textorasms.com";
+  const safeName = escapeHtml(fullName);
+  const safeTempPw = escapeHtml(tempPassword);
+  const safeLoginUrl = escapeHtml(loginUrl);
 
   const emailHtml = `
   <!DOCTYPE html>
@@ -221,7 +222,7 @@ export async function sendTemporaryPasswordEmail({
           Temporary Login Password
         </h2>
         <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 16px;">
-          Hello <strong>${fullName}</strong>,
+          Hello <strong>${safeName}</strong>,
         </p>
         <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 20px;">
           A temporary password has been assigned for your Textora Engage CRM account. Use the temporary password below to sign in:
@@ -232,7 +233,7 @@ export async function sendTemporaryPasswordEmail({
             Your Temporary Password
           </span>
           <div style="font-size: 24px; font-weight: 800; color: #047857; letter-spacing: 2px; font-family: Monaco, Menlo, Consolas, monospace; background: #ffffff; display: inline-block; padding: 8px 24px; border-radius: 8px; border: 1px solid #a7f3d0;">
-            ${tempPassword}
+            ${safeTempPw}
           </div>
         </div>
 
@@ -241,14 +242,14 @@ export async function sendTemporaryPasswordEmail({
             Next Steps to Complete Login:
           </h4>
           <ol style="margin: 0; padding-left: 20px; font-size: 13px; color: #475569; line-height: 1.6;">
-            <li>Go to the sign-in page at <a href="${loginUrl}" style="color: #059669; font-weight: 600; text-decoration: none;">${loginUrl}</a>.</li>
+            <li>Go to the sign-in page at <a href="${safeLoginUrl}" style="color: #059669; font-weight: 600; text-decoration: none;">${safeLoginUrl}</a>.</li>
             <li>Enter your registered email and the temporary password above.</li>
             <li>You will immediately be prompted to create your new permanent password before accessing the console.</li>
           </ol>
         </div>
 
         <div style="text-align: center; margin: 28px 0 12px;">
-          <a href="${loginUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 36px; border-radius: 10px; text-decoration: none; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);">
+          <a href="${safeLoginUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 36px; border-radius: 10px; text-decoration: none; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);">
             Proceed to Sign In
           </a>
         </div>
@@ -284,20 +285,116 @@ export async function sendTemporaryPasswordEmail({
         text: `Hello ${fullName},\n\nYour temporary password for Textora CRM is: ${tempPassword}\n\nSign in at: ${loginUrl}\nUpon login, you will be prompted to set your new permanent password.`,
       });
 
-      console.log(`[MAIL] Temporary password email dispatched to ${to}`);
       return { success: true, delivered: true };
     } catch (error) {
       console.error("[MAIL ERROR] Failed to send temp password via SMTP:", error);
-      console.log(`[MAIL DEV FALLBACK] Temp Password for ${to}: ${tempPassword}`);
-      return { success: true, delivered: false };
+      return { success: false, delivered: false };
     }
   }
 
-  console.log("------------------------------------------------------------");
-  console.log(`[MAIL DEV MODE] Temporary Password for: ${to} (${fullName})`);
-  console.log(`[MAIL DEV MODE] Temp Password: ${tempPassword}`);
-  console.log(`[MAIL DEV MODE] Sign In URL: ${loginUrl}`);
-  console.log("------------------------------------------------------------");
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[MAIL DEV MODE] Temporary password generated for: ${to}`);
+  }
+
+  return { success: true, delivered: false };
+}
+
+interface SendWorkspaceWelcomeParams {
+  to: string;
+  adminName: string;
+  orgName: string;
+  tempPassword: string;
+  planLabel: string;
+  maxUsers: number;
+  expiresAt?: string | null;
+  loginUrl: string;
+}
+
+export async function sendWorkspaceWelcomeEmail({
+  to,
+  adminName,
+  orgName,
+  tempPassword,
+  planLabel,
+  maxUsers,
+  expiresAt,
+  loginUrl,
+}: SendWorkspaceWelcomeParams): Promise<{ success: boolean; delivered: boolean }> {
+  const host = process.env.SMTP_HOST;
+  const port = parseInt(process.env.SMTP_PORT || "587", 10);
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  const from = process.env.SMTP_FROM || "noreply@textorasms.com";
+
+  const safeAdmin = escapeHtml(adminName);
+  const safeOrg = escapeHtml(orgName);
+  const safeEmail = escapeHtml(to);
+  const safeTemp = escapeHtml(tempPassword);
+  const safePlan = escapeHtml(planLabel);
+  const safeUrl = escapeHtml(loginUrl);
+  const safeExpiry = expiresAt ? escapeHtml(new Date(expiresAt).toLocaleDateString()) : "No expiry";
+
+  const emailHtml = `
+  <!DOCTYPE html>
+  <html>
+  <head><meta charset="utf-8"><title>Welcome to Textora Engage</title></head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b;">
+    <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden;">
+      <div style="background-color: #0f172a; padding: 24px 32px; border-bottom: 3px solid #10b981; text-align: center;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 700;">Welcome to Textora Engage</h1>
+        <p style="color: #34d399; margin: 4px 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase;">Your CRM Workspace Is Ready</p>
+      </div>
+      <div style="padding: 32px;">
+        <p style="font-size: 14px; line-height: 1.6; margin: 0 0 16px;">Hello <strong>${safeAdmin}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 20px;">
+          Your dedicated workspace for <strong>${safeOrg}</strong> has been provisioned on <strong>Textora Engage</strong>. Here are your sign-in credentials and plan details:
+        </p>
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 24px; font-size: 13px; line-height: 1.8;">
+          <div><strong>Workspace:</strong> ${safeOrg}</div>
+          <div><strong>Plan:</strong> ${safePlan} (${maxUsers} user seats · Expires: ${safeExpiry})</div>
+          <div><strong>Login Email:</strong> ${safeEmail}</div>
+          <div><strong>Temporary Password:</strong> <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;">${safeTemp}</code></div>
+        </div>
+        <div style="text-align: center; margin: 24px 0;">
+          <a href="${safeUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 32px; border-radius: 10px; text-decoration: none;">
+            Sign In to Your Workspace
+          </a>
+        </div>
+        <p style="font-size: 12px; color: #64748b; line-height: 1.5; margin: 16px 0 0;">
+          For security, you will be prompted to set a permanent password on your first sign-in. Once inside, visit <strong>Workspace</strong> to upload your company logo, set your accent color, and customize your WhatsApp pitch template.
+        </p>
+      </div>
+      <div style="background-color: #f8fafc; padding: 16px 32px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8;">
+        © Textora Technologies · Textora Engage CRM
+      </div>
+    </div>
+  </body>
+  </html>
+  `;
+
+  if (host && user && pass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465,
+        auth: { user, pass },
+      });
+
+      await transporter.sendMail({
+        from: `"Textora Engage" <${from}>`,
+        to,
+        subject: `Welcome to Textora Engage — ${orgName} Workspace Ready`,
+        html: emailHtml,
+        text: `Hello ${adminName},\n\nYour Textora Engage workspace for ${orgName} is ready.\nPlan: ${planLabel} (${maxUsers} seats)\nLogin URL: ${loginUrl}\nEmail: ${to}\nTemporary Password: ${tempPassword}\n\nYou will be asked to set a new password upon first sign-in.`,
+      });
+
+      return { success: true, delivered: true };
+    } catch (error) {
+      console.error("[MAIL ERROR] Failed to send workspace welcome email:", error);
+      return { success: false, delivered: false };
+    }
+  }
 
   return { success: true, delivered: false };
 }

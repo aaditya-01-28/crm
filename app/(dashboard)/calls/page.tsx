@@ -40,6 +40,7 @@ import {
 import { useSession } from "@/components/layout/SessionProvider";
 import { LeadDetailModal } from "@/components/leads/LeadDetailModal";
 import { AudioRecordingPlayer } from "@/components/calls/AudioRecordingPlayer";
+import { buildCsvRow } from "@/lib/url-safety";
 import { toast } from "sonner";
 
 interface CallLogItem {
@@ -52,6 +53,7 @@ interface CallLogItem {
   recordingUrl?: string | null;
   logSource?: string | null;
   isInterested?: boolean;
+  rnrAttempt?: number | null;
   callTimestamp: string;
   lead: {
     id: string;
@@ -333,25 +335,31 @@ export default function CallLogsPage() {
       "Remarks",
     ];
 
-    const rows = calls.map((c) => [
-      `"${c.callTimestamp}"`,
-      `"${c.lead.phoneNumber}"`,
-      `"${c.lead.contactName || ""}"`,
-      `"${c.lead.companyName || ""}"`,
-      `"${c.rep.fullName}"`,
-      `"${c.disposition}"`,
-      c.durationSeconds,
-      `"${formatDuration(c.durationSeconds)}"`,
-      `"${(c.remark || "").replace(/"/g, '""')}"`,
-    ]);
+    const csvLines = [
+      buildCsvRow(headers),
+      ...calls.map((c) =>
+        buildCsvRow([
+          c.callTimestamp,
+          c.lead.phoneNumber,
+          c.lead.contactName || "",
+          c.lead.companyName || "",
+          c.rep.fullName,
+          c.disposition,
+          c.durationSeconds,
+          formatDuration(c.durationSeconds),
+          c.remark || "",
+        ])
+      ),
+    ];
 
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csvContent = csvLines.join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.download = `call-logs-${new Date().toISOString().split("T")[0]}.csv`;
     link.click();
+    URL.revokeObjectURL(url);
     toast.success("Call logs exported to CSV ✅");
   }
 
@@ -625,7 +633,11 @@ export default function CallLogsPage() {
               <option value="all">All Dispositions</option>
               <option value="Interested">🔥 Interested (Callbacks, Demos, Quotes)</option>
               <option value="Connected">Connected</option>
-              <option value="RNR">RNR (Ringing No Response)</option>
+              <option value="RNR">RNR (All Attempts)</option>
+              <option value="RNR1">RNR 1 (1st Attempt)</option>
+              <option value="RNR2">RNR 2 (2nd Attempt)</option>
+              <option value="RNR3">RNR 3 (3rd Attempt)</option>
+              <option value="RNR4">RNR 4+ (4th+ Attempt)</option>
               <option value="Callback">Callback</option>
               <option value="Demo Scheduled">Demo Scheduled</option>
               <option value="Demo Done">Demo Done</option>
@@ -730,6 +742,35 @@ export default function CallLogsPage() {
               </span>
             )}
           </button>
+
+          <div className="flex items-center gap-1 bg-amber-50/70 border border-amber-200/80 rounded-lg p-0.5">
+            {[
+              { id: "RNR1", label: "RNR 1" },
+              { id: "RNR2", label: "RNR 2" },
+              { id: "RNR3", label: "RNR 3" },
+              { id: "RNR4", label: "RNR 4+" },
+            ].map((item) => {
+              const active = selectedDisposition === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDisposition(active ? "all" : item.id);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                    active
+                      ? "bg-amber-600 text-white shadow-2xs"
+                      : "text-amber-800 hover:bg-amber-100"
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
 
           <div className="ml-auto text-gray-400 font-medium">
             Showing {calls.length} of {pagination.total} calls
@@ -893,6 +934,11 @@ export default function CallLogsPage() {
                           >
                             {badge.label}
                           </span>
+                          {call.rnrAttempt && call.rnrAttempt > 0 && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                              RNR {call.rnrAttempt}
+                            </span>
+                          )}
                           {call.isInterested && call.disposition !== "Interested" && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">
                               🔥 Interested

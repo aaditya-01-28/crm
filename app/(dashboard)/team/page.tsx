@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDateTime, formatLanguageLabels } from "@/lib/utils";
-import { useSession, useIsAdmin } from "@/components/layout/SessionProvider";
+import { useSession, useIsAdmin, useIsManagerOrAdmin } from "@/components/layout/SessionProvider";
 
 interface TeamUser {
   id: string;
@@ -36,6 +36,7 @@ interface TeamUser {
   phoneNumber: string | null;
   role: string;
   language?: string | null;
+  dailyCallTarget?: number;
   isActive: boolean;
   createdAt: string;
   _count: {
@@ -75,12 +76,30 @@ const ROLE_BADGES: Record<string, string> = {
 };
 
 function generateSecurePassword(): string {
-  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let pwd = "Textora@";
-  for (let i = 0; i < 4; i++) {
-    pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+  const lower = "abcdefghjkmnpqrstuvwxyz";
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const digits = "23456789";
+  const symbols = "!@#$%&*";
+  const all = lower + upper + digits + symbols;
+
+  const pick = (pool: string) => {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return pool.charAt(arr[0] % pool.length);
+  };
+
+  // Guarantee all 4 classes + 14 chars total (>= 12 strong password policy)
+  const chars = [pick(lower), pick(upper), pick(digits), pick(symbols)];
+  for (let i = chars.length; i < 14; i++) {
+    chars.push(pick(all));
   }
-  return pwd + "!";
+  for (let i = chars.length - 1; i > 0; i--) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    const j = arr[0] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
 }
 
 async function fetchTeam(): Promise<{ users: TeamUser[] }> {
@@ -91,8 +110,12 @@ async function fetchTeam(): Promise<{ users: TeamUser[] }> {
 
 export default function TeamPage() {
   const queryClient = useQueryClient();
-  const { userId: currentUserId } = useSession();
+  const { userId: currentUserId, role: currentUserRole } = useSession();
   const isAdmin = useIsAdmin();
+  const canViewTeam = useIsManagerOrAdmin();
+  const canManageTargets = isAdmin || currentUserRole === "sales_manager";
+  const [editingTargetUserId, setEditingTargetUserId] = useState<string | null>(null);
+  const [targetInputValue, setTargetInputValue] = useState<string>("60");
 
   // Add Member Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -126,6 +149,7 @@ export default function TeamPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["team"],
     queryFn: fetchTeam,
+    enabled: canViewTeam,
   });
 
   // Query password reset requests for Super Admin
@@ -242,6 +266,28 @@ export default function TeamPage() {
   });
 
   // Update team member details mutation (Level 3 Super Admin)
+  const updateTargetMutation = useMutation({
+    mutationFn: async ({ userId, dailyCallTarget }: { userId: string; dailyCallTarget: number }) => {
+      const res = await fetch(`/api/team/${userId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dailyCallTarget }),
+      });
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.error || "Failed to update daily calling target");
+      return resData;
+    },
+    onSuccess: (_, vars) => {
+      toast.success(`Daily calling target updated to ${vars.dailyCallTarget} calls/day ✅`);
+      setEditingTargetUserId(null);
+      queryClient.invalidateQueries({ queryKey: ["team"] });
+      queryClient.invalidateQueries({ queryKey: ["dialer-daily-progress"] });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to update target");
+    },
+  });
+
   const updateMemberDetailsMutation = useMutation({
     mutationFn: async ({
       userId,
@@ -287,6 +333,10 @@ export default function TeamPage() {
 
   async function handleAddUser(e: React.FormEvent) {
     e.preventDefault();
+    if (!password || password.length < 12) {
+      toast.error("Password must be at least 12 characters with mixed classes.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/team", {
@@ -353,6 +403,18 @@ export default function TeamPage() {
     setCopied(true);
     toast.success("Credentials copied to clipboard! 📋");
     setTimeout(() => setCopied(false), 2500);
+  }
+
+  if (!canViewTeam) {
+    return (
+      <div className="max-w-md mx-auto my-12 p-8 bg-amber-50 border border-amber-200 rounded-2xl text-center space-y-3">
+        <ShieldAlert className="w-8 h-8 text-amber-600 mx-auto" />
+        <h2 className="text-base font-bold text-amber-950">Access Restricted</h2>
+        <p className="text-xs text-amber-800">
+          Team management is restricted to Sales Managers and Super Administrators.
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -511,7 +573,7 @@ export default function TeamPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 border-t border-gray-100 pt-3 text-center text-xs">
+                <div className="grid grid-cols-4 gap-2 border-t border-gray-100 pt-3 text-center text-xs">
                   <div className="bg-gray-50 rounded-lg p-2">
                     <p className="text-gray-400 font-medium">Assigned Leads</p>
                     <p className="text-sm font-bold text-gray-700">
@@ -529,6 +591,64 @@ export default function TeamPage() {
                     <p className="text-sm font-bold text-gray-700">
                       {u._count.deals}
                     </p>
+                  </div>
+                  <div className="bg-emerald-50/70 border border-emerald-100 rounded-lg p-2">
+                    <p className="text-emerald-700 font-medium">Daily Target</p>
+                    {editingTargetUserId === u.id ? (
+                      <div className="flex items-center justify-center gap-1 mt-1">
+                        <input
+                          type="number"
+                          min={1}
+                          max={1000}
+                          value={targetInputValue}
+                          onChange={(e) => setTargetInputValue(e.target.value)}
+                          className="w-14 px-1.5 py-0.5 text-xs font-bold text-center border border-emerald-300 rounded bg-white outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={updateTargetMutation.isPending}
+                          onClick={() => {
+                            const val = parseInt(targetInputValue, 10);
+                            if (!val || val < 1 || val > 1000) {
+                              toast.error("Enter a target between 1 and 1000");
+                              return;
+                            }
+                            updateTargetMutation.mutate({ userId: u.id, dailyCallTarget: val });
+                          }}
+                          className="p-1 bg-emerald-600 text-white rounded hover:bg-emerald-700 cursor-pointer"
+                          title="Save target"
+                        >
+                          <Check className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingTargetUserId(null)}
+                          className="p-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 cursor-pointer"
+                          title="Cancel"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center gap-1 mt-0.5">
+                        <p className="text-sm font-bold text-emerald-800">
+                          {u.dailyCallTarget ?? 60}/day
+                        </p>
+                        {canManageTargets && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingTargetUserId(u.id);
+                              setTargetInputValue(String(u.dailyCallTarget ?? 60));
+                            }}
+                            className="p-0.5 text-emerald-600 hover:text-emerald-900 rounded hover:bg-emerald-100 cursor-pointer"
+                            title="Assign Daily Calling Target (Level 2 & Level 3)"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -701,8 +821,8 @@ export default function TeamPage() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    if (!newPassword || newPassword.length < 6) {
-                      toast.error("Password must be at least 6 characters.");
+                    if (!newPassword || newPassword.length < 12) {
+                      toast.error("Password must be at least 12 characters with mixed classes.");
                       return;
                     }
                     adminResetPasswordMutation.mutate({
@@ -742,7 +862,8 @@ export default function TeamPage() {
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         required
-                        placeholder="Minimum 6 characters"
+                        minLength={12}
+                        placeholder="Min 12 chars (upper, lower, number, symbol)"
                         className="w-full pl-3.5 pr-10 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm bg-gray-50/50 font-mono"
                       />
                       <button
@@ -1114,7 +1235,8 @@ export default function TeamPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  placeholder="••••••••"
+                  minLength={12}
+                  placeholder="Min 12 chars (upper, lower, number/symbol)"
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>

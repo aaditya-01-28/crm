@@ -1,7 +1,35 @@
-export const APP_VERSION = "1.3.1";
-export const APP_BUILD = 15;
-export const APP_RELEASE_DATE = "2026-11-25";
+export const APP_VERSION = "1.3.11";
+export const APP_BUILD = 25;
+export const APK_VERSION = "1.3.11";
+export const APK_BUILD = 25;
+export const APP_RELEASE_DATE = "2026-11-28";
 export const APP_RELEASE_NOTES = [
+  "Added Phone Logs scanner & batch/queue disposition in Lead Profile and Calls tab so historical carrier calls and talk time can be synced after adding an old lead",
+  "Stopped prematurely blacklisting non-CRM phone call signatures before a lead exists in CRM",
+  "Fixed RNR x1 leads staying inside the New tab and preserved newer lead status when syncing backdated historical calls",
+  "Kept leads with completed demos visible inside the Demo Done tab even after follow-up callbacks or status changes",
+  "Added RNR 1, RNR 2, RNR 3, and RNR 4+ filter tabs across Web Leads Directory, Call Logs, and Mobile App",
+  "Added Newest/Oldest Sort By controls across all Leads tabs on both Web CRM and Mobile App",
+  "Fixed Pipeline display prices and column totals to show Final Amount consistently",
+  "Fixed inbound customer callbacks after outgoing RNR not appearing in disposition queue, and prevented Skip auto-log from duplicating manual logs",
+  "Centralized Real-Time Call Queue capturing inbound, missed, and phone-dialed CRM calls with full talk time",
+  "Scheduled Demo RNR / Callback actions now cleanly convert to Callback agenda tasks without inflating Demo Done",
+  "Added Invalid Number option & filter tabs across Web CRM and Mobile Dialer; removed obsolete pipeline statuses",
+  "Fixed duplicate SIM dialer rows in Mobile Call Logs & Sync",
+  "Fixed scheduled demo RNR/reschedule mistakenly counting as Demo Completed in Reports",
+  "Improved real-time Inbound & Missed-Inbound queue with 60s lead cache and VoWiFi call detection",
+  "30-day persistent Mobile APK session & Vivo Android 14 KeyStore fallback fix",
+  "Real-time Inbound Call & Missed-Inbound Queue with automatic talk-time protection",
+  "Added Secondary / Alternate Call & WhatsApp number support across Web CRM and Mobile Dialer",
+  "Preserved Google Sheet Close Dates and enabled repeat Top-Up / Recharge deal imports",
+  "Switched all date & time selectors to 12-hour AM/PM format across Web CRM and Mobile Dialer",
+  "Fixed standalone scheduled task deletion in Lead Dossier, Pipeline Custom Range filter, and Demo Scheduled pipeline sync",
+  "Added Level 3 Super Admin permission to delete mistaken activity/call logs from Lead Dossier (automatically cleans up reports & pipeline)",
+  "Scheduled Callback & Demo calls now show the exact Update Outcome options (Completed, RNR, Reschedule, Not Interested) in Mobile Dialer",
+  "Added post-call disposition sheet directly when calling from the Mobile Agenda tab",
+  "Fixed duplicate post-call disposition prompt & duplicate call log creation after Push-to-Dial calls",
+  "Dynamic Daily Calling Progress synced with live total calls & Level 2/3 Daily Calling Target assignment",
+  "Cleaned up Live SIM Telephony card and removed unused Telephony Status header dropdown",
   "Fixed Post-Call Save & Sync reliability, 20s request timeout, and visible inline error reporting",
   "Added explicit Interested disposition with 1-follow-up multi-select across Web CRM and Mobile Dialer",
   "Added Interested Leads filter tab in Leads Directory and Mobile Calling Queue",

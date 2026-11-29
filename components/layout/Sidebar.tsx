@@ -13,6 +13,8 @@ import {
   BarChart3,
   Users,
   User,
+  Settings,
+  Building2,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
@@ -22,7 +24,9 @@ import { cn } from "@/lib/utils";
 import { normalizeRole } from "@/lib/rbac";
 import { useQuery } from "@tanstack/react-query";
 import { useSidebar } from "./SidebarContext";
+import { useSession } from "./SessionProvider";
 import { APP_VERSION } from "@/lib/version";
+import { sanitizeExternalUrl } from "@/lib/url-safety";
 
 const NAV_ITEMS = [
   {
@@ -80,6 +84,19 @@ const NAV_ITEMS = [
     roles: ["super_admin", "sales_manager"],
   },
   {
+    href: "/settings",
+    label: "Workspace",
+    icon: Settings,
+    roles: ["super_admin"],
+  },
+  {
+    href: "/platform",
+    label: "Platform Admin",
+    icon: Building2,
+    roles: ["super_admin"],
+    platformOwnerOnly: true,
+  },
+  {
     href: "/profile",
     label: "My Profile",
     icon: User,
@@ -91,10 +108,26 @@ interface SidebarProps {
   role: string;
 }
 
+function getContrastColor(hex: string): string {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? "#0f172a" : "#ffffff";
+}
+
 export default function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname();
   const normalizedRole = normalizeRole(role);
   const { isCollapsed, toggleCollapse, isMobileOpen, closeMobile } = useSidebar();
+  const { isPlatformOwner, tenant } = useSession();
+
+  const brandName = tenant?.name || "Textora Engage";
+  const brandLogo = sanitizeExternalUrl(tenant?.brandLogoUrl, { allowRelative: true });
+  const rawColor = tenant?.brandPrimaryColor?.trim() || "";
+  const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : null;
+  const accentFg = accentColor ? getContrastColor(accentColor) : undefined;
 
   const { data: reqData } = useQuery<{ pendingCount: number }>({
     queryKey: ["password-requests-count"],
@@ -104,11 +137,14 @@ export default function Sidebar({ role }: SidebarProps) {
       return res.json();
     },
     enabled: normalizedRole === "super_admin",
-    refetchInterval: 20000,
+    refetchInterval: () => (typeof document !== "undefined" && document.hidden ? false : 30000),
+    refetchIntervalInBackground: false,
   });
 
-  const visibleItems = NAV_ITEMS.filter((item) =>
-    item.roles.includes(normalizedRole)
+  const visibleItems = NAV_ITEMS.filter(
+    (item) =>
+      item.roles.includes(normalizedRole) &&
+      (!(item as { platformOwnerOnly?: boolean }).platformOwnerOnly || isPlatformOwner)
   );
 
   return (
@@ -138,16 +174,19 @@ export default function Sidebar({ role }: SidebarProps) {
             className="flex items-center gap-2.5 group"
           >
             <img
-              src="/icon.png"
-              alt="Textora"
+              src={brandLogo || "/icon.png"}
+              alt={brandName}
               className="h-8 w-8 rounded-lg object-contain"
             />
             <div className="flex flex-col">
-              <span className="font-medium text-sm tracking-tight text-white group-hover:text-emerald-400 transition-colors">
-                Textora Engage
+              <span className="font-bold text-sm tracking-tight text-white group-hover:text-emerald-400 transition-colors truncate max-w-[170px]">
+                {brandName}
               </span>
-              <span className="text-xs text-slate-400">
-                Enterprise CRM
+              <span
+                className="text-[10px] text-emerald-400 uppercase tracking-widest font-semibold"
+                style={accentColor ? { color: accentColor } : undefined}
+              >
+                Textora Engage
               </span>
             </div>
           </Link>
@@ -174,6 +213,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={closeMobile}
+                style={active && accentColor ? { backgroundColor: accentColor, color: accentFg } : undefined}
                 className={cn(
                   "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group",
                   active
@@ -182,6 +222,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 )}
               >
                 <Icon
+                  style={active && accentFg ? { color: accentFg } : undefined}
                   className={cn(
                     "w-4 h-4 shrink-0 transition-colors",
                     active
@@ -237,9 +278,9 @@ export default function Sidebar({ role }: SidebarProps) {
                 title="Textora Engage — Click for Dashboard"
               >
                 <img
-                  src="/icon.png"
-                  alt="Textora Logo"
-                  className="w-7 h-7 object-contain"
+                  src={brandLogo || "/icon.png"}
+                  alt={brandName}
+                  className="w-7 h-7 object-contain rounded"
                 />
               </Link>
               {/* Single expand toggle button for collapsed mode */}
@@ -258,13 +299,13 @@ export default function Sidebar({ role }: SidebarProps) {
               <div className="flex items-center justify-between">
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2 hover:opacity-90 transition"
-                  title="Textora Engage — Home"
+                  className="flex items-center gap-2 hover:opacity-90 transition min-w-0"
+                  title={`${brandName} — Home`}
                 >
                   <img
-                    src="/logo.png"
-                    alt="Textora Technologies"
-                    className="h-8 w-auto object-contain"
+                    src={brandLogo || "/logo.png"}
+                    alt={brandName}
+                    className="h-8 w-auto max-w-[140px] object-contain rounded"
                   />
                 </Link>
 
@@ -280,8 +321,11 @@ export default function Sidebar({ role }: SidebarProps) {
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium tracking-wide">
-                <span className="text-emerald-400 font-semibold uppercase tracking-wider text-[10px]">
-                  Textora Engage
+                <span
+                  className="text-emerald-400 font-semibold uppercase tracking-wider text-[10px] truncate max-w-[145px]"
+                  style={accentColor ? { color: accentColor } : undefined}
+                >
+                  {brandName}
                 </span>
                 <span className="text-slate-500 text-[10px]">v{APP_VERSION}</span>
               </div>
@@ -307,6 +351,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  style={active && accentColor ? { backgroundColor: accentColor, color: accentFg } : undefined}
                   className={cn(
                     "relative flex items-center justify-center w-full h-11 rounded-xl transition-all group",
                     active
@@ -316,6 +361,7 @@ export default function Sidebar({ role }: SidebarProps) {
                   title={item.label}
                 >
                   <Icon
+                    style={active && accentFg ? { color: accentFg } : undefined}
                     className={cn(
                       "w-5 h-5 transition-colors",
                       active
@@ -334,6 +380,7 @@ export default function Sidebar({ role }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                style={active && accentColor ? { backgroundColor: accentColor, color: accentFg } : undefined}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group",
                   active
@@ -342,6 +389,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 )}
               >
                 <Icon
+                  style={active && accentFg ? { color: accentFg } : undefined}
                   className={cn(
                     "w-4 h-4 shrink-0 transition-colors",
                     active

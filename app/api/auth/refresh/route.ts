@@ -1,16 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken, signAccessToken, signRefreshToken, setAuthCookies } from "@/lib/auth";
+import { verifyToken, signAccessToken, signRefreshToken, setAuthCookies, validateSessionRecord } from "@/lib/auth";
 import { queryUserById } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/security";
+import { isPlatformOwnerEmail, isSubscriptionActive } from "@/lib/plans";
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`refresh:${ip}`, 60, 15 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many token refresh attempts. Please wait a moment." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+
     let tokenToVerify: string | null = null;
+    let isMobileClient = false;
 
     // Check request body
     try {
       const body = await request.json();
       if (body?.refreshToken) {
         tokenToVerify = body.refreshToken;
+      }
+      if (body?.client === "mobile") {
+        isMobileClient = true;
       }
     } catch {}
 
@@ -39,10 +54,33 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid or expired session. Please log in again." }, { status: 401 });
     }
 
-    // Ensure user still exists and is active
+    // Ensure user & org still exist, are active, and token_version matches
     const user = await queryUserById(payload.sub);
     if (!user || !user.isActive) {
-      return NextResponse.json({ error: "Account is inactive or no longer exists." }, { status: 403 });
+      return NextResponse.json({ error: "Account is inactive." }, { status: 403 });
+    }
+    const subCheck = isSubscriptionActive({
+      orgIsActive: user.orgIsActive,
+      subscriptionStatus: user.subscriptionStatus,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
+    });
+    if (!subCheck.active) {
+      return NextResponse.json({ error: subCheck.reason || "Organization subscription is inactive." }, { status: 403 });
+    }
+
+    const validSession = validateSessionRecord(payload, {
+      id: user.id,
+      tenantId: user.tenantId,
+      role: user.role,
+      isActive: user.isActive,
+      tokenVersion: user.tokenVersion,
+      mustChangePassword: user.mustChangePassword,
+      orgIsActive: user.orgIsActive,
+      subscriptionStatus: user.subscriptionStatus,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
+    });
+    if (!validSession) {
+      return NextResponse.json({ error: "Session has been revoked. Please log in again." }, { status: 401 });
     }
 
     const now = new Date().toISOString();
@@ -54,11 +92,16 @@ export async function POST(request: NextRequest) {
       fullName: user.fullName,
       avatarUrl: user.avatarUrl ?? null,
       mustChangePassword: Boolean(user.mustChangePassword),
+      tokenVersion: user.tokenVersion,
       lastLoginAt: user.lastLoginAt ? new Date(user.lastLoginAt).toISOString() : now,
       loginAt: now,
+      phoneNumber: user.phoneNumber || null,
     };
 
-    const newAccessToken = await signAccessToken(newPayload);
+    const newAccessToken = await signAccessToken(
+      newPayload,
+      isMobileClient ? "12h" : undefined
+    );
     const newRefreshToken = await signRefreshToken(newPayload);
 
     const response = NextResponse.json({
@@ -70,7 +113,9 @@ export async function POST(request: NextRequest) {
         fullName: user.fullName,
         email: user.email,
         role: user.role,
-        tenantName: user.tenant?.name || "Textora",
+        tenantName: user.tenant?.name || "Textora Engage",
+        tenant: user.tenant,
+        isPlatformOwner: isPlatformOwnerEmail(user.email),
         avatarUrl: user.avatarUrl ?? null,
       },
     });

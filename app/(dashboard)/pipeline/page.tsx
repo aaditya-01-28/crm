@@ -23,7 +23,7 @@ import {
   Filter,
   AlertCircle,
 } from "lucide-react";
-import { formatCurrency, SERVICE_INTERESTS, getISTDateRange } from "@/lib/utils";
+import { formatCurrency, SERVICE_INTERESTS, getISTDateRange, getDealDisplayAmount, getDealEffectiveDate } from "@/lib/utils";
 import { DealCard } from "@/components/pipeline/DealCard";
 import { DealModal } from "@/components/pipeline/DealModal";
 import { PaymentModal } from "@/components/payments/PaymentModal";
@@ -114,12 +114,26 @@ interface Deal {
     createdAt?: string;
   } | null;
   demoTask?: {
-    scheduledTime: string;
+    scheduledTime?: string | null;
     meetingLink?: string | null;
+    notes?: string | null;
+    status?: string | null;
+    completedAt?: string | null;
+  } | null;
+  followupTask?: {
+    scheduledTime?: string | null;
     notes?: string | null;
   } | null;
   createdAt?: string;
   updatedAt?: string;
+  closedAt?: string | null;
+  splits?: Array<{
+    repId: string;
+    repName?: string;
+    percentage: number;
+    isPrimary: boolean;
+    status: string;
+  }>;
 }
 
 async function fetchDeals(repId?: string): Promise<{ deals: Deal[] }> {
@@ -307,9 +321,18 @@ export default function PipelinePage() {
         }
       }
 
-      // 2. Representative filter (manager & admin)
+      // 2. Representative filter (manager & admin) - include approved split partners
       if (repFilter !== "all") {
-        if (deal.repId !== repFilter && deal.rep?.fullName !== repFilter) {
+        const splits = deal.splits || [];
+        const hasApprovedSplits =
+          splits.length >= 2 && splits.some((s) => s.status === "approved");
+        const matchesApprovedSplit = splits.some(
+          (s) => s.status === "approved" && (s.repId === repFilter || s.repName === repFilter)
+        );
+        const matchesOwner =
+          !hasApprovedSplits &&
+          (deal.repId === repFilter || deal.rep?.fullName === repFilter);
+        if (!matchesApprovedSplit && !matchesOwner) {
           return false;
         }
       }
@@ -326,12 +349,25 @@ export default function PipelinePage() {
         }
       }
 
-      // 4. Date filter strictly anchored to IST
+      // 4. Date filter strictly anchored to IST (honoring wonDate / closedAt for closed deals)
       if (dateFilter !== "all") {
-        const dealDateStr = deal.createdAt || deal.updatedAt;
-        if (!dealDateStr) return false;
-        const dealDate = new Date(dealDateStr);
-        if (isNaN(dealDate.getTime())) return false;
+        const dealDate = getDealEffectiveDate(deal);
+        if (!dealDate || isNaN(dealDate.getTime())) return false;
+
+        if (dateFilter === "custom") {
+          if (!customStartDate && !customEndDate) {
+            return true;
+          }
+          if (customStartDate) {
+            const { startOfPeriod } = getISTDateRange("custom", customStartDate, customStartDate);
+            if (dealDate < startOfPeriod) return false;
+          }
+          if (customEndDate) {
+            const { endOfPeriod } = getISTDateRange("custom", customEndDate, customEndDate);
+            if (dealDate > endOfPeriod) return false;
+          }
+          return true;
+        }
 
         const rangePreset = dateFilter === "this_week" ? "week" : dateFilter === "this_month" ? "month" : dateFilter;
         const { startOfPeriod, endOfPeriod } = getISTDateRange(
@@ -368,11 +404,24 @@ export default function PipelinePage() {
     );
   }, [filteredDeals]);
 
+  const scopedRepId = canManageDeals ? repFilter : currentUserId || "all";
+
+  function getRepScopedDealAmount(deal: Deal): number {
+    const full = getDealDisplayAmount(deal);
+    if (!scopedRepId || scopedRepId === "all") return full;
+    const splits = deal.splits || [];
+    if (splits.length >= 2 && splits.some((s) => s.status === "approved")) {
+      const match = splits.find((s) => s.repId === scopedRepId && s.status === "approved");
+      if (match) return (full * match.percentage) / 100;
+    }
+    return full;
+  }
+
   // Column statistics aggregations
   function colStats(colId: Stage) {
     const colDeals = dealsByStage[colId] || [];
     const total = colDeals.reduce(
-      (sum, d) => sum + (parseFloat(d.quotedPrice) || 0),
+      (sum, d) => sum + getRepScopedDealAmount(d),
       0
     );
     const credits = colDeals.reduce(
@@ -385,7 +434,7 @@ export default function PipelinePage() {
   // Board total statistics
   const totalPipelineDeals = filteredDeals.length;
   const totalPipelineValue = filteredDeals.reduce(
-    (sum, d) => sum + (parseFloat(d.quotedPrice) || 0),
+    (sum, d) => sum + getRepScopedDealAmount(d),
     0
   );
 
@@ -681,6 +730,7 @@ export default function PipelinePage() {
                               >
                                 <DealCard
                                   deal={deal}
+                                  activeRepFilter={scopedRepId}
                                   isDragging={snapshot.isDragging}
                                   canEdit={canManageDeals || deal.repId === currentUserId}
                                   canDelete={canManageDeals}
@@ -714,6 +764,7 @@ export default function PipelinePage() {
       {/* Deal Modal */}
       {showDealModal && (
         <DealModal
+          key={editingDeal?.id || "new-deal"}
           deal={editingDeal}
           canEdit={editingDeal ? (canManageDeals || editingDeal.repId === currentUserId) : true}
           canDelete={canManageDeals}
@@ -746,7 +797,7 @@ export default function PipelinePage() {
                       dealToDelete.lead?.contactName ||
                       "this customer"}
                   </strong>{" "}
-                  ({formatCurrency(Number(dealToDelete.quotedPrice || 0))})?
+                  ({formatCurrency(getDealDisplayAmount(dealToDelete))})?
                   This action is permanent and will remove it from the pipeline metrics.
                 </p>
               </div>

@@ -1,16 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withClient } from "@/lib/db";
-import { getSession } from "@/lib/auth";
-import { formatDuration, getISTDateRange, interestedCallSql } from "@/lib/utils";
+import { requireActiveSession } from "@/lib/auth";
+import { can, isSalesRep } from "@/lib/rbac";
+import { isValidUuid } from "@/lib/security";
+import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealQuoteDateSql, dealTotalInclGstSql } from "@/lib/utils";
+import { ensureDealSplitsTable, effectiveDealSharesCte } from "@/lib/deal-splits";
 
 export async function GET(request: NextRequest) {
-  const session = await getSession(request);
+  const session = await requireActiveSession(request);
   if (!session?.tenantId || !session?.sub) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const tenantId = session.tenantId;
   const repId = session.sub;
   const role = session.role;
+
+  if (!isSalesRep(role) && !can(role, "reports:view_all")) {
+    return NextResponse.json(
+      { error: "Forbidden: You do not have permission to view EOD reports." },
+      { status: 403 }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
 
   const rawDateFrom = searchParams.get("dateFrom") || searchParams.get("startDate") || searchParams.get("date");
@@ -23,10 +34,19 @@ export async function GET(request: NextRequest) {
   const dateFromStr = rawDateFrom || istTodayStr;
   const dateToStr = rawDateTo || dateFromStr;
 
-  const repFilter = role === "sales_rep" ? repId : searchParams.get("repId") || undefined;
+  const requestedRepId = searchParams.get("repId");
+  if (!isSalesRep(role) && requestedRepId && requestedRepId !== "all" && !isValidUuid(requestedRepId)) {
+    return NextResponse.json({ error: "Invalid repId" }, { status: 400 });
+  }
+  const repFilter = isSalesRep(role)
+    ? repId
+    : requestedRepId && requestedRepId !== "all"
+    ? requestedRepId
+    : undefined;
 
   try {
     return await withClient(async (client) => {
+      await ensureDealSplitsTable(client);
       const repsRes = await client.query(
         `SELECT id, full_name as "fullName"
          FROM users
@@ -64,8 +84,16 @@ export async function GET(request: NextRequest) {
 
       const repIds = reps.map((r) => r.id);
 
-      const [callStatsRes, uniqueDialedRes, demosBookedRes, demosCompletedRes, dealStatsRes, paymentStatsRes] =
-        await Promise.all([
+      const [
+        callStatsRes,
+        uniqueDialedRes,
+        demosBookedRes,
+        demosCompletedRes,
+        dealStatsRes,
+        paymentStatsRes,
+        distinctDealTotalsRes,
+        distinctPaymentTotalsRes,
+      ] = await Promise.all([
           client.query(
             `SELECT rep_id,
                     COUNT(id)::int as total_calls,
@@ -82,6 +110,7 @@ export async function GET(request: NextRequest) {
              FROM call_logs
              WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
                AND call_timestamp >= $3 AND call_timestamp <= $4
+               AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'
              GROUP BY rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),
@@ -91,19 +120,29 @@ export async function GET(request: NextRequest) {
              LEFT JOIN leads l ON cl.lead_id = l.id
              WHERE cl.tenant_id = $1 AND cl.rep_id = ANY($2::uuid[])
                AND cl.call_timestamp >= $3 AND cl.call_timestamp <= $4
+               AND COALESCE(cl.log_source, 'dialer_web') <> 'sheet_import'
              GROUP BY cl.rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),
           client.query(
-            `SELECT rep_id, COUNT(id)::int as count
-             FROM scheduled_tasks
-             WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
-               AND task_type = 'product_demo'
-               AND status = 'pending'
-               AND (
-                 (scheduled_time >= $3 AND scheduled_time <= $4)
-                 OR (created_at >= $3 AND created_at <= $4)
-               )
+            `SELECT rep_id, COUNT(DISTINCT lead_id)::int as count
+             FROM (
+               SELECT rep_id, lead_id
+               FROM scheduled_tasks
+               WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
+                 AND task_type = 'product_demo'
+                 AND status = 'pending'
+                 AND (
+                   (scheduled_time >= $3 AND scheduled_time <= $4)
+                   OR (created_at >= $3 AND created_at <= $4)
+                 )
+               UNION
+               SELECT rep_id, lead_id
+               FROM call_logs
+               WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
+                 AND disposition = 'Demo Scheduled'
+                 AND call_timestamp >= $3 AND call_timestamp <= $4
+             ) booked_demos
              GROUP BY rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),
@@ -124,20 +163,55 @@ export async function GET(request: NextRequest) {
             [tenantId, repIds, startOfDay, endOfDay]
           ),
           client.query(
-            `SELECT rep_id, COUNT(id)::int as count, COALESCE(SUM(quoted_price), 0)::numeric as "quotedPrice"
-             FROM deals
-             WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
-               AND stage IN ('quote_sent', 'payment_pending', 'closed_won')
-               AND created_at >= $3 AND created_at <= $4
-             GROUP BY rep_id`,
+            `WITH ${effectiveDealSharesCte()}
+             SELECT eds.rep_id, COUNT(DISTINCT eds.deal_id)::int as count, COALESCE(SUM(${dealTotalInclGstSql("d")} * eds.share_ratio), 0)::numeric as "quotedPrice"
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id
+             WHERE d.tenant_id = $1 AND eds.rep_id = ANY($2::uuid[])
+               AND d.stage IN ('quote_sent', 'payment_pending', 'closed_won')
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${dealCloseDateSql("d")} WHEN d.stage = 'quote_sent' THEN ${dealQuoteDateSql("d")} ELSE d.created_at END) >= $3
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${dealCloseDateSql("d")} WHEN d.stage = 'quote_sent' THEN ${dealQuoteDateSql("d")} ELSE d.created_at END) <= $4
+             GROUP BY eds.rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),
           client.query(
-            `SELECT rep_id, COUNT(id)::int as count, COALESCE(SUM(final_amount), 0)::numeric as "finalAmount"
-             FROM payments
-             WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
-               AND ops_approval_status = 'approved' AND created_at >= $3 AND created_at <= $4
-             GROUP BY rep_id`,
+            `WITH ${effectiveDealSharesCte()}
+             SELECT COALESCE(eds.rep_id, p.rep_id) as rep_id,
+                    COUNT(DISTINCT p.id)::int as count,
+                    COALESCE(SUM(p.final_amount * COALESCE(eds.share_ratio, 1.0)), 0)::numeric as "finalAmount"
+             FROM payments p
+             LEFT JOIN deals pd ON p.deal_id = pd.id
+             LEFT JOIN effective_deal_shares eds ON eds.deal_id = p.deal_id
+             WHERE p.tenant_id = $1
+               AND COALESCE(eds.rep_id, p.rep_id) = ANY($2::uuid[])
+               AND p.ops_approval_status = 'approved'
+               AND COALESCE(CASE WHEN pd.stage = 'closed_won' THEN ${dealCloseDateSql("pd")} ELSE NULL END, p.created_at) >= $3
+               AND COALESCE(CASE WHEN pd.stage = 'closed_won' THEN ${dealCloseDateSql("pd")} ELSE NULL END, p.created_at) <= $4
+             GROUP BY COALESCE(eds.rep_id, p.rep_id)`,
+            [tenantId, repIds, startOfDay, endOfDay]
+          ),
+          client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT COUNT(DISTINCT d.id)::int as count
+             FROM deals d
+             JOIN effective_deal_shares eds ON eds.deal_id = d.id
+             WHERE d.tenant_id = $1 AND eds.rep_id = ANY($2::uuid[])
+               AND d.stage IN ('quote_sent', 'payment_pending', 'closed_won')
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${dealCloseDateSql("d")} WHEN d.stage = 'quote_sent' THEN ${dealQuoteDateSql("d")} ELSE d.created_at END) >= $3
+               AND (CASE WHEN d.stage = 'closed_won' THEN ${dealCloseDateSql("d")} WHEN d.stage = 'quote_sent' THEN ${dealQuoteDateSql("d")} ELSE d.created_at END) <= $4`,
+            [tenantId, repIds, startOfDay, endOfDay]
+          ),
+          client.query(
+            `WITH ${effectiveDealSharesCte()}
+             SELECT COUNT(DISTINCT p.id)::int as count
+             FROM payments p
+             LEFT JOIN deals pd ON p.deal_id = pd.id
+             LEFT JOIN effective_deal_shares eds ON eds.deal_id = p.deal_id
+             WHERE p.tenant_id = $1
+               AND COALESCE(eds.rep_id, p.rep_id) = ANY($2::uuid[])
+               AND p.ops_approval_status = 'approved'
+               AND COALESCE(CASE WHEN pd.stage = 'closed_won' THEN ${dealCloseDateSql("pd")} ELSE NULL END, p.created_at) >= $3
+               AND COALESCE(CASE WHEN pd.stage = 'closed_won' THEN ${dealCloseDateSql("pd")} ELSE NULL END, p.created_at) <= $4`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),
         ]);
@@ -198,9 +272,9 @@ export async function GET(request: NextRequest) {
         talkTimeFormatted: formatDuration(totalTalkTimeSecs),
         demosBooked: metrics.reduce((sum, m) => sum + m.demosBooked, 0),
         demosCompleted: metrics.reduce((sum, m) => sum + m.demosCompleted, 0),
-        quotesSent: metrics.reduce((sum, m) => sum + m.quotesSent, 0),
+        quotesSent: Number(distinctDealTotalsRes.rows[0]?.count || 0),
         totalQuotedValue: metrics.reduce((sum, m) => sum + m.totalQuotedValue, 0),
-        paymentsCollected: metrics.reduce((sum, m) => sum + m.paymentsCollected, 0),
+        paymentsCollected: Number(distinctPaymentTotalsRes.rows[0]?.count || 0),
         revenueCollected: metrics.reduce((sum, m) => sum + m.revenueCollected, 0),
       };
 

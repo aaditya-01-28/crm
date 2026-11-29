@@ -21,6 +21,7 @@ import {
   User,
   Languages,
   Trash2,
+  ArrowUpDown,
 } from "lucide-react";
 import {
   buildTelLink,
@@ -38,6 +39,7 @@ import { MultiServiceSelect } from "@/components/common/MultiServiceSelect";
 import { LeadDetailModal } from "@/components/leads/LeadDetailModal";
 import { CSVImporter } from "@/components/dialer/CSVImporter";
 import { toast } from "sonner";
+import { buildCsvRow } from "@/lib/url-safety";
 import { useCanImportLeads, useCanAssignLeads, useIsAdmin, useSession } from "@/components/layout/SessionProvider";
 
 interface LastCallLog {
@@ -60,6 +62,7 @@ interface LeadRecord {
   source: string;
   status: string;
   rnrCount: number;
+  isDemoDone?: boolean;
   batchDate: string;
   createdAt: string;
   updatedAt: string;
@@ -95,10 +98,15 @@ const STATUS_FILTERS = [
   { key: "won", label: "Won 🏆" },
   { key: "lost", label: "Lost" },
   { key: "rnr", label: "RNR" },
+  { key: "rnr_1", label: "RNR 1" },
+  { key: "rnr_2", label: "RNR 2" },
+  { key: "rnr_3", label: "RNR 3" },
+  { key: "rnr_4", label: "RNR 4+" },
   { key: "not_interested", label: "Not Interested" },
   { key: "already_using", label: "Already Using Our Service" },
   { key: "already_purchased", label: "Already Purchased / Other" },
   { key: "future_requirement", label: "Future Requirement" },
+  { key: "invalid", label: "Invalid" },
 ];
 
 const VERTICALS = [
@@ -135,6 +143,7 @@ export default function LeadsDirectoryPage() {
   const [activeStatus, setActiveStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [vertical, setVertical] = useState("All Verticals");
+  const [sortBy, setSortBy] = useState<"updated_desc" | "newest" | "oldest" | "updated_asc">("updated_desc");
   const [page, setPage] = useState(1);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [showImporter, setShowImporter] = useState(false);
@@ -221,6 +230,17 @@ export default function LeadsDirectoryPage() {
           if (tab) {
             reordered.push(tab);
             map.delete(k);
+            if (k === "rnr") {
+              for (const rnrKey of ["rnr_1", "rnr_2", "rnr_3", "rnr_4"]) {
+                if (!order.includes(rnrKey)) {
+                  const subTab = map.get(rnrKey);
+                  if (subTab) {
+                    reordered.push(subTab);
+                    map.delete(rnrKey);
+                  }
+                }
+              }
+            }
           }
         }
         for (const tab of map.values()) {
@@ -277,12 +297,13 @@ export default function LeadsDirectoryPage() {
   const assignableReps = teamReps;
 
   const { data, isLoading, isFetching, refetch } = useQuery<LeadsResponse>({
-    queryKey: ["leads-directory", activeStatus, vertical, search, selectedRepFilter, page],
+    queryKey: ["leads-directory", activeStatus, vertical, search, selectedRepFilter, sortBy, page],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: "25",
         status: activeStatus,
+        sortBy,
         ...(vertical !== "All Verticals" ? { vertical } : {}),
         ...(search ? { search } : {}),
         ...(selectedRepFilter !== "all" ? { repId: selectedRepFilter } : {}),
@@ -343,6 +364,7 @@ export default function LeadsDirectoryPage() {
       const params = new URLSearchParams({
         allIds: "true",
         status: activeStatus,
+        sortBy,
         ...(vertical !== "All Verticals" ? { vertical } : {}),
         ...(search ? { search } : {}),
         ...(selectedRepFilter !== "all" ? { repId: selectedRepFilter } : {}),
@@ -499,24 +521,27 @@ export default function LeadsDirectoryPage() {
       "Assigned Rep",
     ];
 
-    const rows = leads.map((l) => {
-      const lastLog = l.callLogs?.[0];
-      return [
-        `"${l.companyName || ""}"`,
-        `"${l.contactName || ""}"`,
-        `"${l.phoneNumber}"`,
-        `"${l.businessVertical || ""}"`,
-        `"${l.serviceType || ""}"`,
-        `"${l.status}"`,
-        l._count.callLogs,
-        `"${lastLog?.disposition || "None"}"`,
-        `"${lastLog ? formatDateTime(lastLog.callTimestamp) : "Never"}"`,
-        `"${(lastLog?.remark || "").replace(/"/g, '""')}"`,
-        `"${l.assignedRep?.fullName || "Unassigned"}"`,
-      ];
-    });
+    const csvLines = [
+      buildCsvRow(headers),
+      ...leads.map((l) => {
+        const lastLog = l.callLogs?.[0];
+        return buildCsvRow([
+          l.companyName || "",
+          l.contactName || "",
+          l.phoneNumber,
+          l.businessVertical || "",
+          l.serviceType || "",
+          l.status,
+          l._count.callLogs,
+          lastLog?.disposition || "None",
+          lastLog ? formatDateTime(lastLog.callTimestamp) : "Never",
+          lastLog?.remark || "",
+          l.assignedRep?.fullName || "Unassigned",
+        ]);
+      }),
+    ];
 
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csvContent = csvLines.join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -525,6 +550,7 @@ export default function LeadsDirectoryPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -746,6 +772,25 @@ export default function LeadsDirectoryPage() {
             ))}
           </select>
         </div>
+
+        {/* Sort By dropdown */}
+        <div className="flex items-center gap-2">
+          <ArrowUpDown className="w-4 h-4 text-gray-400" />
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value as "updated_desc" | "newest" | "oldest" | "updated_asc");
+              setPage(1);
+            }}
+            className="px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            title="Sort leads"
+          >
+            <option value="updated_desc">Recently Updated</option>
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="updated_asc">Oldest Updated</option>
+          </select>
+        </div>
       </div>
 
       {/* Table Container */}
@@ -947,6 +992,13 @@ export default function LeadsDirectoryPage() {
                         >
                           {statusBadge.label}
                         </span>
+                        {lead.isDemoDone && lead.status !== "demo_done" && (
+                          <div className="mt-1">
+                            <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                              Demo Done ✓
+                            </span>
+                          </div>
+                        )}
                         {lead.rnrCount > 0 && lead.status !== "won" && (
                           <div className="text-[11px] text-amber-700 mt-1 font-medium">
                             {lead.rnrCount} RNR attempts

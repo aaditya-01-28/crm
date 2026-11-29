@@ -175,18 +175,24 @@ export function formatDuration(seconds: number): string {
 }
 
 export const SERVICE_INTERESTS = [
-  "WhatsApp API",
+  "WhatsApp API (Meta - Marketing)",
+  "WhatsApp API (Meta - Utility)",
   "Bulk WhatsApp",
   "Virtual WhatsApp",
-  "Bulk SMS",
-  "RCS Messaging",
-  "Transactional SMS",
   "Promotional SMS",
-  "Voice SMS / OBD",
-  "OTP API",
-  "DLT & SMS Gateway",
-  "Combo WA+SMS",
-  "Reseller",
+  "Transactional SMS",
+  "Voice SMS (15 Sec)",
+  "Voice SMS (30 Sec)",
+  "RCS (Marketing)",
+  "RCS (Utility)",
+  "Reseller Panel",
+  "DLT Registration",
+  "MSME",
+  "Database",
+  "Website",
+  "CRM",
+  "HRMS",
+  "Email Marketing",
 ];
 
 export function parseServices(serviceStr?: string | null): string[] {
@@ -364,4 +370,138 @@ export function interestedCallSql(alias = ""): string {
   return `(${p}is_interested = true OR (${p}is_interested IS NULL AND (${p}disposition IN ('Interested', 'Demo Scheduled', 'Callback', 'Callback Requested', 'Future Requirement', 'Demo Done', 'Demo Completed', 'Quote Sent', 'Won', 'Deal Created') OR ${p}disposition ILIKE '%Demo%' OR ${p}disposition ILIKE '%Callback%' OR ${p}disposition ILIKE '%Future%')))`;
 }
 
+/**
+ * SQL expression returning a deal's Total Amount Including 18% GST:
+ * prefers the linked payment's final_amount if > 0, otherwise ROUND(quoted_price * 1.18, 2).
+ */
+export function dealTotalInclGstSql(dealAlias = "d"): string {
+  const d = dealAlias ? `${dealAlias}.` : "";
+  return `COALESCE(NULLIF((SELECT p.final_amount FROM payments p WHERE p.deal_id = ${d}id ORDER BY p.created_at DESC LIMIT 1), 0), ROUND(COALESCE(${d}quoted_price, 0) * 1.18, 2))`;
+}
+
+/**
+ * Resolves the display/booking value for a pipeline deal including 18% GST,
+ * preferring Final Amount (from linked payment or closed-won dossier) over base quotedPrice * 1.18.
+ */
+export function getDealDisplayAmount(deal: {
+  quotedPrice?: string | number | null;
+  closingNotes?: string | null;
+  payment?: { finalAmount?: string | number | null } | null;
+}): number {
+  const paymentFinal = Number(deal.payment?.finalAmount || 0);
+  if (paymentFinal > 0) return paymentFinal;
+
+  if (deal.closingNotes) {
+    try {
+      const parsed = JSON.parse(deal.closingNotes);
+      const dossierFinal = Number(parsed?.finalAmount || 0);
+      if (dossierFinal > 0) return dossierFinal;
+    } catch {}
+  }
+
+  const base = Number(deal.quotedPrice || 0);
+  return base > 0 ? Math.round(base * 1.18 * 100) / 100 : 0;
+}
+
+/**
+ * Parses a deal date string (preferring YYYY-MM-DD anchored to noon IST) into a Date.
+ */
+export function parseDealDateToTimestamp(raw?: string | null): Date | null {
+  if (!raw) return null;
+  const trimmed = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const d = new Date(`${trimmed}T12:00:00+05:30`);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const d = new Date(trimmed);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Extracts `wonDate` string from a deal's closingNotes JSON if present.
+ */
+export function extractWonDateFromNotes(closingNotes?: string | null): string | null {
+  if (!closingNotes) return null;
+  try {
+    const parsed = JSON.parse(closingNotes);
+    if (typeof parsed?.wonDate === "string" && parsed.wonDate.trim()) {
+      return parsed.wonDate.trim();
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Extracts `quoteSentDate` string from a deal's closingNotes JSON if present.
+ */
+export function extractQuoteSentDateFromNotes(closingNotes?: string | null): string | null {
+  if (!closingNotes) return null;
+  try {
+    const parsed = JSON.parse(closingNotes);
+    if (typeof parsed?.quoteSentDate === "string" && parsed.quoteSentDate.trim()) {
+      return parsed.quoteSentDate.trim();
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Resolves the effective Date of a pipeline deal for date filtering and card display.
+ * Closed Won deals honor `wonDate` / `closedAt` / `expectedClosingDate` before `updatedAt`.
+ * Quote Sent deals honor `quoteSentDate` before `createdAt` / `updatedAt`.
+ */
+export function getDealEffectiveDate(deal: {
+  stage?: string | null;
+  closingNotes?: string | null;
+  closedAt?: string | null;
+  expectedClosingDate?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  payment?: { createdAt?: string | null } | null;
+}): Date | null {
+  const wonDateStr = extractWonDateFromNotes(deal.closingNotes);
+  const isClosed = deal.stage === "closed_won" || deal.stage === "won";
+
+  if (isClosed || wonDateStr) {
+    return (
+      parseDealDateToTimestamp(wonDateStr) ||
+      parseDealDateToTimestamp(deal.closedAt) ||
+      parseDealDateToTimestamp(deal.expectedClosingDate) ||
+      parseDealDateToTimestamp(deal.payment?.createdAt) ||
+      parseDealDateToTimestamp(deal.createdAt) ||
+      parseDealDateToTimestamp(deal.updatedAt)
+    );
+  }
+
+  if (deal.stage === "quote_sent") {
+    const quoteDateStr = extractQuoteSentDateFromNotes(deal.closingNotes);
+    if (quoteDateStr) {
+      const qd = parseDealDateToTimestamp(quoteDateStr);
+      if (qd) return qd;
+    }
+  }
+
+  return (
+    parseDealDateToTimestamp(deal.createdAt) ||
+    parseDealDateToTimestamp(deal.updatedAt)
+  );
+}
+
+/**
+ * SQL expression for effective close timestamp of a deal row, preferring explicit `closed_at`
+ * or `closing_notes->>'wonDate'` (anchored at noon IST) before falling back to `updated_at`.
+ */
+export function dealCloseDateSql(alias = "d"): string {
+  const p = alias ? `${alias}.` : "";
+  return `COALESCE(${p}closed_at, CASE WHEN ${p}closing_notes ~ '^\\s*\\{' AND COALESCE(${p}closing_notes::jsonb->>'wonDate', '') ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN ((${p}closing_notes::jsonb->>'wonDate') || ' 12:00:00+05:30')::timestamptz ELSE NULL END, ${p}updated_at)`;
+}
+
+/**
+ * SQL expression for effective quote-sent timestamp of a deal row, preferring
+ * `closing_notes->>'quoteSentDate'` (anchored at noon IST) before falling back to `created_at`.
+ */
+export function dealQuoteDateSql(alias = "d"): string {
+  const p = alias ? `${alias}.` : "";
+  return `COALESCE(CASE WHEN ${p}closing_notes ~ '^\\s*\\{' AND COALESCE(${p}closing_notes::jsonb->>'quoteSentDate', '') ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN ((${p}closing_notes::jsonb->>'quoteSentDate') || ' 12:00:00+05:30')::timestamptz ELSE NULL END, ${p}created_at)`;
+}
 
