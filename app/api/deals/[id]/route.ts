@@ -81,10 +81,10 @@ export async function PATCH(
           body.splitConfig !== undefined ||
           body.additionalCommercials !== undefined;
 
-        if (isApprovedPayment && isFinancialPayload && !isAdmin(role)) {
+        if (isApprovedPayment && isFinancialPayload && !isManagerOrAdmin(role)) {
           await client.query("ROLLBACK");
           return NextResponse.json(
-            { error: "Forbidden: Approved payment records and splits are locked." },
+            { error: "Forbidden: Approved payment records and splits are locked for Sales Reps. Only Managers (Level 2) or Admins (Level 3) can modify them." },
             { status: 403 }
           );
         }
@@ -350,7 +350,9 @@ export async function PATCH(
         const safeScreenshot =
           sanitizeExternalUrl(wonDetails.paymentScreenshotUrl || wonDetails.screenshotUrl, { allowRelative: true }) || "NA";
 
-        if (existingPay.rows.length > 0 && !isApprovedPayment) {
+        const canModifyApprovedFinancials = isManagerOrAdmin(role);
+
+        if (existingPay.rows.length > 0 && (!isApprovedPayment || canModifyApprovedFinancials)) {
           await client.query(
             `UPDATE payments
              SET user_type = $1, panel_user_id = $2, credits_to_add = $3,
@@ -402,7 +404,7 @@ export async function PATCH(
           );
         }
 
-        if (body.splitConfig !== undefined && !isApprovedPayment) {
+        if (body.splitConfig !== undefined && (!isApprovedPayment || canModifyApprovedFinancials)) {
           const currentOpsStatus =
             existingPay.rows[0]?.ops_approval_status || "pending_verification";
           await syncDealSplits({
@@ -414,7 +416,11 @@ export async function PATCH(
             status: currentOpsStatus === "approved" ? "approved" : "pending_verification",
           });
         }
-      } else if (body.splitConfig && !body.splitConfig.enabled && !isApprovedPayment) {
+      } else if (
+        body.splitConfig &&
+        !body.splitConfig.enabled &&
+        (!isApprovedPayment || isManagerOrAdmin(role))
+      ) {
         await syncDealSplits({
           client,
           tenantId,

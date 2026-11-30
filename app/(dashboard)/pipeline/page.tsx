@@ -766,7 +766,13 @@ export default function PipelinePage() {
         <DealModal
           key={editingDeal?.id || "new-deal"}
           deal={editingDeal}
-          canEdit={editingDeal ? (canManageDeals || editingDeal.repId === currentUserId) : true}
+          canEdit={
+            editingDeal
+              ? canManageDeals ||
+                (editingDeal.repId === currentUserId &&
+                  editingDeal.payment?.opsApprovalStatus !== "approved")
+              : true
+          }
           canDelete={canManageDeals}
           onClose={() => setShowDealModal(false)}
           onSaved={() => {
@@ -774,6 +780,8 @@ export default function PipelinePage() {
             queryClient.invalidateQueries({ queryKey: ["deals"] });
             queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
             queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+            queryClient.invalidateQueries({ queryKey: ["payments"] });
+            queryClient.invalidateQueries({ queryKey: ["eod-report"] });
           }}
         />
       )}
