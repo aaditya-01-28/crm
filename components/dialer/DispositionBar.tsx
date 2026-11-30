@@ -147,11 +147,11 @@ export function DispositionBar({
   return (
     <div className="space-y-3.5">
       <div className="flex items-center justify-between">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+          <CheckCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
           <span>Record Call Disposition</span>
         </div>
-        <span className="text-[11px] text-gray-400">Clicking logs outcome & auto-advances</span>
+        <span className="text-[11px] text-[var(--text-muted)]">Clicking logs outcome & auto-advances</span>
       </div>
 
       {/* Group 1: Connected & Positive Outcomes */}
@@ -186,7 +186,7 @@ export function DispositionBar({
             disabled={disabled}
             className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
           >
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+            <CheckCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Demo Done</span>
           </button>
         </div>
@@ -222,7 +222,7 @@ export function DispositionBar({
 
       {/* Group 3: Unanswered / Disqualified */}
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
           Unanswered / Disqualified
         </div>
         <div className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export function DispositionBar({
             className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
             title="Customer is already using our (Textora) service"
           >
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+            <CheckCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Using Our Service</span>
           </button>
 
@@ -272,7 +272,7 @@ export function DispositionBar({
             type="button"
             onClick={() => handleClick("Invalid")}
             disabled={disabled}
-            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 transition-all disabled:opacity-50 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface-2)] hover:bg-gray-200 text-[var(--text-secondary)] border border-[var(--border-hairline)] transition-all disabled:opacity-50 cursor-pointer"
           >
             Invalid / Wrong
           </button>
@@ -282,7 +282,7 @@ export function DispositionBar({
       {/* Callback Scheduling Modal */}
       {modal === "callback" && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full border border-gray-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full border border-[var(--border-hairline)] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CalendarPlus className="w-5 h-5 text-indigo-100" />
@@ -299,7 +299,7 @@ export function DispositionBar({
 
             <div className="p-6 space-y-4 text-xs">
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Callback Date & Time
                 </label>
                 <DateTime12hInput
@@ -309,7 +309,7 @@ export function DispositionBar({
 
                 {/* Quick Presets */}
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  <span className="text-[10px] text-gray-400">Quick:</span>
+                  <span className="text-[10px] text-[var(--text-muted)]">Quick:</span>
                   <button
                     type="button"
                     onClick={() => setPresetMinutes(25)}
@@ -320,28 +320,28 @@ export function DispositionBar({
                   <button
                     type="button"
                     onClick={() => setPresetTime(1)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-indigo-50 text-[10px] font-semibold text-gray-700 hover:text-indigo-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-indigo-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-indigo-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     +1 Hour
                   </button>
                   <button
                     type="button"
                     onClick={() => setPresetTime(2)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-indigo-50 text-[10px] font-semibold text-gray-700 hover:text-indigo-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-indigo-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-indigo-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     +2 Hours
                   </button>
                   <button
                     type="button"
                     onClick={() => setTomorrowTime(11)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-indigo-50 text-[10px] font-semibold text-gray-700 hover:text-indigo-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-indigo-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-indigo-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     Tomorrow 11 AM
                   </button>
                   <button
                     type="button"
                     onClick={() => setTomorrowTime(16)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-indigo-50 text-[10px] font-semibold text-gray-700 hover:text-indigo-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-indigo-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-indigo-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     Tomorrow 4 PM
                   </button>
@@ -349,7 +349,7 @@ export function DispositionBar({
               </div>
 
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Follow-up Notes / Reason
                 </label>
                 <textarea
@@ -357,15 +357,15 @@ export function DispositionBar({
                   onChange={(e) => setRemark(e.target.value)}
                   rows={3}
                   placeholder="e.g. Client requested callback after checking with decision maker..."
-                  className="w-full p-3 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                  className="w-full p-3 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-3.5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl"
+                  className="px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] rounded-xl"
                 >
                   Cancel
                 </button>
@@ -385,7 +385,7 @@ export function DispositionBar({
       {/* Demo Scheduling Modal */}
       {modal === "demo" && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full border border-gray-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full border border-[var(--border-hairline)] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 bg-purple-600 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-purple-100" />
@@ -402,7 +402,7 @@ export function DispositionBar({
 
             <div className="p-6 space-y-4 text-xs">
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Demo Date & Time
                 </label>
                 <DateTime12hInput
@@ -412,7 +412,7 @@ export function DispositionBar({
 
                 {/* Quick Presets */}
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  <span className="text-[10px] text-gray-400">Quick:</span>
+                  <span className="text-[10px] text-[var(--text-muted)]">Quick:</span>
                   <button
                     type="button"
                     onClick={() => setPresetMinutes(25)}
@@ -423,28 +423,28 @@ export function DispositionBar({
                   <button
                     type="button"
                     onClick={() => setPresetTime(1)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-purple-50 text-[10px] font-semibold text-gray-700 hover:text-purple-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-purple-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-purple-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     +1 Hour
                   </button>
                   <button
                     type="button"
                     onClick={() => setPresetTime(2)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-purple-50 text-[10px] font-semibold text-gray-700 hover:text-purple-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-purple-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-purple-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     +2 Hours
                   </button>
                   <button
                     type="button"
                     onClick={() => setTomorrowTime(11)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-purple-50 text-[10px] font-semibold text-gray-700 hover:text-purple-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-purple-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-purple-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     Tomorrow 11 AM
                   </button>
                   <button
                     type="button"
                     onClick={() => setTomorrowTime(16)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-purple-50 text-[10px] font-semibold text-gray-700 hover:text-purple-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-purple-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-purple-700 border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     Tomorrow 4 PM
                   </button>
@@ -452,7 +452,7 @@ export function DispositionBar({
               </div>
 
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Decision Maker Name & Title
                 </label>
                 <input
@@ -460,12 +460,12 @@ export function DispositionBar({
                   value={decisionMakerName}
                   onChange={(e) => setDecisionMakerName(e.target.value)}
                   placeholder="e.g. Mr. Sharma (Managing Director)"
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Meeting Link (Google Meet / Zoom)
                 </label>
                 <input
@@ -473,12 +473,12 @@ export function DispositionBar({
                   value={meetingLink}
                   onChange={(e) => setMeetingLink(e.target.value)}
                   placeholder="https://meet.google.com/..."
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Demo Discussion Points
                 </label>
                 <textarea
@@ -486,15 +486,15 @@ export function DispositionBar({
                   onChange={(e) => setRemark(e.target.value)}
                   rows={2}
                   placeholder="e.g. Needs WhatsApp Green Tick walkthrough & Shopify webhook demo..."
-                  className="w-full p-3 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                  className="w-full p-3 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-3.5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl"
+                  className="px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] rounded-xl"
                 >
                   Cancel
                 </button>
@@ -514,8 +514,8 @@ export function DispositionBar({
       {/* Demo Done Modal: Complete Demo & Schedule Closing Callback */}
       {modal === "demo_done" && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full border border-gray-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full border border-[var(--border-hairline)] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-6 py-4 bg-[var(--accent)] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-emerald-100" />
                 <h3 className="font-bold text-sm">Demo Done & Follow-Up Callback</h3>
@@ -531,7 +531,7 @@ export function DispositionBar({
 
             <div className="p-6 space-y-4 text-xs">
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Post-Demo Follow-Up Callback (Optional)
                 </label>
                 <DateTime12hInput
@@ -541,7 +541,7 @@ export function DispositionBar({
 
                 {/* Quick Presets */}
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  <span className="text-[10px] text-gray-400">Quick:</span>
+                  <span className="text-[10px] text-[var(--text-muted)]">Quick:</span>
                   <button
                     type="button"
                     onClick={() => setPresetMinutes(25)}
@@ -552,39 +552,39 @@ export function DispositionBar({
                   <button
                     type="button"
                     onClick={() => setPresetTime(1)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-emerald-50 text-[10px] font-semibold text-gray-700 hover:text-emerald-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-emerald-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-hover)] border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     +1 Hour
                   </button>
                   <button
                     type="button"
                     onClick={() => setPresetTime(2)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-emerald-50 text-[10px] font-semibold text-gray-700 hover:text-emerald-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-emerald-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-hover)] border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     +2 Hours
                   </button>
                   <button
                     type="button"
                     onClick={() => setTomorrowTime(11)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-emerald-50 text-[10px] font-semibold text-gray-700 hover:text-emerald-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-emerald-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-hover)] border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     Tomorrow 11 AM
                   </button>
                   <button
                     type="button"
                     onClick={() => setTomorrowTime(16)}
-                    className="px-2 py-0.5 rounded bg-gray-100 hover:bg-emerald-50 text-[10px] font-semibold text-gray-700 hover:text-emerald-700 border border-gray-200 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] hover:bg-emerald-50 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-hover)] border border-[var(--border-hairline)] transition cursor-pointer"
                   >
                     Tomorrow 4 PM
                   </button>
                 </div>
-                <p className="text-[11px] text-gray-500 mt-1.5">
+                <p className="text-[11px] text-[var(--text-muted)] mt-1.5">
                   💡 A follow-up task will be added to your Agenda so you never miss calling back to close the deal.
                 </p>
               </div>
 
               <div>
-                <label className="font-semibold text-gray-700 block mb-1">
+                <label className="font-semibold text-[var(--text-secondary)] block mb-1">
                   Demo Discussion Notes & Pricing Discussed
                 </label>
                 <textarea
@@ -592,22 +592,22 @@ export function DispositionBar({
                   onChange={(e) => setRemark(e.target.value)}
                   rows={2}
                   placeholder="e.g. Completed walkthrough, client liked WhatsApp green tick, promised quotation..."
-                  className="w-full p-3 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                  className="w-full p-3 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-3.5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl"
+                  className="px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={submitDemoDone}
-                  className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-xl shadow-sm transition cursor-pointer"
                 >
                   Save Demo Done & Advance
                 </button>

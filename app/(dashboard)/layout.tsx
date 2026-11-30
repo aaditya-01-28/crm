@@ -77,11 +77,13 @@ export default async function DashboardLayout({
       tenant={tenantInfo}
     >
       <SidebarProvider>
-        <div className="flex h-screen overflow-hidden bg-slate-50">
+        <div className="flex h-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
           <Sidebar role={session.role} />
           <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
             <TopBar user={enrichedUser} />
-            <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
+            <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+              <div className="mx-auto w-full max-w-[1600px]">{children}</div>
+            </main>
           </div>
         </div>
         <AgendaNotificationListener />

@@ -697,9 +697,9 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-hidden border border-gray-100 flex flex-col">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-hidden border border-[var(--border-hairline)] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-slate-900 text-white rounded-t-2xl shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-hairline)] bg-slate-900 text-white rounded-t-2xl shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
               {importing ? (
@@ -730,7 +730,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
           <button
             onClick={onClose}
             disabled={importing}
-            className="text-slate-400 hover:text-white rounded-lg p-1.5 hover:bg-slate-800 transition disabled:opacity-30"
+            className="text-[var(--text-muted)] hover:text-white rounded-lg p-1.5 hover:bg-slate-800 transition disabled:opacity-30"
           >
             <X className="w-5 h-5" />
           </button>
@@ -747,26 +747,26 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               <div className="text-center space-y-2">
                 <div className="relative inline-flex items-center justify-center">
                   <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shadow-inner">
-                    <Zap className="w-8 h-8 text-emerald-600 animate-pulse" />
+                    <Zap className="w-8 h-8 text-[var(--accent)] animate-pulse" />
                   </div>
                   <span className="absolute -top-1 -right-1 flex h-4 w-4">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
                   </span>
                 </div>
-                <h4 className="text-base font-bold text-gray-900">
+                <h4 className="text-base font-bold text-[var(--text-primary)]">
                   Processing {extractedLeads.length.toLocaleString()} Leads
                 </h4>
-                <p className="text-xs text-gray-500 font-medium">
+                <p className="text-xs text-[var(--text-muted)] font-medium">
                   {importStatusText || "Inserting contacts into database..."}
                 </p>
               </div>
 
               {/* Progress Bar Card */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+              <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-2">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-gray-700 flex items-center gap-1.5">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--accent)]" />
                     Overall Progress
                   </span>
                   <span className="text-emerald-700 font-mono font-bold">
@@ -779,7 +779,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                     style={{ width: `${importProgress}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-[11px] text-gray-400 pt-0.5">
+                <div className="flex justify-between text-[11px] text-[var(--text-muted)] pt-0.5">
                   <span>Atomic batch engine active</span>
                   <span>
                     {Math.min(
@@ -792,8 +792,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               </div>
 
               {/* 3-Step Live Pipeline Tracker */}
-              <div className="bg-white rounded-xl p-3.5 border border-gray-200 space-y-2.5 shadow-2xs">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              <div className="bg-[var(--bg-surface-1)] rounded-xl p-3.5 border border-[var(--border-hairline)] space-y-2.5 shadow-2xs">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   Execution Pipeline
                 </p>
 
@@ -804,7 +804,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       <Check className="w-3 h-3 stroke-[2.5]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-gray-800">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">
                         Phone Normalization & Schema Validation
                       </p>
                     </div>
@@ -819,7 +819,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
                         importProgress >= 50
                           ? "bg-emerald-100 text-emerald-700"
-                          : "bg-emerald-50 text-emerald-600 animate-pulse"
+                          : "bg-emerald-50 text-[var(--accent)] animate-pulse"
                       }`}
                     >
                       {importProgress >= 50 ? (
@@ -829,7 +829,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-gray-800">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">
                         Tenant Deduplication Engine
                       </p>
                     </div>
@@ -851,8 +851,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                         importProgress === 100
                           ? "bg-emerald-100 text-emerald-700"
                           : importProgress >= 50
-                          ? "bg-emerald-50 text-emerald-600 animate-pulse"
-                          : "bg-gray-100 text-gray-400"
+                          ? "bg-emerald-50 text-[var(--accent)] animate-pulse"
+                          : "bg-[var(--bg-surface-2)] text-[var(--text-muted)]"
                       }`}
                     >
                       {importProgress === 100 ? (
@@ -864,7 +864,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-gray-800">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">
                         Atomic Batch Write & Rep Assignment
                       </p>
                     </div>
@@ -874,7 +874,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                           ? "text-emerald-700 bg-emerald-50 border-emerald-200"
                           : importProgress >= 50
                           ? "text-amber-700 bg-amber-50 border-amber-200"
-                          : "text-gray-400 bg-gray-50 border-gray-200"
+                          : "text-[var(--text-muted)] bg-[var(--bg-surface-2)] border-[var(--border-hairline)]"
                       }`}
                     >
                       {importProgress === 100
@@ -887,8 +887,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-gray-400 justify-center">
-                <Database className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] justify-center">
+                <Database className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>Multi-row batch pipeline. Fast and non-blocking.</span>
               </div>
             </div>
@@ -901,20 +901,20 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
             <div className="space-y-4 animate-in fade-in zoom-in-95 duration-200">
               {/* Success Hero */}
               <div className="text-center space-y-2 bg-gradient-to-b from-emerald-50/80 via-emerald-50/30 to-transparent p-5 rounded-2xl border border-emerald-100">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md shadow-emerald-500/20">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--accent)] text-white flex items-center justify-center mx-auto shadow-md shadow-emerald-500/20">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <h4 className="text-base font-bold text-gray-950">
                   Batch Import Completed!
                 </h4>
-                <p className="text-xs text-gray-600 max-w-sm mx-auto">
+                <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto">
                   {result.message ||
                     "Your leads have been processed, deduplicated, and added to Textora Engage."}
                 </p>
 
                 {/* Speed Pill */}
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-emerald-200 text-xs text-emerald-800 font-semibold shadow-2xs mt-1">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface-1)] border border-emerald-200 text-xs text-emerald-800 font-semibold shadow-2xs mt-1">
+                  <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
                   <span>
                     Execution Time:{" "}
                     <strong>
@@ -965,44 +965,44 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                   </p>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-                  <div className="flex items-center justify-between text-slate-600 mb-1">
+                <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5">
+                  <div className="flex items-center justify-between text-[var(--text-secondary)] mb-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider">
                       Invalid Format
                     </span>
-                    <AlertCircle className="w-4 h-4 text-slate-400" />
+                    <AlertCircle className="w-4 h-4 text-[var(--text-muted)]" />
                   </div>
-                  <p className="text-2xl font-black text-slate-700 font-mono">
+                  <p className="text-2xl font-black text-[var(--text-secondary)] font-mono">
                     {result.invalid.toLocaleString()}
                   </p>
-                  <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">
                     Missing or bad numbers
                   </p>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-                  <div className="flex items-center justify-between text-slate-600 mb-1">
+                <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5">
+                  <div className="flex items-center justify-between text-[var(--text-secondary)] mb-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider">
                       Total Rows
                     </span>
-                    <FileSpreadsheet className="w-4 h-4 text-slate-400" />
+                    <FileSpreadsheet className="w-4 h-4 text-[var(--text-muted)]" />
                   </div>
-                  <p className="text-2xl font-black text-slate-900 font-mono">
+                  <p className="text-2xl font-black text-[var(--text-primary)] font-mono">
                     {result.total.toLocaleString()}
                   </p>
-                  <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">
                     Processed from file
                   </p>
                 </div>
               </div>
 
               {/* Assignment Pill */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
-                <span className="text-gray-500 font-medium flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-emerald-600" />
+              <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3 flex items-center justify-between text-xs">
+                <span className="text-[var(--text-muted)] font-medium flex items-center gap-1.5">
+                  <UserCheck className="w-4 h-4 text-[var(--accent)]" />
                   Lead Assignment:
                 </span>
-                <span className="font-bold text-gray-800">
+                <span className="font-bold text-[var(--text-primary)]">
                   {assignmentMode === "unassigned" && "Cold Lead Pool (Available to all)"}
                   {assignmentMode === "specific" && `Assigned to ${assignedRepName}`}
                   {assignmentMode === "round_robin" &&
@@ -1020,7 +1020,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               {/* Sample CSV Download Callout Banner */}
               <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <Sparkles className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <Sparkles className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-bold text-emerald-950">
                       Need a pre-formatted template?
@@ -1033,7 +1033,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                 <button
                   type="button"
                   onClick={downloadSampleCSV}
-                  className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shrink-0 shadow-xs"
+                  className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs transition shrink-0 shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Sample CSV
@@ -1041,8 +1041,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               </div>
 
               {/* Flexible Format Tip Box */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-600">
-                <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+              <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3 flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
+                <Info className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
                 <p className="leading-relaxed text-[11px]">
                   <strong>Accepted formats:</strong> Full sheets with headers OR sheets where <strong>1st column is only phone numbers</strong>. Missing names and companies will simply be left blank so sales representatives can add customer names during calls.
                 </p>
@@ -1054,26 +1054,26 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                 className={`border-2 border-dashed rounded-xl p-7 text-center cursor-pointer transition ${
                   isDragActive
                     ? "border-emerald-400 bg-emerald-50"
-                    : "border-gray-200 hover:border-emerald-400 hover:bg-gray-50/70"
+                    : "border-[var(--border-hairline)] hover:border-emerald-400 hover:bg-[var(--bg-surface-2)]"
                 }`}
               >
                 <input {...getInputProps()} />
-                <Upload className="w-8 h-8 text-emerald-600 mx-auto mb-2 opacity-80" />
+                <Upload className="w-8 h-8 text-[var(--accent)] mx-auto mb-2 opacity-80" />
                 {isDragActive ? (
                   <p className="text-emerald-700 font-semibold text-sm">Drop CSV/Excel file here...</p>
                 ) : fileName ? (
                   <div>
-                    <p className="text-gray-900 font-bold text-sm">{fileName}</p>
-                    <p className="text-xs text-emerald-600 font-medium mt-1">
+                    <p className="text-[var(--text-primary)] font-bold text-sm">{fileName}</p>
+                    <p className="text-xs text-[var(--accent)] font-medium mt-1">
                       Click or drag another file to replace
                     </p>
                   </div>
                 ) : (
                   <>
-                    <p className="text-gray-800 font-semibold text-sm">
+                    <p className="text-[var(--text-primary)] font-semibold text-sm">
                       Drag & Drop CSV / Excel or click to browse
                     </p>
-                    <p className="text-gray-400 text-xs mt-1">
+                    <p className="text-[var(--text-muted)] text-xs mt-1">
                       Supports .csv and .xlsx with up to 100,000 rows
                     </p>
                   </>
@@ -1082,10 +1082,10 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
 
               {/* Google Sheet Type / Stage Selector */}
               {extractedLeads.length > 0 && (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                      <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                    <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                      <FileSpreadsheet className="w-4 h-4 text-[var(--accent)]" />
                       Sheet Type / Target Stage:
                     </span>
                     <span className="text-[11px] text-emerald-700 font-semibold">
@@ -1108,8 +1108,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                         onClick={() => setSheetType(opt.id)}
                         className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
                           sheetType === opt.id
-                            ? "bg-white border-emerald-500 text-emerald-700 shadow-xs ring-1 ring-emerald-500"
-                            : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                            ? "bg-[var(--bg-surface-1)] border-[var(--accent)] text-emerald-700 shadow-xs ring-1 ring-[var(--accent)]"
+                            : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)]"
                         }`}
                       >
                         {opt.label}
@@ -1143,7 +1143,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
                             skippedDuplicatesCount === Object.keys(existingMatches).length && skippedDuplicatesCount > 0
                               ? "bg-amber-600 text-white border-amber-600"
-                              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                              : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-gray-300 hover:bg-[var(--bg-surface-2)]"
                           }`}
                         >
                           {skippedDuplicatesCount === Object.keys(existingMatches).length && skippedDuplicatesCount > 0 ? "✓ Skip All" : "Skip All"}
@@ -1153,8 +1153,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                           onClick={() => applyDuplicateActionToAll("update")}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
                             updatingDuplicatesCount === Object.keys(existingMatches).length && updatingDuplicatesCount > 0
-                              ? "bg-emerald-600 text-white border-emerald-600"
-                              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                              ? "bg-[var(--accent)] text-white border-emerald-600"
+                              : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-gray-300 hover:bg-[var(--bg-surface-2)]"
                           }`}
                         >
                           {updatingDuplicatesCount === Object.keys(existingMatches).length && updatingDuplicatesCount > 0 ? "✓ Update All" : "Update All"}
@@ -1164,7 +1164,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                   </div>
 
                   {!checkingDuplicates && (
-                    <div className="max-h-40 overflow-y-auto bg-white rounded-lg border border-amber-200 divide-y divide-gray-100">
+                    <div className="max-h-40 overflow-y-auto bg-[var(--bg-surface-1)] rounded-lg border border-amber-200 divide-y divide-[var(--border-hairline)]">
                       {Object.values(existingMatches).map((match) => {
                         const action = perLeadAction[match.phone] || defaultDuplicateAction;
                         const isSkipping = action === "skip";
@@ -1176,10 +1176,10 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                             }`}
                           >
                             <div className="min-w-0 flex items-center gap-2">
-                              <span className={`font-mono font-semibold ${isSkipping ? "line-through text-gray-400" : "text-gray-800"}`}>
+                              <span className={`font-mono font-semibold ${isSkipping ? "line-through text-[var(--text-muted)]" : "text-[var(--text-primary)]"}`}>
                                 {match.phone}
                               </span>
-                              <span className={`truncate ${isSkipping ? "line-through text-gray-400" : "text-gray-500"}`}>
+                              <span className={`truncate ${isSkipping ? "line-through text-[var(--text-muted)]" : "text-[var(--text-muted)]"}`}>
                                 {match.contactName || match.companyName || "Unnamed Lead"} ({match.status})
                               </span>
                             </div>
@@ -1192,7 +1192,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                                 className={`px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer ${
                                   isSkipping
                                     ? "bg-amber-600 text-white border-amber-600"
-                                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                                    : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
                                 }`}
                               >
                                 {isSkipping ? "✓ Skipped" : "Skip"}
@@ -1204,8 +1204,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                                 }
                                 className={`px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer ${
                                   !isSkipping
-                                    ? "bg-emerald-600 text-white border-emerald-600"
-                                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                                    ? "bg-[var(--accent)] text-white border-emerald-600"
+                                    : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
                                 }`}
                               >
                                 {!isSkipping ? "✓ Updating" : "Update"}
@@ -1221,13 +1221,13 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
 
               {/* Lead Assignment Option (Level 2/3 Feature) */}
               {extractedLeads.length > 0 && (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-emerald-600" />
+                    <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                      <UserCheck className="w-4 h-4 text-[var(--accent)]" />
                       Assign Imported Leads To:
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-[var(--text-muted)]">
                       {assignmentMode === "unassigned" && "Pool for later assignment"}
                       {assignmentMode === "specific" && "All assigned to selected rep"}
                       {assignmentMode === "round_robin" && "Evenly split among team"}
@@ -1240,8 +1240,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       onClick={() => setAssignmentMode("unassigned")}
                       className={`px-2.5 py-2 rounded-lg text-xs font-medium border text-center transition ${
                         assignmentMode === "unassigned"
-                          ? "bg-white border-emerald-500 text-emerald-700 shadow-xs ring-1 ring-emerald-500 font-semibold"
-                          : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                          ? "bg-[var(--bg-surface-1)] border-[var(--accent)] text-emerald-700 shadow-xs ring-1 ring-[var(--accent)] font-semibold"
+                          : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)]"
                       }`}
                     >
                       Unassigned Pool
@@ -1251,8 +1251,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       onClick={() => setAssignmentMode("specific")}
                       className={`px-2.5 py-2 rounded-lg text-xs font-medium border text-center transition ${
                         assignmentMode === "specific"
-                          ? "bg-white border-emerald-500 text-emerald-700 shadow-xs ring-1 ring-emerald-500 font-semibold"
-                          : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                          ? "bg-[var(--bg-surface-1)] border-[var(--accent)] text-emerald-700 shadow-xs ring-1 ring-[var(--accent)] font-semibold"
+                          : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)]"
                       }`}
                     >
                       Specific Rep
@@ -1262,8 +1262,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                       onClick={() => setAssignmentMode("round_robin")}
                       className={`px-2.5 py-2 rounded-lg text-xs font-medium border text-center transition ${
                         assignmentMode === "round_robin"
-                          ? "bg-white border-emerald-500 text-emerald-700 shadow-xs ring-1 ring-emerald-500 font-semibold"
-                          : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                          ? "bg-[var(--bg-surface-1)] border-[var(--accent)] text-emerald-700 shadow-xs ring-1 ring-[var(--accent)] font-semibold"
+                          : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)]"
                       }`}
                     >
                       Round Robin
@@ -1272,13 +1272,13 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
 
                   {assignmentMode === "specific" && (
                     <div className="pt-1 animate-in fade-in duration-150">
-                      <label className="text-[11px] font-semibold text-gray-600 block mb-1">
+                      <label className="text-[11px] font-semibold text-[var(--text-secondary)] block mb-1">
                         Select Assignee (Sales Rep, Level 2 Manager, or Yourself):
                       </label>
                       <select
                         value={selectedRepId}
                         onChange={(e) => setSelectedRepId(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                        className="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-[var(--bg-surface-1)] outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                       >
                         {teamMembers.length === 0 ? (
                           <option value="">No active team members found</option>
@@ -1346,16 +1346,16 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               {extractedLeads.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-bold text-gray-800 uppercase tracking-wide">
+                    <p className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wide">
                       Preview ({extractedLeads.length} valid numbers detected)
                     </p>
                     <span className="text-[11px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
                       Ready to import
                     </span>
                   </div>
-                  <div className="overflow-x-auto rounded-xl border border-gray-200">
+                  <div className="overflow-x-auto rounded-xl border border-[var(--border-hairline)]">
                     <table className="w-full text-xs">
-                      <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
+                      <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] text-[var(--text-muted)] font-semibold">
                         <tr>
                           <th className="px-3 py-2 text-left">Phone</th>
                           <th className="px-3 py-2 text-left">Name / Company</th>
@@ -1363,27 +1363,27 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                           <th className="px-3 py-2 text-left">Remark / Deal</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100">
+                      <tbody className="divide-y divide-[var(--border-hairline)]">
                         {preview.map((lead, i) => (
-                          <tr key={i} className="hover:bg-gray-50">
+                          <tr key={i} className="hover:bg-[var(--bg-surface-2)]">
                             <td className="px-3 py-2 font-mono font-medium text-emerald-800">
                               {lead.phone}
                             </td>
-                            <td className="px-3 py-2 text-gray-700">
+                            <td className="px-3 py-2 text-[var(--text-secondary)]">
                               {lead.name || lead.company ? (
                                 <span>{[lead.name, lead.company].filter(Boolean).join(" • ")}</span>
                               ) : (
-                                <span className="text-gray-400 italic text-[11px]">
+                                <span className="text-[var(--text-muted)] italic text-[11px]">
                                   — (blank)
                                 </span>
                               )}
                             </td>
-                            <td className="px-3 py-2 text-gray-600">
+                            <td className="px-3 py-2 text-[var(--text-secondary)]">
                               {[lead.service, lead.vertical].filter(Boolean).join(" • ") || (
                                 <span className="text-gray-300">—</span>
                               )}
                             </td>
-                            <td className="px-3 py-2 text-gray-600 max-w-[200px] truncate">
+                            <td className="px-3 py-2 text-[var(--text-secondary)] max-w-[200px] truncate">
                               {lead.amount ? (
                                 <span className="font-semibold text-emerald-700">
                                   ₹{lead.amount.toLocaleString()} ({lead.credits || 0} cr)
@@ -1398,7 +1398,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                     </table>
                   </div>
                   {extractedLeads.length > 5 && (
-                    <p className="text-[11px] text-gray-400 mt-1">
+                    <p className="text-[11px] text-[var(--text-muted)] mt-1">
                       ...and {extractedLeads.length - 5} more numbers detected
                     </p>
                   )}
@@ -1409,10 +1409,10 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-2)] rounded-b-2xl shrink-0">
           {importing ? (
-            <div className="w-full flex items-center justify-center py-1 text-xs font-semibold text-gray-500">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600 mr-2" />
+            <div className="w-full flex items-center justify-center py-1 text-xs font-semibold text-[var(--text-muted)]">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--accent)] mr-2" />
               Do not close window — importing in progress...
             </div>
           ) : result ? (
@@ -1420,23 +1420,23 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 border border-gray-300 rounded-xl hover:bg-white transition flex items-center gap-1.5 shadow-2xs"
+                className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] border border-gray-300 rounded-xl hover:bg-[var(--bg-surface-1)] transition flex items-center gap-1.5 shadow-2xs"
               >
-                <Upload className="w-3.5 h-3.5 text-gray-500" />
+                <Upload className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 Import Another File
               </button>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 border border-gray-200 rounded-xl hover:bg-white transition"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-1)] transition"
                 >
                   Close
                 </button>
                 <button
                   type="button"
                   onClick={onImported}
-                  className="px-5 py-2 text-xs bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition font-semibold shadow-xs flex items-center gap-1.5"
+                  className="px-5 py-2 text-xs bg-[var(--accent)] text-white rounded-xl hover:bg-[var(--accent-hover)] transition font-semibold shadow-xs flex items-center gap-1.5"
                 >
                   <span>Start Calling Queue</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1448,7 +1448,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-gray-600 border border-gray-200 rounded-xl hover:bg-white transition"
+                className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-1)] transition"
               >
                 Cancel
               </button>
@@ -1456,7 +1456,7 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                 <button
                   type="button"
                   onClick={handleImport}
-                  className="px-5 py-2 text-xs bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition flex items-center gap-2 font-semibold shadow-xs"
+                  className="px-5 py-2 text-xs bg-[var(--accent)] text-white rounded-xl hover:bg-[var(--accent-hover)] transition flex items-center gap-2 font-semibold shadow-xs"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   {effectiveProcessCount === 0 && skippedDuplicatesCount > 0
@@ -1484,8 +1484,8 @@ function ResultStat({
   color: string;
 }) {
   return (
-    <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 border border-emerald-100 shadow-2xs">
-      <span className="text-gray-600 font-medium">{label}</span>
+    <div className="flex items-center justify-between bg-[var(--bg-surface-1)] rounded-lg px-3 py-2 border border-emerald-100 shadow-2xs">
+      <span className="text-[var(--text-secondary)] font-medium">{label}</span>
       <span className={`font-bold ${color}`}>{value}</span>
     </div>
   );

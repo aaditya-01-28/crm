@@ -67,7 +67,7 @@ const STATUS_OPTIONS = [
   { value: "won", label: "Closed Won 🏆", color: "bg-green-100 text-green-800" },
   { value: "lost", label: "Closed Lost", color: "bg-red-100 text-red-800" },
   { value: "rnr", label: "Ringing No Response (RNR)", color: "bg-yellow-100 text-yellow-800" },
-  { value: "not_interested", label: "Not Interested", color: "bg-gray-100 text-gray-700" },
+  { value: "not_interested", label: "Not Interested", color: "bg-[var(--bg-surface-2)] text-[var(--text-secondary)]" },
   { value: "already_using", label: "Already Using Our Service", color: "bg-emerald-100 text-emerald-800" },
   { value: "already_purchased", label: "Already Purchased or Using Other Company Service", color: "bg-orange-100 text-orange-800" },
   { value: "future_requirement", label: "Future Requirement", color: "bg-sky-100 text-sky-800" },
@@ -465,9 +465,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
   if (isLoading || !lead) {
     return (
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+        <div className="bg-[var(--bg-surface-1)] rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
           <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm text-gray-500 font-medium">Loading lead dossier...</p>
+          <p className="text-sm text-[var(--text-muted)] font-medium">Loading lead dossier...</p>
         </div>
       </div>
     );
@@ -524,7 +524,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         } else if (h.stageName === "Demo Done" || h.stageName === "Demo Completed") {
           type = "demo_done";
           badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
-          iconColor = "bg-emerald-600 ring-emerald-100";
+          iconColor = "bg-[var(--accent)] ring-emerald-100";
         } else if (h.stageName === "Callback Requested" || h.stageName === "Callback") {
           type = "callback";
           badgeColor = "bg-blue-100 text-blue-800 border-blue-200";
@@ -532,7 +532,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         } else if (h.stageName.includes("Our Service")) {
           type = "status_change";
           badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
-          iconColor = "bg-emerald-600 ring-emerald-100";
+          iconColor = "bg-[var(--accent)] ring-emerald-100";
         } else if (h.stageName.includes("Other Company") || h.stageName.includes("Competitor")) {
           type = "status_change";
           badgeColor = "bg-orange-100 text-orange-800 border-orange-200";
@@ -599,7 +599,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               type: "demo_done",
               badge: "Demo Completed",
               badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
-              iconColor: "bg-emerald-600 ring-emerald-100",
+              iconColor: "bg-[var(--accent)] ring-emerald-100",
               timestamp: t.updatedAt || t.createdAt,
               title: "Product Demo Completed",
               repName: t.rep?.fullName,
@@ -648,7 +648,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           let iconColor = "bg-indigo-600 ring-indigo-100";
           if (d.stage === "closed_won") {
             badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
-            iconColor = "bg-emerald-600 ring-emerald-100";
+            iconColor = "bg-[var(--accent)] ring-emerald-100";
           } else if (d.stage === "closed_lost") {
             badgeColor = "bg-rose-100 text-rose-800 border-rose-200";
             iconColor = "bg-rose-600 ring-rose-100";
@@ -679,8 +679,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
     // 4. Call logs
     if (Array.isArray(lead.callLogs)) {
       lead.callLogs.forEach((log: any) => {
-        let badgeColor = "bg-gray-100 text-gray-800 border-gray-200";
-        let iconColor = "bg-emerald-600 ring-emerald-100";
+        let badgeColor = "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border-[var(--border-hairline)]";
+        let iconColor = "bg-[var(--accent)] ring-emerald-100";
         let type: any = "call";
 
         if (log.disposition === "Demo Scheduled") {
@@ -690,11 +690,11 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         } else if (log.disposition === "Demo Done" || log.disposition === "Demo Completed") {
           type = "demo_done";
           badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
-          iconColor = "bg-emerald-600 ring-emerald-100";
+          iconColor = "bg-[var(--accent)] ring-emerald-100";
         } else if (log.disposition === "Already Using Our Service") {
           type = "status_change";
           badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
-          iconColor = "bg-emerald-600 ring-emerald-100";
+          iconColor = "bg-[var(--accent)] ring-emerald-100";
         } else if (log.disposition.includes("Other") || log.disposition.includes("Purchased")) {
           type = "status_change";
           badgeColor = "bg-orange-100 text-orange-800 border-orange-200";
@@ -850,7 +850,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex justify-end backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-2xl h-full shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
+      <div className="bg-[var(--bg-surface-1)] w-full max-w-2xl h-full shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
         {/* Header */}
         <div className="bg-slate-900 text-white px-5 sm:px-6 py-4 shrink-0 border-b border-slate-800">
           {/* Top Utility Bar: Close Button on LEFT */}
@@ -863,9 +863,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               title="Close panel (Esc)"
               aria-label="Close lead dossier"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-white transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-white transition-transform group-hover:-translate-x-0.5" />
               <span>Close Lead</span>
-              <kbd className="hidden sm:inline-block text-[10px] bg-slate-950/80 text-slate-400 px-1.5 py-0.2 rounded border border-slate-700 ml-1">
+              <kbd className="hidden sm:inline-block text-[10px] bg-slate-950/80 text-[var(--text-muted)] px-1.5 py-0.2 rounded border border-slate-700 ml-1">
                 ESC
               </kbd>
             </button>
@@ -921,7 +921,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                 <button
                   type="button"
                   onClick={() => setIsEditingInfo(true)}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 hover:text-emerald-400 transition flex items-center gap-1"
+                  className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-[var(--text-muted)] border border-slate-700 hover:text-emerald-400 transition flex items-center gap-1"
                 >
                   <Languages className="w-3 h-3" />
                   + Set Customer Lang
@@ -935,7 +935,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
 
             {lead.contactName ? (
               <p className="text-slate-300 text-sm flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-slate-400" />
+                <User className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 {lead.contactName}
               </p>
             ) : (
@@ -999,7 +999,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                     type="button"
                     onClick={() => handlePushToDial((lead.customMetadata as any).secondaryPhone)}
                     disabled={isDialing}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
                   >
                     <Smartphone className="w-3 h-3" />
                     Call 2nd
@@ -1036,7 +1036,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               <button
                 type="button"
                 onClick={() => setIsEditingInfo(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1044,7 +1044,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                   Contact Person Name
                 </label>
                 <input
@@ -1052,12 +1052,12 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   value={editContactName}
                   onChange={(e) => setEditContactName(e.target.value)}
                   placeholder="e.g. Dr. Rakesh Sharma"
-                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                  className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                   Company / Organization Name
                 </label>
                 <input
@@ -1065,12 +1065,12 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   value={editCompanyName}
                   onChange={(e) => setEditCompanyName(e.target.value)}
                   placeholder="e.g. Apex Diagnostic Center"
-                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                  className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                   Industry Vertical
                 </label>
                 <input
@@ -1078,12 +1078,12 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   value={editVertical}
                   onChange={(e) => setEditVertical(e.target.value)}
                   placeholder="e.g. Pathlab, Real Estate, Gym"
-                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                  className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                   Address / City
                 </label>
                 <input
@@ -1091,12 +1091,12 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   value={editAddress}
                   onChange={(e) => setEditAddress(e.target.value)}
                   placeholder="e.g. Indiranagar, Bangalore"
-                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                  className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                   Alternate / 2nd Number (Call or WhatsApp)
                 </label>
                 <input
@@ -1104,18 +1104,18 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   value={editSecondaryPhone}
                   onChange={(e) => setEditSecondaryPhone(e.target.value)}
                   placeholder="10-digit alternate number"
-                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                  className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-0.5">
+                <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                   2nd Number Usage
                 </label>
                 <select
                   value={editSecondaryPhoneType}
                   onChange={(e) => setEditSecondaryPhoneType(e.target.value as "both" | "call" | "whatsapp")}
-                  className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                  className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                 >
                   <option value="both">Call &amp; WhatsApp</option>
                   <option value="call">Call Only</option>
@@ -1144,7 +1144,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               {canAssign && (
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-0.5">
-                    <label className="text-xs font-medium text-slate-700 block">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
                       Assigned Representative
                     </label>
                     {editLanguages.length > 0 && (
@@ -1156,7 +1156,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   <select
                     value={editAssignedRepId}
                     onChange={(e) => setEditAssignedRepId(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900"
+                    className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)]"
                   >
                     <option value="">Unassigned Pool</option>
                     {teamReps.map((rep: { id: string; fullName: string; role?: string; language?: string }) => {
@@ -1179,14 +1179,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               <button
                 type="button"
                 onClick={() => setIsEditingInfo(false)}
-                className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 font-medium"
+                className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingInfo}
-                className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition disabled:opacity-50 flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg transition disabled:opacity-50 flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 {savingInfo ? "Saving..." : "Save Details"}
@@ -1196,15 +1196,15 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         )}
 
         {/* Status Bar & Assigned Info */}
-        <div className="bg-slate-50 border-b border-gray-200 px-6 py-2.5 space-y-2 text-xs">
+        <div className="bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] px-6 py-2.5 space-y-2 text-xs">
           {/* Row 1: Status & RNR Counter */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-gray-500 font-medium">Status:</span>
+              <span className="text-[var(--text-muted)] font-medium">Status:</span>
               <select
                 value={lead.status}
                 onChange={(e) => updateStatusMutation.mutate(e.target.value)}
-                className="px-2.5 py-1 rounded-lg font-semibold bg-white border border-gray-300 text-gray-800 focus:ring-2 focus:ring-emerald-500 cursor-pointer text-xs shadow-2xs"
+                className="px-2.5 py-1 rounded-lg font-semibold bg-[var(--bg-surface-1)] border border-gray-300 text-[var(--text-primary)] focus:ring-2 focus:ring-[var(--accent)] cursor-pointer text-xs shadow-2xs"
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1214,24 +1214,24 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               </select>
             </div>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-xs shadow-2xs">
-              <span className="text-gray-400 font-medium">RNR:</span>
-              <span className={`font-bold ${lead.rnrCount >= 3 ? "text-red-600" : lead.rnrCount > 0 ? "text-amber-600" : "text-gray-700"}`}>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs shadow-2xs">
+              <span className="text-[var(--text-muted)] font-medium">RNR:</span>
+              <span className={`font-bold ${lead.rnrCount >= 3 ? "text-red-600" : lead.rnrCount > 0 ? "text-amber-600" : "text-[var(--text-secondary)]"}`}>
                 {lead.rnrCount} attempt{lead.rnrCount === 1 ? "" : "s"}
               </span>
             </div>
           </div>
 
           {/* Row 2: Current Assignee & Assignment Timestamp */}
-          <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-gray-200/60">
+          <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[var(--border-hairline)]">
             {canAssign ? (
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="text-gray-400 font-medium shrink-0">Assignee:</span>
+                <span className="text-[var(--text-muted)] font-medium shrink-0">Assignee:</span>
                 <select
                   value={lead.assignedRep?.id || ""}
                   onChange={(e) => reassignMutation.mutate(e.target.value)}
                   disabled={reassignMutation.isPending}
-                  className="px-2 py-1 rounded-lg font-semibold bg-white border border-gray-300 text-gray-800 text-xs focus:ring-2 focus:ring-emerald-500 cursor-pointer max-w-[210px] truncate shadow-2xs"
+                  className="px-2 py-1 rounded-lg font-semibold bg-[var(--bg-surface-1)] border border-gray-300 text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent)] cursor-pointer max-w-[210px] truncate shadow-2xs"
                 >
                   <option value="">Unassigned</option>
                   {teamReps.map((rep: { id: string; fullName: string; role?: string; language?: string }) => {
@@ -1248,16 +1248,16 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
               </div>
             ) : (
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-gray-400 font-medium">Assignee:</span>
-                <span className="font-semibold text-gray-800 truncate">
+                <span className="text-[var(--text-muted)] font-medium">Assignee:</span>
+                <span className="font-semibold text-[var(--text-primary)] truncate">
                   {lead.assignedRep?.fullName || "Unassigned"}
                 </span>
               </div>
             )}
 
             {lead.assignedAt && lead.assignedRep && (
-              <div className="text-[11px] text-slate-500 font-medium shrink-0 flex items-center gap-1">
-                <Clock className="w-3 h-3 text-slate-400" />
+              <div className="text-[11px] text-[var(--text-muted)] font-medium shrink-0 flex items-center gap-1">
+                <Clock className="w-3 h-3 text-[var(--text-muted)]" />
                 <span>Assigned: {formatDateTime(lead.assignedAt)}</span>
               </div>
             )}
@@ -1265,14 +1265,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-gray-200 px-6 bg-white gap-6 sticky top-0 z-10 shrink-0">
+        <div className="flex border-b border-[var(--border-hairline)] px-6 bg-[var(--bg-surface-1)] gap-6 sticky top-0 z-10 shrink-0">
           <button
             onClick={() => setActiveTab("timeline")}
             className={cn(
               "py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2",
               activeTab === "timeline"
-                ? "border-emerald-600 text-emerald-600"
-                : "border-transparent text-gray-500 hover:text-gray-800"
+                ? "border-emerald-600 text-[var(--accent)]"
+                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             )}
           >
             <Clock className="w-4 h-4" />
@@ -1283,8 +1283,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             className={cn(
               "py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2",
               activeTab === "tasks"
-                ? "border-emerald-600 text-emerald-600"
-                : "border-transparent text-gray-500 hover:text-gray-800"
+                ? "border-emerald-600 text-[var(--accent)]"
+                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             )}
           >
             <Calendar className="w-4 h-4" />
@@ -1295,8 +1295,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             className={cn(
               "py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2",
               activeTab === "deals"
-                ? "border-emerald-600 text-emerald-600"
-                : "border-transparent text-gray-500 hover:text-gray-800"
+                ? "border-emerald-600 text-[var(--accent)]"
+                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             )}
           >
             <DollarSign className="w-4 h-4" />
@@ -1311,11 +1311,11 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                     {canAssign ? "Call Logs & Interaction History" : "My Logged Activity History"}
                   </h3>
                   {!canAssign && (
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                       Displaying only interactions logged by your account.
                     </p>
                   )}
@@ -1345,7 +1345,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           Level 2 & 3 Only
                         </span>
                       </div>
-                      <p className="text-slate-700 mt-0.5">
+                      <p className="text-[var(--text-secondary)] mt-0.5">
                         Initially assigned to:{" "}
                         <strong className="text-blue-900 font-bold">
                           {lead.firstAssignedRep?.fullName || "Unassigned initially"}
@@ -1354,9 +1354,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                     </div>
                   </div>
                   {lead.firstAssignedAt && (
-                    <div className="text-right text-[11px] text-slate-500">
-                      <span className="block text-[10px] text-slate-400">Assigned On</span>
-                      <span className="font-semibold text-slate-700">{formatDateTime(lead.firstAssignedAt)}</span>
+                    <div className="text-right text-[11px] text-[var(--text-muted)]">
+                      <span className="block text-[10px] text-[var(--text-muted)]">Assigned On</span>
+                      <span className="font-semibold text-[var(--text-secondary)]">{formatDateTime(lead.firstAssignedAt)}</span>
                     </div>
                   )}
                 </div>
@@ -1370,7 +1370,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-[var(--text-secondary)]">
                         Call Disposition:
                       </label>
                       {isInterested && (
@@ -1435,8 +1435,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                               isSelected
                                 ? opt.value === "Interested"
                                   ? "bg-orange-600 text-white border-orange-600 shadow-xs"
-                                  : "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                                  : "bg-[var(--accent)] text-white border-emerald-600 shadow-xs"
+                                : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-gray-300 hover:bg-[var(--bg-surface-2)]"
                             )}
                           >
                             {opt.label}
@@ -1454,7 +1454,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           <Clock className="w-3.5 h-3.5 text-indigo-600" />
                           Follow-Up Date & Time
                         </label>
-                        <span className="text-[11px] text-slate-500 font-normal">
+                        <span className="text-[11px] text-[var(--text-muted)] font-normal">
                           (Optional if client hasn&apos;t confirmed)
                         </span>
                       </div>
@@ -1462,7 +1462,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         value={callbackDatetime}
                         onChange={setCallbackDatetime}
                       />
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-[var(--text-muted)]">
                         💡 If left blank, this callback will still appear in your Follow-Up agenda and reminders so you won&apos;t miss it.
                       </p>
                     </div>
@@ -1477,7 +1477,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             <Clock className="w-3.5 h-3.5 text-purple-600" />
                             Demo Date & Time
                           </label>
-                          <span className="text-[11px] text-slate-500 font-normal">
+                          <span className="text-[11px] text-[var(--text-muted)] font-normal">
                             (Optional if client hasn&apos;t confirmed)
                           </span>
                         </div>
@@ -1485,14 +1485,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           value={demoDatetime}
                           onChange={setDemoDatetime}
                         />
-                        <p className="text-[11px] text-gray-500 mt-1">
+                        <p className="text-[11px] text-[var(--text-muted)] mt-1">
                           💡 If left blank, this demo reminder will still appear in your Follow-Up agenda so you won&apos;t miss it.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="text-xs font-medium text-slate-700 block mb-1">
+                          <label className="text-xs font-medium text-[var(--text-secondary)] block mb-1">
                             Decision Maker Name (Optional)
                           </label>
                           <input
@@ -1500,11 +1500,11 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             value={decisionMakerName}
                             onChange={(e) => setDecisionMakerName(e.target.value)}
                             placeholder="e.g. Rajesh Kumar"
-                            className="w-full text-xs px-3 py-1.5 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 text-gray-900"
+                            className="w-full text-xs px-3 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 text-[var(--text-primary)]"
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-medium text-slate-700 block mb-1">
+                          <label className="text-xs font-medium text-[var(--text-secondary)] block mb-1">
                             Meeting Link (Optional)
                           </label>
                           <input
@@ -1512,7 +1512,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             value={meetingLink}
                             onChange={(e) => setMeetingLink(e.target.value)}
                             placeholder="https://meet.google.com/..."
-                            className="w-full text-xs px-3 py-1.5 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 text-gray-900"
+                            className="w-full text-xs px-3 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 text-[var(--text-primary)]"
                           />
                         </div>
                       </div>
@@ -1527,7 +1527,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           <Clock className="w-3.5 h-3.5 text-teal-600" />
                           Post-Demo Follow-Up Date & Time
                         </label>
-                        <span className="text-[11px] text-slate-500 font-normal">
+                        <span className="text-[11px] text-[var(--text-muted)] font-normal">
                           (Optional closing callback)
                         </span>
                       </div>
@@ -1535,14 +1535,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         value={callbackDatetime}
                         onChange={setCallbackDatetime}
                       />
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-[var(--text-muted)]">
                         💡 A follow-up task will be added to your Agenda so you never miss calling back to close the deal.
                       </p>
                     </div>
                   )}
 
                   <div>
-                    <label className="text-xs font-medium text-slate-700 block mb-1">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block mb-1">
                       Discussion Notes / Remark <span className="text-red-500">*</span>
                     </label>
                     <textarea
@@ -1550,21 +1550,21 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                       onChange={(e) => setRemark(e.target.value)}
                       placeholder="Enter discussion notes, objection details, pricing discussed..."
                       rows={2}
-                      className="w-full text-xs p-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none resize-none text-gray-900"
+                      className="w-full text-xs p-2.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--accent)] outline-none resize-none text-[var(--text-primary)]"
                     />
                   </div>
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowLogNote(false)}
-                      className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 font-medium"
+                      className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submittingLog}
-                      className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition disabled:opacity-50"
+                      className="px-3 py-1.5 text-xs font-semibold bg-[var(--accent)] text-white rounded-lg hover:bg-[var(--accent-hover)] transition disabled:opacity-50"
                     >
                       {submittingLog ? "Saving..." : "Save to Timeline"}
                     </button>
@@ -1574,8 +1574,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
 
               {timelineItems.length === 0 ? (
                 <div className="space-y-4">
-                  <div className="text-center py-10 text-gray-400 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                    <Clock className="w-8 h-8 mx-auto mb-2 opacity-40 text-gray-400" />
+                  <div className="text-center py-10 text-[var(--text-muted)] bg-[var(--bg-surface-2)] rounded-xl border border-dashed border-[var(--border-hairline)]">
+                    <Clock className="w-8 h-8 mx-auto mb-2 opacity-40 text-[var(--text-muted)]" />
                     <p className="text-sm font-medium">
                       {canAssign
                         ? "No stages, calls, or activities logged yet"
@@ -1599,7 +1599,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-700">
+                          <p className="text-xs text-[var(--text-secondary)]">
                             Lead entered CRM from <strong>{lead.source}</strong> and was first assigned to{" "}
                             <strong className="text-blue-900">{lead.firstAssignedRep?.fullName || "Unassigned"}</strong>.
                           </p>
@@ -1609,25 +1609,25 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   )}
                 </div>
               ) : (
-                <div className="relative border-l-2 border-gray-200 ml-3 space-y-5 py-2">
+                <div className="relative border-l-2 border-[var(--border-hairline)] ml-3 space-y-5 py-2">
                   {timelineItems.map((item) => (
                     <div key={item.id} className="relative pl-6">
                       {/* Timeline dot */}
                       <div className={cn("absolute -left-1.5 top-1.5 w-3 h-3 rounded-full border-2 border-white ring-2", item.iconColor)} />
-                      <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-2">
+                      <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5 space-y-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className={cn("text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs flex items-center gap-1", item.badgeColor)}>
                               {item.type === "demo_scheduled" && <Calendar className="w-3 h-3 text-purple-600" />}
-                              {item.type === "demo_done" && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                              {item.type === "demo_done" && <CheckCircle2 className="w-3 h-3 text-[var(--accent)]" />}
                               {item.type === "callback" && <Clock className="w-3 h-3 text-blue-600" />}
                               {item.type === "deal_stage" && <DollarSign className="w-3 h-3 text-indigo-600" />}
                               {item.type === "status_change" && <Tag className="w-3 h-3 text-orange-600" />}
                               {item.type === "call" && (
                                 item.logSource === "inbound_sim" ? (
-                                  <PhoneIncoming className="w-3 h-3 text-emerald-600" />
+                                  <PhoneIncoming className="w-3 h-3 text-[var(--accent)]" />
                                 ) : (
-                                  <Phone className="w-3 h-3 text-emerald-600" />
+                                  <Phone className="w-3 h-3 text-[var(--accent)]" />
                                 )
                               )}
                               <span>{item.badge}</span>
@@ -1639,7 +1639,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             )}
                             {item.logSource === "inbound_sim" && (
                               <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
-                                <PhoneIncoming className="w-2.5 h-2.5 text-emerald-600" />
+                                <PhoneIncoming className="w-2.5 h-2.5 text-[var(--accent)]" />
                                 Inbound Call (SIM)
                               </span>
                             )}
@@ -1651,7 +1651,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             )}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-[var(--text-muted)]">
                               {formatDateTime(item.timestamp)}
                             </span>
                             {canEditLogs && (item.sourceRefs.callLogIds.length > 0 || item.sourceRefs.stageHistoryIds.length > 0 || item.sourceRefs.deleteTaskIds.length > 0) && (
@@ -1669,7 +1669,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                       })
                                 }
                                 title="Edit log / scheduled time (Level 2 & 3)"
-                                className="p-1 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                                className="p-1 text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
@@ -1684,7 +1684,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                 }
                                 disabled={deletingLogId === item.id}
                                 title="Delete log entry (Level 3 Super Admin only)"
-                                className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
+                                className="p-1 text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1701,20 +1701,20 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                               <button
                                 type="button"
                                 onClick={() => setEditingItemId(null)}
-                                className="text-gray-400 hover:text-gray-600"
+                                className="text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
                             </div>
                             {(item.sourceRefs.callLogIds.length > 0 || item.sourceRefs.stageHistoryIds.length > 0) && (
                               <div>
-                                <label className="text-[11px] font-semibold text-gray-700 block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] block mb-1">
                                   Outcome / Disposition
                                 </label>
                                 <select
                                   value={editLogDisposition}
                                   onChange={(e) => setEditLogDisposition(e.target.value)}
-                                  className="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 outline-none focus:ring-2 focus:ring-emerald-500"
+                                  className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]"
                                 >
                                   {[
                                     "Interested",
@@ -1754,7 +1754,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             )}
                             <div>
                               <div className="flex items-center justify-between mb-1">
-                                <label className="text-[11px] font-semibold text-gray-700">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)]">
                                   Scheduled Meeting / Callback Time (12h AM/PM)
                                 </label>
                                 {editLogScheduledTime && (
@@ -1774,7 +1774,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             </div>
                             {item.sourceRefs.callLogIds.length > 0 && (
                               <div>
-                                <label className="text-[11px] font-semibold text-gray-700 block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] block mb-1">
                                   Call Logged Time (12h AM/PM)
                                 </label>
                                 <DateTime12hInput
@@ -1784,14 +1784,14 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                               </div>
                             )}
                             <div>
-                              <label className="text-[11px] font-semibold text-gray-700 block mb-1">
+                              <label className="text-[11px] font-semibold text-[var(--text-secondary)] block mb-1">
                                 Notes / Remark
                               </label>
                               <textarea
                                 rows={2}
                                 value={editLogRemark}
                                 onChange={(e) => setEditLogRemark(e.target.value)}
-                                className="w-full p-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                                className="w-full p-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
                               />
                             </div>
                             <div className="flex justify-end gap-2 pt-1">
@@ -1799,7 +1799,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                 type="button"
                                 onClick={() => setEditingItemId(null)}
                                 disabled={savingEditLog}
-                                className="px-3 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 font-medium"
+                                className="px-3 py-1 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-secondary)] font-medium"
                               >
                                 Cancel
                               </button>
@@ -1822,7 +1822,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                   })
                                 }
                                 disabled={savingEditLog}
-                                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50"
+                                className="px-3 py-1 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold disabled:opacity-50"
                               >
                                 {savingEditLog ? "Saving..." : "Save Changes"}
                               </button>
@@ -1840,7 +1840,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                 type="button"
                                 onClick={() => setConfirmDeleteLogId(null)}
                                 disabled={deletingLogId === item.id}
-                                className="px-2 py-1 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-medium"
+                                className="px-2 py-1 rounded bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] font-medium"
                               >
                                 Cancel
                               </button>
@@ -1874,19 +1874,19 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                   <ExternalLink className="w-3 h-3 shrink-0" />
                                 </a>
                               ) : (
-                                <span className="text-slate-600 truncate">{item.meetingLink}</span>
+                                <span className="text-[var(--text-secondary)] truncate">{item.meetingLink}</span>
                               )}
                             </div>
                           );
                         })()}
 
                         {item.notes ? (
-                          <p className="text-xs text-gray-700 bg-white p-2.5 rounded-lg border border-gray-100">
+                          <p className="text-xs text-[var(--text-secondary)] bg-[var(--bg-surface-1)] p-2.5 rounded-lg border border-[var(--border-hairline)]">
                             {item.notes}
                           </p>
                         ) : (
                           item.type === "call" ? (
-                            <p className="text-xs text-gray-400 italic">No remark entered</p>
+                            <p className="text-xs text-[var(--text-muted)] italic">No remark entered</p>
                           ) : null
                         )}
 
@@ -1899,7 +1899,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           </div>
                         )}
 
-                        <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1">
+                        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-1">
                           <span>By: {item.repName || "System"}</span>
                           {item.durationSeconds && item.durationSeconds > 0 ? (
                             <span>Talk time: {item.durationSeconds}s</span>
@@ -1925,7 +1925,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-700">
+                        <p className="text-xs text-[var(--text-secondary)]">
                           Lead entered CRM from <strong>{lead.source}</strong> and was first assigned to{" "}
                           <strong className="text-blue-900">{lead.firstAssignedRep?.fullName || "Unassigned"}</strong>.
                         </p>
@@ -1940,12 +1940,12 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           {/* TAB 2: Follow-Ups & Tasks */}
           {activeTab === "tasks" && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide">
+              <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                 Scheduled Follow-Ups & Demos
               </h3>
               {lead.tasks.length === 0 ? (
-                <div className="text-center py-12 text-gray-400 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                  <Calendar className="w-8 h-8 mx-auto mb-2 opacity-40 text-gray-400" />
+                <div className="text-center py-12 text-[var(--text-muted)] bg-[var(--bg-surface-2)] rounded-xl border border-dashed border-[var(--border-hairline)]">
+                  <Calendar className="w-8 h-8 mx-auto mb-2 opacity-40 text-[var(--text-muted)]" />
                   <p className="text-sm font-medium">No scheduled tasks or demos</p>
                 </div>
               ) : (
@@ -1953,7 +1953,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   {lead.tasks.map((task: any) => (
                     <div
                       key={task.id}
-                      className="bg-white border border-gray-200 rounded-xl p-4 shadow-xs space-y-2"
+                      className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 shadow-xs space-y-2"
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2">
@@ -1962,7 +1962,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           ) : (
                             <Clock className="w-4 h-4 text-blue-600" />
                           )}
-                          <span className="text-xs font-bold text-gray-800 capitalize">
+                          <span className="text-xs font-bold text-[var(--text-primary)] capitalize">
                             {task.taskType.replace("_", " ")}
                           </span>
                         </div>
@@ -1980,7 +1980,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                     })
                               }
                               title="Edit scheduled date/time or notes (Level 2 & 3)"
-                              className="p-1 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                              className="p-1 text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -1998,8 +1998,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         </div>
                       </div>
                       {task.scheduledTime ? (
-                        <p className="text-xs text-gray-600">
-                          Scheduled for: <strong className="text-gray-800">{formatDateTime(task.scheduledTime)}</strong>
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          Scheduled for: <strong className="text-[var(--text-primary)]">{formatDateTime(task.scheduledTime)}</strong>
                         </p>
                       ) : (
                         <div className="flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
@@ -2030,13 +2030,13 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             value={editLogRemark}
                             onChange={(e) => setEditLogRemark(e.target.value)}
                             placeholder="Notes / remark..."
-                            className="w-full p-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                            className="w-full p-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
                           />
                           <div className="flex justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => setEditingItemId(null)}
-                              className="px-2.5 py-1 rounded bg-white border border-gray-200 text-gray-700"
+                              className="px-2.5 py-1 rounded bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-secondary)]"
                             >
                               Cancel
                             </button>
@@ -2049,7 +2049,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                 })
                               }
                               disabled={savingEditLog}
-                              className="px-3 py-1 rounded bg-emerald-600 text-white font-semibold disabled:opacity-50"
+                              className="px-3 py-1 rounded bg-[var(--accent)] text-white font-semibold disabled:opacity-50"
                             >
                               {savingEditLog ? "Saving..." : "Save"}
                             </button>
@@ -2057,7 +2057,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         </div>
                       )}
                       {task.notes && (
-                        <p className="text-xs bg-gray-50 p-2 rounded-lg text-gray-700">{task.notes}</p>
+                        <p className="text-xs bg-[var(--bg-surface-2)] p-2 rounded-lg text-[var(--text-secondary)]">{task.notes}</p>
                       )}
                       {task.meetingLink && (() => {
                         const safeTaskLink = sanitizeExternalUrl(task.meetingLink);
@@ -2071,7 +2071,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             Join Demo Meeting
                           </a>
                         ) : (
-                          <span className="text-xs text-slate-500 block">{task.meetingLink}</span>
+                          <span className="text-xs text-[var(--text-muted)] block">{task.meetingLink}</span>
                         );
                       })()}
                     </div>
@@ -2084,12 +2084,12 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           {/* TAB 3: Commercial Deals */}
           {activeTab === "deals" && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide">
+              <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                 Commercial Deals & Pipeline
               </h3>
               {lead.deals.length === 0 ? (
-                <div className="text-center py-12 text-gray-400 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                  <DollarSign className="w-8 h-8 mx-auto mb-2 opacity-40 text-gray-400" />
+                <div className="text-center py-12 text-[var(--text-muted)] bg-[var(--bg-surface-2)] rounded-xl border border-dashed border-[var(--border-hairline)]">
+                  <DollarSign className="w-8 h-8 mx-auto mb-2 opacity-40 text-[var(--text-muted)]" />
                   <p className="text-sm font-medium">No commercial deals linked to this lead</p>
                 </div>
               ) : (
@@ -2097,30 +2097,30 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   {lead.deals.map((deal: any) => (
                     <div
                       key={deal.id}
-                      className="bg-white border border-gray-200 rounded-xl p-4 shadow-xs space-y-2"
+                      className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 shadow-xs space-y-2"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-gray-800">{deal.serviceType}</span>
+                        <span className="text-xs font-bold text-[var(--text-primary)]">{deal.serviceType}</span>
                         <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold uppercase">
                           {deal.stage.replace("_", " ")}
                         </span>
                       </div>
                       <div className="flex items-center justify-between pt-1">
                         <div>
-                          <p className="text-xs text-gray-400">Quoted Value</p>
+                          <p className="text-xs text-[var(--text-muted)]">Quoted Value</p>
                           <p className="text-base font-bold text-green-700">
                             {formatCurrency(Number(deal.quotedPrice))}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs text-gray-400">Credits</p>
-                          <p className="text-sm font-semibold text-gray-700">
+                          <p className="text-xs text-[var(--text-muted)]">Credits</p>
+                          <p className="text-sm font-semibold text-[var(--text-secondary)]">
                             {deal.quantity.toLocaleString("en-IN")}
                           </p>
                         </div>
                       </div>
                       {deal.closingNotes && (
-                        <p className="text-xs bg-gray-50 p-2 rounded-lg text-gray-600">
+                        <p className="text-xs bg-[var(--bg-surface-2)] p-2 rounded-lg text-[var(--text-secondary)]">
                           {deal.closingNotes}
                         </p>
                       )}
@@ -2137,15 +2137,15 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
       {/* Delete Confirmation Modal (Level 3 Super Admin Only) */}
       {showDeleteConfirm && lead && (
         <div className="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[var(--border-hairline)] space-y-4">
             <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
             <div className="text-center space-y-1">
-              <h3 className="text-lg font-bold text-gray-900">Permanently Delete Lead?</h3>
-              <p className="text-xs text-gray-500">
+              <h3 className="text-lg font-bold text-[var(--text-primary)]">Permanently Delete Lead?</h3>
+              <p className="text-xs text-[var(--text-muted)]">
                 You are about to permanently delete{" "}
-                <strong className="text-gray-900 font-semibold">
+                <strong className="text-[var(--text-primary)] font-semibold">
                   {lead.companyName || lead.contactName || lead.phoneNumber}
                 </strong>
                 . All associated call logs, scheduled tasks, payments, and pipeline deals will be erased.
@@ -2159,7 +2159,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={isDeleting}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-2)] hover:bg-gray-200 rounded-xl transition cursor-pointer"
               >
                 Cancel
               </button>

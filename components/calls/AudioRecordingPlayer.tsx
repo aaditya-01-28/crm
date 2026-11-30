@@ -92,21 +92,21 @@ export function AudioRecordingPlayer({
 
   if (!safeRecordingUrl) {
     return (
-      <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+      <div className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] bg-[var(--bg-surface-2)] px-2.5 py-1 rounded-lg border border-[var(--border-hairline)]">
         Audio recording unavailable
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl border border-emerald-500/20 shadow-xs max-w-xs">
+    <div className="flex items-center gap-2 bg-[var(--bg-surface-2)] text-[var(--text-primary)] px-3 py-1.5 rounded-xl border border-[var(--border-hairline)] max-w-xs">
       <audio ref={audioRef} src={safeRecordingUrl} preload="metadata" />
 
       {/* Play/Pause Button */}
       <button
         type="button"
         onClick={togglePlay}
-        className="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 transition"
+        className="w-7 h-7 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center shrink-0 transition cursor-pointer"
         title={isPlaying ? "Pause Recording" : "Play Recording"}
       >
         {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current ml-0.5" />}
@@ -125,7 +125,7 @@ export function AudioRecordingPlayer({
             className="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-400"
           />
         </div>
-        <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-0.5">
+        <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono mt-0.5">
           <span>{formatDuration(Math.round(currentTime))}</span>
           <span>{formatDuration(Math.round(effectiveDuration))}</span>
         </div>
@@ -147,7 +147,7 @@ export function AudioRecordingPlayer({
         download
         target="_blank"
         rel="noopener noreferrer"
-        className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-800 transition shrink-0"
+        className="p-1 text-[var(--text-muted)] hover:text-white rounded hover:bg-slate-800 transition shrink-0"
         title="Download Call Recording for QA Audit"
       >
         <Download className="w-3.5 h-3.5" />

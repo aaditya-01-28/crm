@@ -168,110 +168,159 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative emerald ambient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo / Brand Header */}
-        <div className="text-center mb-8">
-          <div className="inline-block p-3 rounded-2xl bg-slate-900/60 border border-emerald-500/20 shadow-xl mb-4 backdrop-blur-sm">
-            <img
-              src="/logo.png"
-              alt="Textora Technologies"
-              className="h-12 w-auto mx-auto object-contain"
-            />
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] grid lg:grid-cols-2">
+      {/* Left Brand Panel */}
+      <div className="hidden lg:flex flex-col justify-between bg-[#0b0f17] text-white p-12 border-r border-white/10 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+          }}
+        />
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <img src="/icon.png" alt="Textora" className="h-6 w-6 object-contain" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Textora Engage</h1>
-          <p className="text-emerald-400 mt-0.5 text-xs font-medium tracking-wide uppercase">
-            Sales & Follow-Up CRM
-          </p>
+          <div>
+            <p className="font-semibold text-base tracking-tight">Textora Engage</p>
+            <p className="text-xs text-slate-400">Cloud telephony &amp; sales CRM</p>
+          </div>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8 border-t-4 border-emerald-500">
-          <h2 className="text-lg font-bold text-gray-900 mb-1">
-            Sign In
-          </h2>
-          <p className="text-xs text-gray-500 mb-6">
-            Enter your Textora credentials to access your console
-          </p>
+        <div className="relative z-10 max-w-md space-y-6">
+          <h1 className="text-3xl font-semibold tracking-tight leading-snug text-white">
+            Every call, follow-up, and deal in one fast workspace.
+          </h1>
+          <div className="space-y-3 text-sm text-slate-300">
+            <div className="flex items-center gap-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <span>Push-to-dial sync with Textora Dialer Android app</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <span>Live pipeline tracking, GST quotes, and payment verification</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <span>Real-time callback &amp; product demo reminders</span>
+            </div>
+          </div>
+        </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="user@textorasms.com"
-                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-sm bg-gray-50/50"
+        <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 font-mono">
+          <span>Textora Technologies Pvt Ltd</span>
+          <span>v{APP_VERSION}</span>
+        </div>
+      </div>
+
+      {/* Right Sign-in Panel */}
+      <div className="flex items-center justify-center p-6 sm:p-10">
+        <div className="w-full max-w-md">
+          {/* Mobile Brand Header */}
+          <div className="text-center mb-6 lg:hidden">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] mb-3">
+              <img
+                src="/icon.png"
+                alt="Textora Technologies"
+                className="h-7 w-7 object-contain"
               />
             </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={openForgotModal}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline transition cursor-pointer"
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <div className="relative">
-                <input
-                  type={showPw ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-sm pr-10 bg-gray-50/50"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
-                >
-                  {showPw ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-300 text-white font-semibold py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-900/20 mt-2 cursor-pointer"
-            >
-              {loading ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                "Sign In to Console"
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center space-y-1.5">
-            <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono font-semibold text-slate-500">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Textora Engage v{APP_VERSION}</span>
-            </div>
-            <p className="text-[11px] text-gray-400 font-medium">
-              © Textora Technologies Pvt Ltd · Internal CRM
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+              Textora Engage
+            </h1>
+            <p className="text-[var(--text-muted)] mt-1 text-xs">
+              Sales &amp; follow-up CRM
             </p>
+          </div>
+
+          {/* Login Card */}
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] shadow-[0_4px_20px_rgba(15,23,42,0.06)] dark:shadow-none p-7 sm:p-8">
+            <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1">
+              Sign in
+            </h2>
+            <p className="text-xs text-[var(--text-muted)] mb-6">
+              Enter your Textora credentials to access your console
+            </p>
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                  Work email
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder="Enter your work mail"
+                  className="w-full px-3.5 py-2.5 border border-[var(--border-hairline)] rounded-lg text-sm bg-[var(--bg-surface-2)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={openForgotModal}
+                    className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPw ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2.5 border border-[var(--border-hairline)] rounded-lg text-sm pr-10 bg-[var(--bg-surface-2)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw(!showPw)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    {showPw ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-fg)] font-medium py-2.5 rounded-lg transition text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  "Sign in to console"
+                )}
+              </button>
+            </form>
+
+            <div className="mt-6 pt-4 border-t border-[var(--border-hairline)] text-center space-y-1">
+              <div className="flex items-center justify-center gap-1.5 text-xs font-mono text-[var(--text-muted)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <span>Textora Engage v{APP_VERSION}</span>
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Textora Technologies Pvt Ltd
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -279,7 +328,7 @@ export default function LoginPage() {
       {/* Forgot Password Modal */}
       {showForgotModal && (
         <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[var(--border-hairline)]">
             <div className="bg-gradient-to-r from-slate-900 to-emerald-950 px-6 py-4 flex items-center justify-between text-white border-b border-emerald-500/20">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-emerald-400" />
@@ -289,7 +338,7 @@ export default function LoginPage() {
               </div>
               <button
                 onClick={() => setShowForgotModal(false)}
-                className="text-slate-400 hover:text-white transition cursor-pointer"
+                className="text-[var(--text-muted)] hover:text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -304,45 +353,45 @@ export default function LoginPage() {
                         <ShieldAlert className="w-6 h-6" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900 text-base">
+                        <h4 className="font-bold text-[var(--text-primary)] text-base">
                           Request Forwarded to Super Admin
                         </h4>
                         <span className="inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
                           Level 1 & Level 2 Security Protocol
                         </span>
                       </div>
-                      <p className="text-xs text-gray-600 leading-relaxed max-w-sm mx-auto">
+                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-sm mx-auto">
                         {forgotMessage}
                       </p>
-                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-left text-xs space-y-1">
-                        <span className="font-bold text-slate-800 block flex items-center gap-1.5">
+                      <div className="p-3 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl text-left text-xs space-y-1">
+                        <span className="font-bold text-[var(--text-primary)] block flex items-center gap-1.5">
                           <UserCheck className="w-3.5 h-3.5 text-blue-600" />
                           Next Step:
                         </span>
-                        <p className="text-slate-600 text-[11px]">
+                        <p className="text-[var(--text-secondary)] text-[11px]">
                           Your organization&apos;s Level 3 Super Admin has been notified. They can set a new password for you from the <strong>Team Management</strong> console.
                         </p>
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+                      <div className="w-12 h-12 rounded-full bg-emerald-100 text-[var(--accent)] flex items-center justify-center mx-auto shadow-xs">
                         <CheckCircle2 className="w-6 h-6" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900 text-base">
+                        <h4 className="font-bold text-[var(--text-primary)] text-base">
                           Temporary Password Sent!
                         </h4>
                         <span className="inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                           Level 3 Super Admin Security
                         </span>
                       </div>
-                      <p className="text-xs text-gray-600 leading-relaxed max-w-sm mx-auto">
+                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-sm mx-auto">
                         {forgotMessage}
                       </p>
                       <div className="p-3.5 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-left text-xs space-y-1.5">
                         <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)]" />
                           Next Step:
                         </span>
                         <p className="text-emerald-800 text-[11px] leading-relaxed">
@@ -365,7 +414,7 @@ export default function LoginPage() {
                 <form onSubmit={handleForgotPassword} className="space-y-4">
                   <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs space-y-1">
                     <span className="font-bold text-emerald-950 flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
                       Role-Based Access Policy:
                     </span>
                     <p className="text-emerald-800 text-[11px] leading-relaxed">
@@ -374,24 +423,24 @@ export default function LoginPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">
                       Registered Work Email
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="email"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
                         required
                         placeholder="aaditya@textorasms.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-sm bg-gray-50/50"
+                        className="w-full pl-10 pr-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition text-sm bg-[var(--bg-surface-2)]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">
                       Note to Administrator (Optional)
                     </label>
                     <textarea
@@ -399,7 +448,7 @@ export default function LoginPage() {
                       onChange={(e) => setForgotNotes(e.target.value)}
                       rows={2}
                       placeholder="e.g. Need password reset for new work device..."
-                      className="w-full px-3.5 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-xs bg-gray-50/50 resize-none text-gray-800"
+                      className="w-full px-3.5 py-2 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition text-xs bg-[var(--bg-surface-2)] resize-none text-[var(--text-primary)]"
                     />
                   </div>
 
@@ -407,14 +456,14 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowForgotModal(false)}
-                      className="px-4 py-2.5 text-xs text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 font-semibold cursor-pointer"
+                      className="px-4 py-2.5 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-2)] font-semibold cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={forgotLoading}
-                      className="px-5 py-2.5 text-xs bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-300 text-white font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/10 cursor-pointer"
+                      className="px-5 py-2.5 text-xs bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:bg-emerald-300 text-white font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/10 cursor-pointer"
                     >
                       {forgotLoading ? (
                         <>
@@ -439,7 +488,7 @@ export default function LoginPage() {
       {/* Forced Set New Permanent Password Modal */}
       {showSetNewPasswordModal && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[var(--border-hairline)]">
             <div className="bg-gradient-to-r from-slate-900 to-emerald-950 px-6 py-5 text-white border-b border-emerald-500/20 text-center">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2 border border-emerald-500/30">
                 <KeyRound className="w-6 h-6" />
@@ -465,7 +514,7 @@ export default function LoginPage() {
 
               <form onSubmit={handleSetNewPassword} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">
                     New Permanent Password
                   </label>
                   <div className="relative">
@@ -476,12 +525,12 @@ export default function LoginPage() {
                       required
                       minLength={12}
                       placeholder="Min 12 chars (upper, lower, number/symbol)"
-                      className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition text-sm pr-10 bg-gray-50/50"
+                      className="w-full px-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition text-sm pr-10 bg-[var(--bg-surface-2)]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPw(!showNewPw)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-secondary)] cursor-pointer"
                     >
                       {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -489,7 +538,7 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">
                     Confirm Permanent Password
                   </label>
                   <div className="relative">
@@ -500,12 +549,12 @@ export default function LoginPage() {
                       required
                       minLength={12}
                       placeholder="Re-enter new password"
-                      className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition text-sm pr-10 bg-gray-50/50"
+                      className="w-full px-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition text-sm pr-10 bg-[var(--bg-surface-2)]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPw(!showConfirmPw)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-secondary)] cursor-pointer"
                     >
                       {showConfirmPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -516,7 +565,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={settingNewPassword}
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-300 text-white font-semibold py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-900/20 cursor-pointer"
+                    className="w-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:bg-emerald-300 text-white font-semibold py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-900/20 cursor-pointer"
                   >
                     {settingNewPassword ? (
                       <>

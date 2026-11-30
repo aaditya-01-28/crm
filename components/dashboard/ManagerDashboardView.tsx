@@ -105,7 +105,7 @@ export function ManagerDashboardView({
       ) : (
         <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[var(--accent)] shrink-0" />
             <p className="text-xs font-medium text-emerald-900">
               <strong>Lead Allocation Optimal:</strong> All incoming CRM leads are currently assigned to sales representatives.
             </p>
@@ -171,14 +171,14 @@ export function ManagerDashboardView({
       </div>
 
       {/* 🏆 Live Team Performance Leaderboard */}
-      <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden">
-        <div className="p-5 border-b border-gray-100 flex items-center justify-between flex-wrap gap-3">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] shadow-xs overflow-hidden">
+        <div className="p-5 border-b border-[var(--border-hairline)] flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
               <Award className="w-5 h-5 text-amber-500" />
               Sales Team Performance Leaderboard ({activePeriodLabel})
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Live ranking of representatives by activity volume, call duration, and revenue conversion
             </p>
           </div>
@@ -186,7 +186,7 @@ export function ManagerDashboardView({
           <div className="flex items-center gap-2">
             <Link
               href="/reports"
-              className="text-xs font-semibold text-gray-600 bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-xl border border-gray-200 transition flex items-center gap-1.5"
+              className="text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-2)] px-3 py-1.5 rounded-xl border border-[var(--border-hairline)] transition flex items-center gap-1.5"
             >
               <BarChart3 className="w-3.5 h-3.5" /> Full EOD Report
             </Link>
@@ -195,7 +195,7 @@ export function ManagerDashboardView({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 font-medium">
+            <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] text-[var(--text-muted)] font-medium">
               <tr>
                 <th className="px-5 py-3">Representative</th>
                 <th className="px-4 py-3">Total Dials</th>
@@ -207,10 +207,10 @@ export function ManagerDashboardView({
                 <th className="px-4 py-3 text-right">Drill-Down</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-[var(--border-hairline)]">
               {leaderboard.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-8 text-gray-400">
+                  <td colSpan={8} className="text-center py-8 text-[var(--text-muted)]">
                     No sales reps active or no dials recorded for this period yet.
                   </td>
                 </tr>
@@ -222,7 +222,7 @@ export function ManagerDashboardView({
                   return (
                     <tr
                       key={rep.repId}
-                      className={`hover:bg-gray-50/80 transition ${
+                      className={`hover:bg-[var(--bg-surface-2)] transition ${
                         isSelected ? "bg-indigo-50/50" : ""
                       }`}
                     >
@@ -233,16 +233,16 @@ export function ManagerDashboardView({
                               idx === 0
                                 ? "bg-amber-100 text-amber-800 border border-amber-300"
                                 : idx === 1
-                                ? "bg-slate-200 text-slate-700"
+                                ? "bg-slate-200 text-[var(--text-secondary)]"
                                 : idx === 2
                                 ? "bg-orange-100 text-orange-800"
-                                : "bg-gray-100 text-gray-500"
+                                : "bg-[var(--bg-surface-2)] text-[var(--text-muted)]"
                             }`}
                           >
                             {idx + 1}
                           </span>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-gray-900 flex items-center gap-1.5">
+                            <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                               {rep.repName}
                               {isTopPerformer && (
                                 <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
@@ -261,12 +261,12 @@ export function ManagerDashboardView({
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 font-semibold text-gray-800">
+                      <td className="px-4 py-3.5 font-semibold text-[var(--text-primary)]">
                         {rep.totalCalls} calls
                       </td>
 
-                      <td className="px-4 py-3.5 text-gray-600">
-                        <span className="font-semibold text-gray-800">
+                      <td className="px-4 py-3.5 text-[var(--text-secondary)]">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {rep.talkTimeFormatted || `${rep.talkTimeMins || 0}m`}
                         </span>
                       </td>
@@ -274,7 +274,7 @@ export function ManagerDashboardView({
                       <td className="px-4 py-3.5 text-amber-700 font-bold">
                         <span>{rep.interestedCalls ?? 0}</span>
                         {(rep.connectedCalls || 0) > 0 && (
-                          <span className="text-[11px] text-gray-400 font-medium ml-1">
+                          <span className="text-[11px] text-[var(--text-muted)] font-medium ml-1">
                             ({rep.interestedRate ?? Math.round(((rep.interestedCalls || 0) / rep.connectedCalls) * 100)}%)
                           </span>
                         )}
@@ -293,18 +293,18 @@ export function ManagerDashboardView({
                         <div>
                           <span>{rep.wonDeals}</span>
                           {rep.allTimeWonDeals > rep.wonDeals && (
-                            <span className="text-[10px] text-gray-400 block font-normal">
+                            <span className="text-[10px] text-[var(--text-muted)] block font-normal">
                               ({rep.allTimeWonDeals} all-time)
                             </span>
                           )}
                         </div>
                       </td>
 
-                      <td className="px-5 py-3.5 font-bold text-gray-900">
+                      <td className="px-5 py-3.5 font-bold text-[var(--text-primary)]">
                         <div>
                           <span>{formatCurrency(rep.wonRevenue)}</span>
                           {rep.allTimeWonRevenue > rep.wonRevenue && (
-                            <span className="text-[10px] text-gray-400 block font-normal">
+                            <span className="text-[10px] text-[var(--text-muted)] block font-normal">
                               ({formatCurrency(rep.allTimeWonRevenue)} all-time)
                             </span>
                           )}
@@ -320,7 +320,7 @@ export function ManagerDashboardView({
                                 ? "bg-indigo-600 text-white border-indigo-600"
                                 : rep.repRole === "sales_manager"
                                 ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-                                : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                                : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
                             }`}
                           >
                             {isSelected ? "Clear Filter" : rep.repRole === "sales_manager" ? "Filter Manager" : "Filter Rep"}
@@ -337,14 +337,14 @@ export function ManagerDashboardView({
       </div>
 
       {/* 💰 Closed Won Deals & Real Inflow Directory */}
-      <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden">
-        <div className="p-5 border-b border-gray-100 flex items-center justify-between flex-wrap gap-3">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] shadow-xs overflow-hidden">
+        <div className="p-5 border-b border-[var(--border-hairline)] flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-[var(--accent)]" />
               Real Closed Won Deals & Revenue
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Verified closed-won business and associated collections from sales conversions
             </p>
           </div>
@@ -355,7 +355,7 @@ export function ManagerDashboardView({
             </span>
             <Link
               href="/pipeline"
-              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
+              className="text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] flex items-center gap-1"
             >
               Pipeline Kanban <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -364,12 +364,12 @@ export function ManagerDashboardView({
 
         {recentWonDeals.length === 0 ? (
           <div className="text-center py-10 px-4">
-            <p className="text-xs text-gray-400">No closed won deals recorded yet.</p>
+            <p className="text-xs text-[var(--text-muted)]">No closed won deals recorded yet.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 font-medium">
+              <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] text-[var(--text-muted)] font-medium">
                 <tr>
                   <th className="px-5 py-3">Client / Company</th>
                   <th className="px-4 py-3">Service Quoted</th>
@@ -380,18 +380,18 @@ export function ManagerDashboardView({
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {recentWonDeals.map((deal: any) => (
-                  <tr key={deal.id} className="hover:bg-gray-50/80 transition">
+                  <tr key={deal.id} className="hover:bg-[var(--bg-surface-2)] transition">
                     <td className="px-5 py-3.5">
                       <div>
-                        <span className="font-bold text-gray-900 block">{deal.companyName || deal.contactName || "Client"}</span>
+                        <span className="font-bold text-[var(--text-primary)] block">{deal.companyName || deal.contactName || "Client"}</span>
                         {deal.contactName && deal.companyName && (
-                          <span className="text-[11px] text-gray-500 block">{deal.contactName} • {deal.phoneNumber}</span>
+                          <span className="text-[11px] text-[var(--text-muted)] block">{deal.contactName} • {deal.phoneNumber}</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-gray-700 font-medium">
+                    <td className="px-4 py-3.5 text-[var(--text-secondary)] font-medium">
                       {deal.serviceType || "Messaging Solution"}
                     </td>
                     <td className="px-4 py-3.5 font-bold text-emerald-700">
@@ -413,13 +413,13 @@ export function ManagerDashboardView({
                           Pending Ops ({formatCurrency(deal.paymentAmount || deal.quotedPrice)})
                         </Link>
                       ) : (
-                        <span className="text-[11px] text-gray-400">Awaiting Invoice</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">Awaiting Invoice</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-gray-800 font-medium">
+                    <td className="px-4 py-3.5 text-[var(--text-primary)] font-medium">
                       {deal.repFullName}
                     </td>
-                    <td className="px-4 py-3.5 text-gray-500">
+                    <td className="px-4 py-3.5 text-[var(--text-muted)]">
                       {deal.closedAt ? formatDateTime(deal.closedAt) : "Recently"}
                     </td>
                     <td className="px-4 py-3.5 text-right">
@@ -441,26 +441,26 @@ export function ManagerDashboardView({
       {/* 2-Column Insights: Funnel & Verticals */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Call Outcomes Distribution */}
-        <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs p-5">
-          <h3 className="text-base font-bold text-gray-900 mb-1">
+        <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] shadow-xs p-5">
+          <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
             Team Call Outcomes ({activePeriodLabel})
           </h3>
-          <p className="text-xs text-gray-500 mb-4">
+          <p className="text-xs text-[var(--text-muted)] mb-4">
             Aggregated call disposition distribution across all active representatives
           </p>
 
           {/* High-Level Interested Pipeline Banner */}
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 mb-4 flex items-center justify-between">
+          <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5 mb-4 flex items-center justify-between">
             <div>
-              <span className="text-xs font-medium text-gray-900 block">
+              <span className="text-xs font-medium text-[var(--text-primary)] block">
                 Total Interested Customers ({activePeriodLabel})
               </span>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-[var(--text-muted)]">
                 Callbacks + Demos Booked + Future Requirements
               </span>
             </div>
             <div className="text-right">
-              <span className="text-lg font-medium text-gray-900 block leading-tight tabular-nums">
+              <span className="text-lg font-medium text-[var(--text-primary)] block leading-tight tabular-nums">
                 {interestedCalls} Leads
               </span>
               <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block mt-1 tabular-nums">
@@ -495,12 +495,12 @@ export function ManagerDashboardView({
               return (
                 <div key={item.label} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="text-gray-700">{item.label}</span>
-                    <span className="text-gray-500 font-semibold">
+                    <span className="text-[var(--text-secondary)]">{item.label}</span>
+                    <span className="text-[var(--text-muted)] font-semibold">
                       {item.count} ({percent}%)
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[var(--bg-surface-2)] rounded-full overflow-hidden">
                     <div
                       className={`h-full ${item.color} rounded-full transition-[width] duration-300`}
                       style={{ width: `${percent}%` }}
@@ -513,16 +513,16 @@ export function ManagerDashboardView({
         </div>
 
         {/* Industry Verticals Interest */}
-        <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs p-5">
-          <h3 className="text-base font-bold text-gray-900 mb-1">
+        <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] shadow-xs p-5">
+          <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
             Top Industry Verticals in Database
           </h3>
-          <p className="text-xs text-gray-500 mb-4">
+          <p className="text-xs text-[var(--text-muted)] mb-4">
             Distribution of leads by business niche & industry category
           </p>
 
           {leadsByVertical.length === 0 ? (
-            <p className="text-xs text-gray-400 py-6 text-center">No vertical data recorded.</p>
+            <p className="text-xs text-[var(--text-muted)] py-6 text-center">No vertical data recorded.</p>
           ) : (
             <div className="space-y-3">
               {leadsByVertical.map((v: any) => {
@@ -530,12 +530,12 @@ export function ManagerDashboardView({
                 return (
                   <div key={v.vertical} className="space-y-1">
                     <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="text-gray-800 font-semibold">{v.vertical}</span>
-                      <span className="text-gray-500">
+                      <span className="text-[var(--text-primary)] font-semibold">{v.vertical}</span>
+                      <span className="text-[var(--text-muted)]">
                         {v.count} leads ({percent}%)
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-[var(--bg-surface-2)] rounded-full overflow-hidden">
                       <div
                         className="h-full bg-indigo-500 rounded-full transition-all duration-300"
                         style={{ width: `${Math.min(100, percent * 2)}%` }}

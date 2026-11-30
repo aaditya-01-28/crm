@@ -15,7 +15,6 @@ import {
   User,
   Settings,
   Building2,
-  ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
   X,
@@ -43,13 +42,13 @@ const NAV_ITEMS = [
   },
   {
     href: "/calls",
-    label: "Call Logs",
+    label: "Call logs",
     icon: PhoneCall,
     roles: ["super_admin", "sales_manager", "sales_rep"],
   },
   {
     href: "/leads",
-    label: "Leads Directory",
+    label: "Leads",
     icon: Contact,
     roles: ["super_admin", "sales_manager", "sales_rep"],
   },
@@ -91,14 +90,14 @@ const NAV_ITEMS = [
   },
   {
     href: "/platform",
-    label: "Platform Admin",
+    label: "Platform admin",
     icon: Building2,
     roles: ["super_admin"],
     platformOwnerOnly: true,
   },
   {
     href: "/profile",
-    label: "My Profile",
+    label: "Profile",
     icon: User,
     roles: ["super_admin", "sales_manager", "sales_rep", "accounts_ops"],
   },
@@ -106,15 +105,6 @@ const NAV_ITEMS = [
 
 interface SidebarProps {
   role: string;
-}
-
-function getContrastColor(hex: string): string {
-  const clean = hex.replace("#", "");
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.62 ? "#0f172a" : "#ffffff";
 }
 
 export default function Sidebar({ role }: SidebarProps) {
@@ -125,9 +115,12 @@ export default function Sidebar({ role }: SidebarProps) {
 
   const brandName = tenant?.name || "Textora Engage";
   const brandLogo = sanitizeExternalUrl(tenant?.brandLogoUrl, { allowRelative: true });
-  const rawColor = tenant?.brandPrimaryColor?.trim() || "";
-  const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : null;
-  const accentFg = accentColor ? getContrastColor(accentColor) : undefined;
+  const brandTitleSize =
+    brandName.length > 24
+      ? "text-[13px]"
+      : brandName.length > 16
+        ? "text-[14px]"
+        : "text-[15px]";
 
   const { data: reqData } = useQuery<{ pendingCount: number }>({
     queryKey: ["password-requests-count"],
@@ -147,135 +140,136 @@ export default function Sidebar({ role }: SidebarProps) {
       (!(item as { platformOwnerOnly?: boolean }).platformOwnerOnly || isPlatformOwner)
   );
 
+  const renderNavLink = (
+    item: (typeof NAV_ITEMS)[number],
+    collapsed: boolean,
+    onNavigate?: () => void
+  ) => {
+    const Icon = item.icon;
+    const active = pathname.startsWith(item.href);
+    const showTeamBadge = item.href === "/team" && (reqData?.pendingCount || 0) > 0;
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onNavigate}
+        title={collapsed ? item.label : undefined}
+        className={cn(
+          "relative flex items-center rounded-lg text-[13.5px] font-medium transition-colors duration-150 group",
+          collapsed ? "justify-center h-9 w-full" : "gap-2.5 px-3 h-9",
+          active
+            ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+            : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+        )}
+      >
+        {active && !collapsed && (
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[var(--accent)]"
+          />
+        )}
+        <Icon
+          strokeWidth={1.75}
+          className={cn(
+            "w-4 h-4 shrink-0 transition-colors",
+            active
+              ? "text-[var(--accent)]"
+              : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+          )}
+        />
+        {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+        {!collapsed && showTeamBadge && (
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-500/15 text-amber-700 dark:text-amber-400">
+            {reqData?.pendingCount}
+          </span>
+        )}
+        {collapsed && showTeamBadge && (
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-[var(--bg-surface-1)]" />
+        )}
+      </Link>
+    );
+  };
+
   return (
     <>
-      {/* ======================================================== */}
-      {/* MOBILE BACKDROP & DRAWER (screen < md)                   */}
-      {/* ======================================================== */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/70 z-40 backdrop-blur-xs md:hidden transition-opacity"
+          className="fixed inset-0 bg-slate-950/50 z-40 backdrop-blur-[2px] md:hidden"
           onClick={closeMobile}
           aria-hidden="true"
         />
       )}
 
+      {/* Mobile Drawer */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 bg-slate-950 text-white flex flex-col border-r border-slate-900 shadow-2xl transition-transform duration-300 ease-in-out md:hidden",
+          "fixed inset-y-0 left-0 z-50 w-64 bg-[var(--bg-surface-1)] text-[var(--text-primary)] flex flex-col border-r border-[var(--border-hairline)] transition-transform duration-200 ease-out md:hidden",
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        {/* Mobile Header */}
-        <div className="p-4 border-b border-slate-900 flex items-center justify-between">
-          <Link
-            href="/dashboard"
-            onClick={closeMobile}
-            className="flex items-center gap-2.5 group"
-          >
-            <img
-              src={brandLogo || "/icon.png"}
-              alt={brandName}
-              className="h-8 w-8 rounded-lg object-contain"
-            />
-            <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-white group-hover:text-emerald-400 transition-colors truncate max-w-[170px]">
-                {brandName}
-              </span>
-              <span
-                className="text-[10px] text-emerald-400 uppercase tracking-widest font-semibold"
-                style={accentColor ? { color: accentColor } : undefined}
-              >
-                Textora Engage
-              </span>
-            </div>
-          </Link>
+        <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/dashboard"
+              onClick={closeMobile}
+              className="flex items-center min-w-0"
+            >
+              <img
+                src={brandLogo || "/icon.png"}
+                alt={brandName}
+                className="h-9 w-auto max-w-[175px] object-contain object-left"
+              />
+            </Link>
 
-          <button
-            onClick={closeMobile}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition"
-            aria-label="Close menu"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              onClick={closeMobile}
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition shrink-0"
+              aria-label="Close menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex flex-col">
+            <span className={cn("font-semibold tracking-tight leading-snug break-words text-[var(--text-primary)]", brandTitleSize)}>
+              {brandName}
+            </span>
+            <span className="text-xs font-medium text-[var(--text-muted)] leading-tight mt-0.5">
+              Sales CRM
+            </span>
+          </div>
         </div>
 
-        {/* Mobile Nav Links */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname.startsWith(item.href);
-            const showTeamBadge =
-              item.href === "/team" && (reqData?.pendingCount || 0) > 0;
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={closeMobile}
-                style={active && accentColor ? { backgroundColor: accentColor, color: accentFg } : undefined}
-                className={cn(
-                  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group",
-                  active
-                    ? "bg-emerald-600 text-white font-semibold shadow-sm"
-                    : "text-slate-400 hover:bg-slate-900/90 hover:text-white"
-                )}
-              >
-                <Icon
-                  style={active && accentFg ? { color: accentFg } : undefined}
-                  className={cn(
-                    "w-4 h-4 shrink-0 transition-colors",
-                    active
-                      ? "text-white"
-                      : "text-slate-400 group-hover:text-emerald-400"
-                  )}
-                />
-                <span className="flex-1">{item.label}</span>
-                {showTeamBadge && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
-                    {reqData?.pendingCount}
-                  </span>
-                )}
-                {active && <ChevronRight className="w-4 h-4 opacity-75" />}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
+          {visibleItems.map((item) => renderNavLink(item, false, closeMobile))}
         </nav>
 
-        {/* Mobile Footer */}
-        <div className="p-4 border-t border-slate-900 text-xs text-slate-500 flex items-center justify-between">
-          <span>Textora Technologies</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        <div className="px-4 py-3 border-t border-[var(--border-hairline)] text-xs text-[var(--text-muted)] flex items-center justify-between">
+          <span>Textora Engage</span>
+          <span className="font-mono text-[11px]">v{APP_VERSION}</span>
         </div>
       </aside>
 
-      {/* ======================================================== */}
-      {/* DESKTOP SIDEBAR (screen >= md)                           */}
-      {/* Collapsible between full (w-64) and icon rail (w-20)     */}
-      {/* Exactly ONE clean toggle button in the header            */}
-      {/* ======================================================== */}
+      {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden md:flex flex-col shrink-0 bg-slate-950 text-white border-r border-slate-900 select-none transition-[width] duration-200 ease-in-out relative",
-          isCollapsed ? "w-20" : "w-64"
+          "hidden md:flex flex-col shrink-0 bg-[var(--bg-surface-1)] text-[var(--text-primary)] border-r border-[var(--border-hairline)] select-none transition-[width] duration-200 ease-out",
+          isCollapsed ? "w-16" : "w-60"
         )}
       >
-        {/* Brand Logo Header */}
         <div
           className={cn(
-            "border-b border-slate-900/90 flex",
-            isCollapsed
-              ? "px-3 py-4 flex-col items-center justify-center gap-2"
-              : "px-5 py-4 flex-col gap-1.5"
+            "border-b border-[var(--border-hairline)]",
+            isCollapsed ? "py-3 px-2 flex flex-col items-center justify-center gap-2" : "px-4 py-3.5 flex flex-col gap-2"
           )}
         >
           {isCollapsed ? (
-            /* Collapsed Mode: Logo Icon is prominently visible for easy navigation */
-            <div className="flex flex-col items-center gap-2">
+            <>
               <Link
                 href="/dashboard"
-                className="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center hover:border-emerald-500/50 transition-colors duration-150"
-                title="Textora Engage — Click for Dashboard"
+                className="w-10 h-10 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center hover:border-[var(--accent)] transition-colors"
+                title={`${brandName} — Dashboard`}
               >
                 <img
                   src={brandLogo || "/icon.png"}
@@ -283,36 +277,33 @@ export default function Sidebar({ role }: SidebarProps) {
                   className="w-7 h-7 object-contain rounded"
                 />
               </Link>
-              {/* Single expand toggle button for collapsed mode */}
               <button
                 onClick={toggleCollapse}
-                className="p-1 rounded-md text-slate-500 hover:text-emerald-400 hover:bg-slate-900 transition text-[10px] cursor-pointer"
+                className="p-1.5 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
-            </div>
+            </>
           ) : (
-            /* Expanded Mode: Full Logo, branding and single collapse toggle */
             <>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2 hover:opacity-90 transition min-w-0"
-                  title={`${brandName} — Home`}
+                  className="flex items-center min-w-0 hover:opacity-85 transition"
+                  title={brandName}
                 >
                   <img
-                    src={brandLogo || "/logo.png"}
+                    src={brandLogo || "/icon.png"}
                     alt={brandName}
-                    className="h-8 w-auto max-w-[140px] object-contain rounded"
+                    className="h-9 w-auto max-w-[165px] object-contain object-left"
                   />
                 </Link>
 
-                {/* Single collapse toggle button for expanded mode */}
                 <button
                   onClick={toggleCollapse}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer shrink-0"
                   title="Collapse sidebar"
                   aria-label="Collapse sidebar"
                 >
@@ -320,124 +311,41 @@ export default function Sidebar({ role }: SidebarProps) {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium tracking-wide">
-                <span
-                  className="text-emerald-400 font-semibold uppercase tracking-wider text-[10px] truncate max-w-[145px]"
-                  style={accentColor ? { color: accentColor } : undefined}
-                >
+              <div className="flex flex-col">
+                <span className={cn("font-semibold tracking-tight leading-snug break-words text-[var(--text-primary)]", brandTitleSize)}>
                   {brandName}
                 </span>
-                <span className="text-slate-500 text-[10px]">v{APP_VERSION}</span>
+                <span className="text-xs font-medium text-[var(--text-muted)] leading-tight mt-0.5">
+                  Sales CRM
+                </span>
               </div>
             </>
           )}
         </div>
 
-        {/* Navigation Items */}
-        <nav
-          className={cn(
-            "flex-1 py-4 space-y-1.5 overflow-y-auto scrollbar-none",
-            isCollapsed ? "px-2" : "px-3"
-          )}
-        >
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname.startsWith(item.href);
-            const showTeamBadge =
-              item.href === "/team" && (reqData?.pendingCount || 0) > 0;
-
-            if (isCollapsed) {
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={active && accentColor ? { backgroundColor: accentColor, color: accentFg } : undefined}
-                  className={cn(
-                    "relative flex items-center justify-center w-full h-11 rounded-xl transition-all group",
-                    active
-                      ? "bg-emerald-600 text-white shadow-sm"
-                      : "text-slate-400 hover:bg-slate-900 hover:text-white"
-                  )}
-                  title={item.label}
-                >
-                  <Icon
-                    style={active && accentFg ? { color: accentFg } : undefined}
-                    className={cn(
-                      "w-5 h-5 transition-colors",
-                      active
-                        ? "text-white"
-                        : "text-slate-400 group-hover:text-emerald-400"
-                    )}
-                  />
-                  {showTeamBadge && (
-                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-slate-950" />
-                  )}
-                </Link>
-              );
-            }
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                style={active && accentColor ? { backgroundColor: accentColor, color: accentFg } : undefined}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group",
-                  active
-                    ? "bg-emerald-600 text-white font-semibold shadow-sm"
-                    : "text-slate-400 hover:bg-slate-900/90 hover:text-white"
-                )}
-              >
-                <Icon
-                  style={active && accentFg ? { color: accentFg } : undefined}
-                  className={cn(
-                    "w-4 h-4 shrink-0 transition-colors",
-                    active
-                      ? "text-white"
-                      : "text-slate-400 group-hover:text-emerald-400"
-                  )}
-                />
-                <span className="flex-1 truncate">{item.label}</span>
-                {showTeamBadge && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
-                    {reqData?.pendingCount}
-                  </span>
-                )}
-                {active && <ChevronRight className="w-3.5 h-3.5 opacity-75" />}
-              </Link>
-            );
-          })}
+        <nav className={cn("flex-1 py-3 space-y-0.5 overflow-y-auto", isCollapsed ? "px-2" : "px-3")}>
+          {visibleItems.map((item) => renderNavLink(item, isCollapsed))}
         </nav>
 
-        {/* Clean Dignified Footer with Version */}
         <div
           className={cn(
-            "border-t border-slate-900 text-slate-500 transition-all",
+            "border-t border-[var(--border-hairline)] text-[var(--text-muted)]",
             isCollapsed
-              ? "py-3 px-2 flex flex-col justify-center items-center gap-1.5"
-              : "px-5 py-3.5 flex items-center justify-between text-xs"
+              ? "py-3 px-2 flex flex-col items-center gap-1"
+              : "px-4 py-3 flex items-center justify-between text-xs"
           )}
         >
           {isCollapsed ? (
-            <>
-              <span
-                className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
-                title={`System Online • v${APP_VERSION}`}
-              />
-              <span className="text-[9px] font-mono font-bold text-slate-500" title={`Textora CRM v${APP_VERSION}`}>
-                v{APP_VERSION}
-              </span>
-            </>
+            <span className="font-mono text-[10px]" title={`v${APP_VERSION}`}>
+              v{APP_VERSION}
+            </span>
           ) : (
             <>
-              <div className="flex flex-col">
-                <span className="font-semibold text-slate-300">Textora Engage</span>
-                <span className="text-[10px] text-slate-500 font-mono tracking-tight">v{APP_VERSION}</span>
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <span className="text-xs text-[var(--text-secondary)]">Connected</span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Online</span>
-              </div>
+              <span className="font-mono text-[11px]">v{APP_VERSION}</span>
             </>
           )}
         </div>

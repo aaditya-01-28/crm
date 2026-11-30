@@ -87,7 +87,7 @@ export function DateTime12hInput({
         onChange={(e) => handleDateChange(e.target.value)}
         disabled={disabled}
         required={required}
-        className="flex-1 min-w-[130px] px-2.5 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-900 outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+        className="flex-1 min-w-[130px] px-2.5 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-medium text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
       />
       <div className="flex items-center gap-1 shrink-0">
         <select
@@ -95,7 +95,7 @@ export function DateTime12hInput({
           onChange={(e) => handleTimeChange(e.target.value, minute, ampm)}
           disabled={disabled}
           aria-label="Hour (12-hour format)"
-          className="px-2 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-100 disabled:text-gray-600 cursor-pointer"
+          className="px-2 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-semibold text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] cursor-pointer"
         >
           {HOURS_12.map((h) => (
             <option key={h} value={h}>
@@ -103,13 +103,13 @@ export function DateTime12hInput({
             </option>
           ))}
         </select>
-        <span className="text-xs font-bold text-gray-500">:</span>
+        <span className="text-xs font-bold text-[var(--text-muted)]">:</span>
         <select
           value={minute}
           onChange={(e) => handleTimeChange(hour12, e.target.value, ampm)}
           disabled={disabled}
           aria-label="Minute"
-          className="px-2 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-100 disabled:text-gray-600 cursor-pointer"
+          className="px-2 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-semibold text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] cursor-pointer"
         >
           {MINUTES.map((m) => (
             <option key={m} value={m}>
@@ -122,7 +122,7 @@ export function DateTime12hInput({
           onChange={(e) => handleTimeChange(hour12, minute, e.target.value as "AM" | "PM")}
           disabled={disabled}
           aria-label="AM or PM"
-          className="px-2 py-2 bg-white border border-gray-300 rounded-lg text-xs font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-100 disabled:text-gray-600 cursor-pointer"
+          className="px-2 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] cursor-pointer"
         >
           <option value="AM">AM</option>
           <option value="PM">PM</option>

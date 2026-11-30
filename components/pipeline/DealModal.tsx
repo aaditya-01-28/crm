@@ -1134,7 +1134,7 @@ export function DealModal({
           <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-emerald-600" />
+                <Search className="w-4 h-4 text-[var(--accent)]" />
                 <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
                   Customer & Lead Search
                 </h4>
@@ -1174,7 +1174,7 @@ export function DealModal({
                   }}
                   disabled={!canEdit}
                   placeholder="Type name, company, or phone number to auto-fill..."
-                  className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface-1)] border border-slate-300 rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                  className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface-1)] border border-slate-300 rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] shadow-2xs font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                 />
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-3" />
                 {isSearching ? (
@@ -1206,7 +1206,7 @@ export function DealModal({
                           className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/70 transition flex items-center justify-between group"
                         >
                           <div>
-                            <p className="font-semibold text-sm text-[var(--text-primary)] group-hover:text-emerald-700">
+                            <p className="font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--accent-hover)]">
                               {l.companyName || l.contactName || "Unnamed Lead"}
                             </p>
                             <p className="text-xs text-[var(--text-muted)] flex items-center gap-2 mt-0.5">
@@ -1229,7 +1229,7 @@ export function DealModal({
                               </p>
                             )}
                           </div>
-                          <span className="text-xs font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-2">
+                          <span className="text-xs font-semibold text-[var(--accent)] opacity-0 group-hover:opacity-100 transition shrink-0 ml-2">
                             Select ↵
                           </span>
                         </button>
@@ -1277,7 +1277,7 @@ export function DealModal({
                       placeholder="e.g. 9876543210"
                       required
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs font-mono outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
                     <Phone className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
@@ -1294,7 +1294,7 @@ export function DealModal({
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="e.g. Dr. Rajesh Sharma"
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
                     <User className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
@@ -1311,7 +1311,7 @@ export function DealModal({
                       onChange={(e) => setCompanyName(e.target.value)}
                       placeholder="e.g. Apex Health Diagnostic"
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
                     <Building2 className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
@@ -1328,7 +1328,7 @@ export function DealModal({
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="e.g. Indiranagar, Bangalore"
                       disabled={!canEdit}
-                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                      className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                     />
                     <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
                   </div>
@@ -1359,7 +1359,7 @@ export function DealModal({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                  <Tag className="w-3.5 h-3.5 text-[var(--accent)]" />
                   Deal Commercials & Pipeline Stage
                   {commercials.length > 1 && (
                     <span className="text-[10px] text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full font-semibold">
@@ -1408,7 +1408,7 @@ export function DealModal({
                     {/* Header: Package Number, Service badge & Remove */}
                     <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[var(--accent)] text-white text-[10px] font-bold flex items-center justify-center">
                           {idx + 1}
                         </span>
                         <h5 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wide">
@@ -1444,7 +1444,7 @@ export function DealModal({
                             value={item.stage}
                             onChange={(e) => updateCommercial(idx, "stage", e.target.value)}
                             disabled={!canEdit}
-                            className="w-full pl-9 pr-3 py-2 bg-[var(--bg-surface-1)] border-2 border-emerald-600/40 focus:border-emerald-600 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-[var(--text-primary)] cursor-pointer shadow-2xs disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:border-gray-300"
+                            className="w-full pl-9 pr-3 py-2 bg-[var(--bg-surface-1)] border-2 border-emerald-600/40 focus:border-emerald-600 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-bold text-[var(--text-primary)] cursor-pointer shadow-2xs disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:border-gray-300"
                           >
                             {STAGES.map((s) => (
                               <option key={s.value} value={s.value}>
@@ -1465,7 +1465,7 @@ export function DealModal({
                           value={item.serviceType}
                           onChange={(e) => updateCommercial(idx, "serviceType", e.target.value)}
                           disabled={!canEdit}
-                          className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                          className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                         >
                           {selectedServices.length > 0 && (
                             <optgroup label="Selected Interested Services">
@@ -2043,7 +2043,7 @@ export function DealModal({
                               value={item.executiveName ?? (isEdit ? (deal?.rep?.fullName || "") : (currentUser?.fullName || ""))}
                               onChange={(e) => updateCommercial(idx, "executiveName", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2058,7 +2058,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "executiveEmail", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2073,7 +2073,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "wonDate", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2089,7 +2089,7 @@ export function DealModal({
                                 updateCommercial(idx, "userType", e.target.value);
                               }}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="new_user">New User</option>
                               <option value="existing_user">Existing User (Top-up)</option>
@@ -2106,7 +2106,7 @@ export function DealModal({
                               value={item.paymentMode || "Bank Transfer (NEFT/RTGS)"}
                               onChange={(e) => updateCommercial(idx, "paymentMode", e.target.value)}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             >
                               <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT / RTGS)</option>
                               <option value="UPI / QR">UPI / QR Code</option>
@@ -2129,7 +2129,7 @@ export function DealModal({
                               placeholder="e.g. WhatsApp API / Bulk SMS"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2148,7 +2148,7 @@ export function DealModal({
                               placeholder="e.g. 50000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2167,7 +2167,7 @@ export function DealModal({
                               placeholder="e.g. TXT_99021 or client portal username"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-emerald-900 font-bold disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono text-emerald-900 font-bold disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2182,7 +2182,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "customerCompanyName", e.target.value)}
                               placeholder="Company name"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2197,7 +2197,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "customerName", e.target.value)}
                               placeholder="Customer contact person"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2213,7 +2213,7 @@ export function DealModal({
                               required
                               placeholder="e.g. 9876543210"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2232,7 +2232,7 @@ export function DealModal({
                               required
                               placeholder="billing@customercompany.com"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2246,7 +2246,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "productDescription", e.target.value)}
                               rows={2}
                               placeholder="Detailed package specs, rate per message (e.g. 0.28/WA), green tick setup, DLT template registration included..."
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 resize-none text-[var(--text-primary)]"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none text-[var(--text-primary)]"
                             />
                           </div>
 
@@ -2272,7 +2272,7 @@ export function DealModal({
                               placeholder="e.g. 50000"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono font-bold disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2293,7 +2293,7 @@ export function DealModal({
                                 updateCommercial(idx, "finalAmount", finalVal);
                               }}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-2)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-2)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2315,7 +2315,7 @@ export function DealModal({
                               }}
                               placeholder="0"
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2330,7 +2330,7 @@ export function DealModal({
                               onChange={(e) => updateCommercial(idx, "finalAmount", e.target.value)}
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-emerald-50/80 border border-emerald-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-emerald-900 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-emerald-50/80 border border-emerald-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono font-bold text-emerald-900 disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2349,7 +2349,7 @@ export function DealModal({
                               placeholder="29AAAAA0000A1Z5"
                               maxLength={15}
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
 
@@ -2365,7 +2365,7 @@ export function DealModal({
                               placeholder="Paste UTR / Bank Ref or upload image link"
                               required
                               disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
                           </div>
                         </div>
@@ -2406,7 +2406,7 @@ export function DealModal({
                                   }}
                                   className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                                     isSplitDeal
-                                      ? "bg-emerald-600 text-white shadow-2xs"
+                                      ? "bg-[var(--accent)] text-white shadow-2xs"
                                       : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                                   }`}
                                 >
@@ -2425,7 +2425,7 @@ export function DealModal({
                                     value={primaryRepId}
                                     onChange={(e) => setPrimaryRepId(e.target.value)}
                                     disabled={!canEdit}
-                                    className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                                    className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium"
                                   >
                                     <option value="">Select Primary Rep...</option>
                                     {teamMembers.map((m) => (
@@ -2471,7 +2471,7 @@ export function DealModal({
                                     value={partnerRepId}
                                     onChange={(e) => setPartnerRepId(e.target.value)}
                                     disabled={!canEdit}
-                                    className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                                    className="w-full px-2.5 py-1.5 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium"
                                   >
                                     <option value="">Select Split Partner...</option>
                                     {teamMembers
@@ -2708,7 +2708,7 @@ export function DealModal({
                 type="button"
                 onClick={handleSave}
                 disabled={saving || deleting}
-                className="px-5 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-xs transition disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2 text-xs bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg font-semibold shadow-xs transition disabled:opacity-50 flex items-center gap-2"
               >
                 {saving ? (
                   <>

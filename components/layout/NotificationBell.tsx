@@ -146,26 +146,26 @@ export function NotificationBell() {
           setIsOpen(!isOpen);
           if (!isOpen) fetchTasks();
         }}
-        className="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+        className="relative p-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] rounded-xl transition cursor-pointer"
         aria-label="Agenda Reminders & Notifications"
         title="Agenda Notifications & Upcoming Reminders"
       >
-        <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
+        <Bell className="w-4 h-4" />
         {pendingCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-xs animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-mono font-semibold text-white">
             {pendingCount > 9 ? "9+" : pendingCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200/90 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[var(--bg-surface-1)] rounded-xl shadow-lg border border-[var(--border-hairline)] z-50 overflow-hidden">
+          <div className="px-4 py-3 bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-emerald-600" />
-              <span className="font-semibold text-slate-800 text-sm">Agenda & Reminders</span>
+              <Calendar className="w-4 h-4 text-[var(--accent)]" />
+              <span className="font-semibold text-[var(--text-primary)] text-sm">Agenda &amp; reminders</span>
               {pendingCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--accent-soft)] text-[var(--accent)]">
                   {pendingCount} due
                 </span>
               )}
@@ -175,29 +175,28 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={markAllAsRead}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition cursor-pointer hover:underline"
-                  title="Mark all notifications as read"
+                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
                 >
-                  Read All
+                  Read all
                 </button>
               )}
               <Link
                 href="/agenda"
                 onClick={() => setIsOpen(false)}
-                className="text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1"
+                className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1"
               >
-                Full Agenda
+                Full agenda
                 <ExternalLink className="w-3 h-3" />
               </Link>
             </div>
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[var(--border-hairline)]">
             {unreadTasks.length === 0 ? (
-              <div className="p-6 text-center text-slate-400 text-xs">
-                <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-500 mb-2 opacity-80" />
-                <p className="font-medium text-slate-700">All caught up!</p>
-                <p className="mt-0.5 text-slate-500">No unread agenda reminders right now.</p>
+              <div className="p-6 text-center text-[var(--text-muted)] text-xs">
+                <CheckCircle2 className="w-7 h-7 mx-auto text-[var(--accent)] mb-2 opacity-80" />
+                <p className="font-medium text-[var(--text-primary)]">All caught up</p>
+                <p className="mt-0.5">No unread agenda reminders right now.</p>
               </div>
             ) : (
               unreadTasks.map((task) => {
@@ -207,29 +206,29 @@ export function NotificationBell() {
                 const taskTypeLabel = task.taskType === "product_demo" ? "Demo" : "Callback";
 
                 return (
-                  <div key={task.id} className="p-3 hover:bg-slate-50/80 transition flex flex-col gap-1.5">
+                  <div key={task.id} className="p-3 hover:bg-[var(--bg-surface-hover)] transition flex flex-col gap-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            className={`text-[11px] font-medium px-1.5 py-0.5 rounded border ${
                               isOverdue
-                                ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
+                                : "bg-[var(--accent-soft)] text-[var(--accent)] border-emerald-500/20"
                             }`}
                           >
                             {isOverdue ? "Overdue" : taskTypeLabel}
                           </span>
-                          <span className="text-xs font-semibold text-slate-900 truncate">{targetName}</span>
+                          <span className="text-xs font-semibold text-[var(--text-primary)] truncate">{targetName}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5 flex-wrap">
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mt-1 flex-wrap">
+                          <span className="flex items-center gap-1 font-mono tabular-nums">
+                            <Clock className="w-3 h-3 shrink-0" />
                             {task.scheduledTime ? formatDateTime(task.scheduledTime) : "No time set"}
                           </span>
                           {task.rep?.fullName && (
-                            <span className="text-[10px] text-slate-700 font-semibold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                              Rep: {task.rep.fullName}
+                            <span className="text-[11px] text-[var(--text-secondary)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 rounded border border-[var(--border-hairline)]">
+                              {task.rep.fullName}
                             </span>
                           )}
                         </div>
@@ -237,14 +236,13 @@ export function NotificationBell() {
 
                       <button
                         onClick={() => markAsRead(task.id)}
-                        className="text-slate-400 hover:text-emerald-600 p-1 rounded-md transition cursor-pointer"
+                        className="text-[var(--text-muted)] hover:text-[var(--accent)] p-1 rounded-md transition cursor-pointer"
                         title="Mark as read"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                       </button>
                     </div>
 
-                    {/* Action buttons */}
                     {(canCallFromNotification && task.lead?.phoneNumber) || task.meetingLink ? (
                       <div className="flex items-center gap-2 mt-1">
                         {canCallFromNotification && task.lead?.phoneNumber && (
@@ -257,10 +255,10 @@ export function NotificationBell() {
                                 task.lead?.companyName || undefined
                               )
                             }
-                            className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md transition shadow-2xs"
+                            className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] rounded-md transition cursor-pointer"
                           >
                             <Phone className="w-3 h-3" />
-                            Call Now
+                            Call now
                           </button>
                         )}
                         {task.meetingLink && (() => {
@@ -270,10 +268,10 @@ export function NotificationBell() {
                               href={safeMeetingLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-md transition"
+                              className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-md transition"
                             >
                               <Video className="w-3 h-3" />
-                              Join Meeting
+                              Join meeting
                             </a>
                           ) : null;
                         })()}
@@ -285,9 +283,9 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="p-2.5 bg-slate-50/80 border-t border-slate-100 text-center">
-            <p className="text-[10px] text-slate-400">
-              ⚡ Real-time alerts fire 5 min before &amp; at exact scheduled time.
+          <div className="px-3 py-2 bg-[var(--bg-surface-2)] border-t border-[var(--border-hairline)] text-center">
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Alerts fire 5 min before &amp; at scheduled time
             </p>
           </div>
         </div>
