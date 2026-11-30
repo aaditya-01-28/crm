@@ -213,7 +213,7 @@ export async function POST(request: NextRequest) {
     return await withClient(async (client) => {
       const phones = Array.from(new Set(batchLeads.map((l) => l.phone)));
       const existingRes = await client.query(
-        `SELECT id, phone_number, custom_metadata,
+        `SELECT id, phone_number, status, custom_metadata,
                 RIGHT(REGEXP_REPLACE(phone_number, '\\D', '', 'g'), 10) as norm_phone
          FROM leads
          WHERE tenant_id = $1
@@ -222,17 +222,19 @@ export async function POST(request: NextRequest) {
              OR RIGHT(REGEXP_REPLACE(phone_number, '\\D', '', 'g'), 10) = ANY($2::text[])
            )
          ORDER BY
+           (CASE WHEN status = 'won' THEN 0 ELSE 1 END) ASC,
            (CASE WHEN COALESCE(NULLIF(TRIM(company_name), ''), NULLIF(TRIM(contact_name), '')) IS NOT NULL THEN 0 ELSE 1 END) ASC,
            updated_at DESC`,
         [tenantId, phones]
       );
 
-      const existingMap = new Map<string, { id: string; custom_metadata: any }>();
+      const existingMap = new Map<string, { id: string; status: string; custom_metadata: any }>();
       for (const row of existingRes.rows) {
         const key = row.norm_phone || cleanPhoneNumber(row.phone_number);
         if (key && !existingMap.has(key)) {
           existingMap.set(key, {
             id: row.id,
+            status: row.status || "new",
             custom_metadata: row.custom_metadata || {},
           });
         }
@@ -376,8 +378,16 @@ export async function POST(request: NextRequest) {
                      END,
                      website_url = COALESCE(NULLIF($5, ''), website_url),
                      custom_metadata = $6::jsonb,
-                     status = CASE WHEN $7 <> 'new' THEN $7 ELSE status END,
-                     is_interested = CASE WHEN $7 = 'interested' THEN true ELSE COALESCE(is_interested, false) END,
+                     status = CASE
+                       WHEN status = 'won' THEN 'won'
+                       WHEN $7 <> 'new' THEN $7
+                       ELSE status
+                     END,
+                     is_interested = CASE
+                       WHEN status = 'won' THEN COALESCE(is_interested, false)
+                       WHEN $7 = 'interested' THEN true
+                       ELSE COALESCE(is_interested, false)
+                     END,
                      updated_at = NOW()
                  WHERE id = $8 AND tenant_id = $9`,
                 [
@@ -422,7 +432,7 @@ export async function POST(request: NextRequest) {
                 ]
               );
               leadId = insRes.rows[0].id;
-              existingMap.set(l.phone, { id: leadId, custom_metadata: extraMeta });
+              existingMap.set(l.phone, { id: leadId, status: stageInfo.leadStatus, custom_metadata: extraMeta });
               importedCount++;
             }
 

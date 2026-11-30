@@ -9,6 +9,11 @@ import {
   sanitizeExternalUrl,
 } from "@/lib/security";
 
+declare global {
+  // eslint-disable-next-line no-var
+  var _wonStatusRestored: boolean | undefined;
+}
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -38,6 +43,22 @@ export async function GET(request: NextRequest) {
 
   try {
     return await withClient(async (client) => {
+      // One-time self-healing per lambda: restore 'won' status for any lead with a closed_won deal or approved payment
+      if (!global._wonStatusRestored) {
+        global._wonStatusRestored = true;
+        await client.query(
+          `UPDATE leads l
+           SET status = 'won', updated_at = NOW()
+           WHERE l.tenant_id = $1
+             AND l.status <> 'won'
+             AND (
+               EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.tenant_id = l.tenant_id AND d.stage = 'closed_won')
+               OR EXISTS (SELECT 1 FROM payments p WHERE p.lead_id = l.id AND p.tenant_id = l.tenant_id AND p.ops_approval_status = 'approved')
+             )`,
+          [tenantId]
+        ).catch(() => {});
+      }
+
       // 1. Queue mode for Dialer Console
       if (queue) {
         const queueRes = await client.query(
