@@ -280,6 +280,9 @@ export async function POST(request: NextRequest) {
             Number(l.credits || 0) > 0
         );
 
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`).catch(() => {});
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`).catch(() => {});
+
       await client.query("BEGIN");
       try {
         // Fast path for pure cold-calling lists (thousands of rows with no comments/deals)
@@ -304,11 +307,13 @@ export async function POST(request: NextRequest) {
                   : defaultTargetRep;
 
               valueClauses.push(
-                `($1, $${paramIdx}, $${paramIdx + 1}, $${paramIdx + 2}, $${paramIdx + 3}, $${paramIdx + 4}, $${paramIdx + 5}, $${paramIdx + 6}, $${paramIdx + 7}, $${paramIdx + 8}, 'new', NOW(), NOW())`
+                `($1, $${paramIdx}, $${paramIdx + 1}, $${paramIdx + 2}, $${paramIdx + 3}, $${paramIdx + 4}, $${paramIdx + 5}, $${paramIdx + 6}, $${paramIdx + 7}, $${paramIdx + 8}, $${paramIdx + 9}, $${paramIdx + 10}, 'new', NOW(), NOW())`
               );
               params.push(
                 assignedId,
+                assignedId ? uploaderId : null,
                 assignedId,
+                assignedId ? uploaderId : null,
                 assignedId ? new Date() : null,
                 l.phone,
                 l.name?.trim() || null,
@@ -317,12 +322,12 @@ export async function POST(request: NextRequest) {
                 l.service?.trim() || null,
                 l.source || "Vendor Cold List"
               );
-              paramIdx += 9;
+              paramIdx += 11;
             }
 
             const insertSql = `
               INSERT INTO leads (
-                tenant_id, assigned_rep_id, first_assigned_rep_id, first_assigned_at,
+                tenant_id, assigned_rep_id, assigned_by_id, first_assigned_rep_id, first_assigned_by_id, first_assigned_at,
                 phone_number, contact_name, company_name, business_vertical,
                 service_type, source, status, created_at, updated_at
               )
@@ -407,16 +412,18 @@ export async function POST(request: NextRequest) {
               const leadDate = parseSheetDate(l.leadDate) || new Date();
               const insRes = await client.query(
                 `INSERT INTO leads (
-                   tenant_id, assigned_rep_id, first_assigned_rep_id, first_assigned_at,
+                   tenant_id, assigned_rep_id, assigned_by_id, first_assigned_rep_id, first_assigned_by_id, first_assigned_at,
                    phone_number, contact_name, company_name, business_vertical,
                    service_type, website_url, source, status, is_interested, custom_metadata, created_at, updated_at
                  )
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, $15, NOW())
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, $17, NOW())
                  RETURNING id, custom_metadata`,
                 [
                   tenantId,
                   assignedId,
+                  assignedId ? uploaderId : null,
                   assignedId,
+                  assignedId ? uploaderId : null,
                   assignedId ? new Date() : null,
                   l.phone,
                   l.name?.trim() || null,

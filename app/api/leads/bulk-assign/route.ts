@@ -12,6 +12,7 @@ export async function POST(request: NextRequest) {
 
   const tenantId = session.tenantId;
   const role = session.role;
+  const assignerId = session.sub;
 
   if (!can(role, "leads:assign")) {
     return NextResponse.json(
@@ -33,6 +34,9 @@ export async function POST(request: NextRequest) {
     }
 
     return await withClient(async (client) => {
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`).catch(() => {});
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`).catch(() => {});
+
       // Mode 1: Round Robin Distribution
       if (mode === "round_robin") {
         const requestedRepIds = filterValidUuids(repIds);
@@ -64,7 +68,9 @@ export async function POST(request: NextRequest) {
         const updateRes = await client.query(
           `UPDATE leads AS l
            SET assigned_rep_id = v.rep_id,
+               assigned_by_id = $4,
                first_assigned_rep_id = COALESCE(l.first_assigned_rep_id, v.rep_id),
+               first_assigned_by_id = COALESCE(l.first_assigned_by_id, $4),
                first_assigned_at = COALESCE(l.first_assigned_at, NOW()),
                assigned_at = NOW(),
                status = CASE
@@ -78,7 +84,7 @@ export async function POST(request: NextRequest) {
                updated_at = NOW()
            FROM unnest($1::uuid[], $2::uuid[]) AS v(lead_id, rep_id)
            WHERE l.id = v.lead_id AND l.tenant_id = $3`,
-          [leadIds, repAssignments, tenantId]
+          [leadIds, repAssignments, tenantId, assignerId]
         );
 
         const assignedCount = updateRes.rowCount || 0;
@@ -92,7 +98,7 @@ export async function POST(request: NextRequest) {
       // Mode 2: Unassign Leads
       if (repId === null || repId === "unassigned") {
         const updateRes = await client.query(
-          "UPDATE leads SET assigned_rep_id = NULL, assigned_at = NULL, updated_at = NOW() WHERE id = ANY($1::uuid[]) AND tenant_id = $2 RETURNING id",
+          "UPDATE leads SET assigned_rep_id = NULL, assigned_by_id = NULL, assigned_at = NULL, updated_at = NOW() WHERE id = ANY($1::uuid[]) AND tenant_id = $2 RETURNING id",
           [leadIds, tenantId]
         );
 
@@ -123,7 +129,9 @@ export async function POST(request: NextRequest) {
         const updateRes = await client.query(
           `UPDATE leads
            SET assigned_rep_id = $1,
+               assigned_by_id = $4,
                first_assigned_rep_id = COALESCE(first_assigned_rep_id, $1),
+               first_assigned_by_id = COALESCE(first_assigned_by_id, $4),
                first_assigned_at = COALESCE(first_assigned_at, NOW()),
                assigned_at = NOW(),
                status = CASE
@@ -137,7 +145,7 @@ export async function POST(request: NextRequest) {
                updated_at = NOW()
            WHERE id = ANY($2::uuid[]) AND tenant_id = $3
            RETURNING id`,
-          [cleanRepId, leadIds, tenantId]
+          [cleanRepId, leadIds, tenantId, assignerId]
         );
 
         const totalCount = updateRes.rowCount || 0;

@@ -1351,6 +1351,21 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                           {lead.firstAssignedRep?.fullName || "Unassigned initially"}
                         </strong>
                       </p>
+                      <p className="text-slate-600 mt-0.5 text-[11px]">
+                        Assigned by:{" "}
+                        <strong className="text-slate-800 font-semibold">
+                          {lead.firstAssignedBy?.fullName ||
+                            (lead.firstAssignedRep ? "Admin / System Import" : "—")}
+                        </strong>
+                        {lead.assignedBy?.fullName &&
+                          lead.firstAssignedBy?.fullName &&
+                          lead.assignedBy.fullName !== lead.firstAssignedBy.fullName && (
+                            <span className="text-slate-500">
+                              {" "}• Reassigned by{" "}
+                              <strong className="text-slate-700">{lead.assignedBy.fullName}</strong>
+                            </span>
+                          )}
+                      </p>
                     </div>
                   </div>
                   {lead.firstAssignedAt && (

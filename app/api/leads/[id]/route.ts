@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withClient } from "@/lib/db";
-import { can, isSalesRep, isAdmin } from "@/lib/rbac";
+import { can, isSalesRep, isAdmin, isManagerOrAdmin } from "@/lib/rbac";
 import { requireActiveSession } from "@/lib/auth";
 import { isValidUuid, sanitizeExternalUrl } from "@/lib/security";
 
@@ -21,9 +21,13 @@ export async function GET(
   const role = session.role;
 
   const isLevel1 = isSalesRep(role);
+  const canViewOrigin = isManagerOrAdmin(role);
 
   try {
     return await withClient(async (client) => {
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`).catch(() => {});
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`).catch(() => {});
+
       const leadRes = await client.query(
         `SELECT l.id, l.tenant_id as "tenantId", l.assigned_rep_id as "assignedRepId",
                 COALESCE(l.assigned_at, l.first_assigned_at, (CASE WHEN l.assigned_rep_id IS NOT NULL THEN l.created_at ELSE NULL END)) as "assignedAt",
@@ -36,10 +40,14 @@ export async function GET(
                 l.custom_metadata as "customMetadata",
                 l.created_at as "createdAt", l.updated_at as "updatedAt",
                 ar.id as "arId", ar.full_name as "arFullName", ar.email as "arEmail",
-                far.id as "farId", far.full_name as "farFullName", far.email as "farEmail"
+                far.id as "farId", far.full_name as "farFullName", far.email as "farEmail",
+                fab.id as "fabId", fab.full_name as "fabFullName", fab.email as "fabEmail",
+                ab.id as "abId", ab.full_name as "abFullName", ab.email as "abEmail"
          FROM leads l
          LEFT JOIN users ar ON l.assigned_rep_id = ar.id AND ar.tenant_id = l.tenant_id
          LEFT JOIN users far ON l.first_assigned_rep_id = far.id AND far.tenant_id = l.tenant_id
+         LEFT JOIN users fab ON l.first_assigned_by_id = fab.id AND fab.tenant_id = l.tenant_id
+         LEFT JOIN users ab ON l.assigned_by_id = ab.id AND ab.tenant_id = l.tenant_id
          WHERE l.id = $1 AND l.tenant_id = $2 ${isLevel1 ? "AND l.assigned_rep_id = $3" : ""}`,
         isLevel1 ? [id, tenantId, repId] : [id, tenantId]
       );
@@ -152,8 +160,8 @@ export async function GET(
           tenantId: l.tenantId,
           assignedRepId: l.assignedRepId,
           assignedAt: l.assignedAt,
-          firstAssignedRepId: isLevel1 ? null : l.firstAssignedRepId,
-          firstAssignedAt: isLevel1 ? null : l.firstAssignedAt,
+          firstAssignedRepId: canViewOrigin ? l.firstAssignedRepId : null,
+          firstAssignedAt: canViewOrigin ? l.firstAssignedAt : null,
           phoneNumber: l.phoneNumber,
           contactName: l.contactName,
           companyName: l.companyName,
@@ -168,7 +176,11 @@ export async function GET(
           updatedAt: l.updatedAt,
           assignedRep: l.arId ? { id: l.arId, fullName: l.arFullName, email: l.arEmail } : null,
           firstAssignedRep:
-            !isLevel1 && l.farId ? { id: l.farId, fullName: l.farFullName, email: l.farEmail } : null,
+            canViewOrigin && l.farId ? { id: l.farId, fullName: l.farFullName, email: l.farEmail } : null,
+          firstAssignedBy:
+            canViewOrigin && l.fabId ? { id: l.fabId, fullName: l.fabFullName, email: l.fabEmail } : null,
+          assignedBy:
+            canViewOrigin && l.abId ? { id: l.abId, fullName: l.abFullName, email: l.abEmail } : null,
           callLogs,
           tasks,
           deals,
@@ -302,6 +314,21 @@ export async function PATCH(
         finalAssignedRepId !== null &&
         finalAssignedRepId !== existing.assigned_rep_id;
 
+      const finalAssignedById =
+        can(role, "leads:assign") && assignedRepId !== undefined
+          ? finalAssignedRepId === null
+            ? null
+            : isReassigned || !existing.assigned_rep_id
+            ? repId
+            : existing.assigned_by_id
+          : existing.assigned_by_id;
+
+      const finalFirstAssignedById =
+        existing.first_assigned_by_id ||
+        (finalFirstAssignedRepId && can(role, "leads:assign") && assignedRepId && assignedRepId !== "unassigned"
+          ? repId
+          : existing.first_assigned_by_id);
+
       const updateRes = await client.query(
         `UPDATE leads
          SET contact_name = $1,
@@ -322,6 +349,8 @@ export async function PATCH(
              END,
              first_assigned_rep_id = $10::uuid,
              first_assigned_at = $11::timestamptz,
+             assigned_by_id = $15::uuid,
+             first_assigned_by_id = $16::uuid,
              updated_at = NOW()
          WHERE id = $12::uuid AND tenant_id = $14::uuid
          RETURNING id, tenant_id as "tenantId", assigned_rep_id as "assignedRepId",
@@ -347,6 +376,8 @@ export async function PATCH(
           id,
           Boolean(isReassigned),
           tenantId,
+          finalAssignedById || null,
+          finalFirstAssignedById || null,
         ]
       );
 

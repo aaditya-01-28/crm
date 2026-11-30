@@ -491,6 +491,9 @@ export async function POST(request: NextRequest) {
     };
 
     return await withClient(async (client) => {
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`).catch(() => {});
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`).catch(() => {});
+
       if (initialRep) {
         const repCheck = await client.query(
           `SELECT id FROM users WHERE id = $1 AND tenant_id = $2 AND is_active = true LIMIT 1`,
@@ -537,7 +540,9 @@ export async function POST(request: NextRequest) {
                  business_vertical = COALESCE(NULLIF($4, ''), business_vertical),
                  service_type = COALESCE(NULLIF($5, ''), service_type),
                  assigned_rep_id = COALESCE(assigned_rep_id, $6),
+                 assigned_by_id = CASE WHEN assigned_rep_id IS NULL AND $6::uuid IS NOT NULL THEN $10::uuid ELSE assigned_by_id END,
                  first_assigned_rep_id = COALESCE(first_assigned_rep_id, $6),
+                 first_assigned_by_id = COALESCE(first_assigned_by_id, CASE WHEN $6::uuid IS NOT NULL THEN $10::uuid ELSE NULL END),
                  first_assigned_at = COALESCE(first_assigned_at, CASE WHEN $6::uuid IS NOT NULL THEN NOW() ELSE NULL END),
                  custom_metadata = $7::jsonb,
                  updated_at = NOW()
@@ -559,6 +564,7 @@ export async function POST(request: NextRequest) {
               JSON.stringify(mergedMeta),
               ex.id,
               tenantId,
+              repId,
             ]
           );
           return NextResponse.json(
@@ -576,12 +582,12 @@ export async function POST(request: NextRequest) {
 
       const insertRes = await client.query(
         `INSERT INTO leads (
-           tenant_id, assigned_rep_id, first_assigned_rep_id, first_assigned_at,
+           tenant_id, assigned_rep_id, assigned_by_id, first_assigned_rep_id, first_assigned_by_id, first_assigned_at,
            phone_number, contact_name, company_name, website_url,
            business_vertical, service_type, source, status, custom_metadata,
            created_at, updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'new', $12, NOW(), NOW())
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'new', $14, NOW(), NOW())
          RETURNING id, tenant_id as "tenantId", assigned_rep_id as "assignedRepId",
                    first_assigned_rep_id as "firstAssignedRepId", first_assigned_at as "firstAssignedAt",
                    phone_number as "phoneNumber", contact_name as "contactName",
@@ -592,7 +598,9 @@ export async function POST(request: NextRequest) {
         [
           tenantId,
           initialRep || null,
+          initialRep ? repId : null,
           initialRep || null,
+          initialRep ? repId : null,
           initialRep ? new Date() : null,
           cleanStoredPhone,
           contactName || null,
