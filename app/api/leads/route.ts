@@ -334,6 +334,7 @@ export async function GET(request: NextRequest) {
       });
       stats.new = effectiveNewRnrRes.rows[0]?.pure_new ?? stats.new;
       stats.rnr = effectiveNewRnrRes.rows[0]?.effective_rnr ?? stats.rnr;
+      stats.interested = interestedLeadsRes.rows[0]?.count || 0;
       stats.demo_scheduled = demoScheduledLeadsRes.rows[0]?.count || 0;
       stats.demo_done = demoDoneLeadsRes.rows[0]?.count || 0;
 

@@ -3,7 +3,7 @@ import { withClient } from "@/lib/db";
 import { requireActiveSession } from "@/lib/auth";
 import { isSalesRep } from "@/lib/rbac";
 import { escapeLikePattern, isValidUuid, sanitizeExternalUrl } from "@/lib/security";
-import { getISTDateRange, interestedCallSql } from "@/lib/utils";
+import { getISTDateRange } from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   const session = await requireActiveSession(request);
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
 
       if (disposition && disposition !== "all") {
         if (disposition === "Interested" || disposition === "interested") {
-          conditions.push(interestedCallSql("c"));
+          conditions.push(`(c.is_interested = true OR c.disposition = 'Interested')`);
         } else if (disposition === "Connected" || disposition === "connected") {
           conditions.push(
             `(c.disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid') AND (c.duration_seconds > 0 OR c.disposition IN ('Connected', 'Interested', 'Contacted', 'Answered', 'Callback', 'Callback Requested', 'Demo Scheduled', 'Demo Done', 'Demo Completed', 'Already Using Our Service', 'Already Purchased or Using Other Company Service', 'Not Interested', 'Future Requirement')))`
@@ -177,7 +177,7 @@ export async function GET(request: NextRequest) {
                   THEN 1 
                 END)::int as "connectedCount",
                 COUNT(CASE 
-                  WHEN ${interestedCallSql("c")}
+                  WHEN (c.is_interested = true OR c.disposition = 'Interested')
                   THEN 1
                 END)::int as "interestedCount"
          FROM call_logs c

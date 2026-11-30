@@ -496,7 +496,7 @@ export default function CallLogsPage() {
 
         <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
-            <span>Interested Leads</span>
+            <span>Interested Calls</span>
             <Flame className="w-4 h-4 text-orange-500" />
           </div>
           <p className="text-2xl font-bold text-orange-600 mt-2">
@@ -631,7 +631,7 @@ export default function CallLogsPage() {
               className="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-gray-800 font-medium outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">All Dispositions</option>
-              <option value="Interested">🔥 Interested (Callbacks, Demos, Quotes)</option>
+              <option value="Interested">🔥 Interested</option>
               <option value="Connected">Connected</option>
               <option value="RNR">RNR (All Attempts)</option>
               <option value="RNR1">RNR 1 (1st Attempt)</option>
