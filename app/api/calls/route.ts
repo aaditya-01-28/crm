@@ -342,6 +342,8 @@ export async function POST(request: NextRequest) {
             const searchSuffix = cleanDigits.slice(-10);
 
             if (searchSuffix.length >= 7) {
+              const normInsertedPhone =
+                cleanDigits.length === 10 ? searchSuffix : phoneNumber;
               const existingLeadRes = await client.query(
                 `SELECT id, assigned_rep_id as "assignedRepId"
                  FROM leads
@@ -350,9 +352,14 @@ export async function POST(request: NextRequest) {
                      phone_number = $2
                      OR RIGHT(REGEXP_REPLACE(phone_number, '\\D', '', 'g'), 10) = $3
                    )
-                 ORDER BY updated_at DESC
+                 ORDER BY
+                   (CASE WHEN assigned_rep_id = $4 THEN 0 ELSE 1 END) ASC,
+                   (CASE WHEN COALESCE(NULLIF(TRIM(company_name), ''), NULLIF(TRIM(contact_name), '')) IS NOT NULL THEN 0 ELSE 1 END) ASC,
+                   (CASE WHEN LOWER(status) NOT IN ('new', 'uncontacted') THEN 0 ELSE 1 END) ASC,
+                   updated_at DESC,
+                   created_at DESC
                  LIMIT 1`,
-                [tenantId, phoneNumber, searchSuffix]
+                [tenantId, phoneNumber, searchSuffix, repId]
               );
 
               if (existingLeadRes.rows.length > 0) {
@@ -373,7 +380,7 @@ export async function POST(request: NextRequest) {
                   `INSERT INTO leads (tenant_id, phone_number, assigned_rep_id, source, status, created_at, updated_at)
                    VALUES ($1, $2, $3, 'Mobile Dialer App', $4, NOW(), NOW())
                    RETURNING id`,
-                  [tenantId, phoneNumber, repId, disposition === "Connected" ? "callback" : "new"]
+                  [tenantId, normInsertedPhone, repId, disposition === "Connected" ? "callback" : "new"]
                 );
                 targetLeadId = newLeadRes.rows[0].id;
               }

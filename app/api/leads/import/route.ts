@@ -221,7 +221,9 @@ export async function POST(request: NextRequest) {
              phone_number = ANY($2::varchar[])
              OR RIGHT(REGEXP_REPLACE(phone_number, '\\D', '', 'g'), 10) = ANY($2::text[])
            )
-         ORDER BY updated_at DESC`,
+         ORDER BY
+           (CASE WHEN COALESCE(NULLIF(TRIM(company_name), ''), NULLIF(TRIM(contact_name), '')) IS NOT NULL THEN 0 ELSE 1 END) ASC,
+           updated_at DESC`,
         [tenantId, phones]
       );
 

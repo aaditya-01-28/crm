@@ -296,6 +296,48 @@ export default function LeadsDirectoryPage() {
   // All active team members (Level 1 Reps, Level 2 Managers, and Super Admin/Self) can be assigned leads
   const assignableReps = teamReps;
 
+  // Scan for existing duplicate phone leads (Manager/Admin/Importer)
+  const [mergingDuplicates, setMergingDuplicates] = useState(false);
+  const { data: duplicateSummary, refetch: refetchDuplicates } = useQuery<{
+    duplicateGroupsCount: number;
+    extraRowsCount: number;
+  }>({
+    queryKey: ["lead-duplicates-summary"],
+    queryFn: async () => {
+      const res = await fetch("/api/leads/deduplicate");
+      if (!res.ok) return { duplicateGroupsCount: 0, extraRowsCount: 0 };
+      return res.json();
+    },
+    enabled: canImport || canAssign,
+    staleTime: 30000,
+  });
+
+  async function handleMergeDuplicates() {
+    if (mergingDuplicates) return;
+    setMergingDuplicates(true);
+    try {
+      const res = await fetch("/api/leads/deduplicate", { method: "POST" });
+      const result = await res.json();
+      if (!res.ok) {
+        toast.error(result.error || "Failed to merge duplicate leads");
+        return;
+      }
+      toast.success(
+        `Merged ${result.mergedGroups} duplicate phone group(s), removed ${result.removedLeads} duplicate lead row(s), and preserved ${result.movedCallLogs} call log(s) ✅`
+      );
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["lead-duplicates-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      refetch();
+      refetchDuplicates();
+    } catch {
+      toast.error("Network error while merging duplicate leads");
+    } finally {
+      setMergingDuplicates(false);
+    }
+  }
+
   const { data, isLoading, isFetching, refetch } = useQuery<LeadsResponse>({
     queryKey: ["leads-directory", activeStatus, vertical, search, selectedRepFilter, sortBy, page],
     queryFn: async () => {
@@ -592,6 +634,21 @@ export default function LeadsDirectoryPage() {
           )}
           {canImport && (
             <>
+              {(duplicateSummary?.extraRowsCount || 0) > 0 && (
+                <button
+                  onClick={handleMergeDuplicates}
+                  disabled={mergingDuplicates}
+                  className="flex items-center gap-1.5 px-3 py-2 text-sm text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition shadow-xs font-semibold cursor-pointer disabled:opacity-60"
+                  title="Merge duplicate phone leads while preserving all call logs, tasks, and deals"
+                >
+                  <AlertCircle className="w-4 h-4 text-amber-600" />
+                  <span>
+                    {mergingDuplicates
+                      ? "Merging..."
+                      : `Merge Duplicates (${duplicateSummary!.extraRowsCount})`}
+                  </span>
+                </button>
+              )}
               <button
                 onClick={() => setShowImporter(true)}
                 className="flex items-center gap-1.5 px-3 py-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition shadow-xs font-medium"
