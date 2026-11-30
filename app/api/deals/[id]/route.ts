@@ -47,7 +47,16 @@ export async function PATCH(
         const deal = dealRes.rows[0];
 
         // Permissions: Manager/Admin can edit any deal; Executives (sales_rep) can edit their assigned deals
-        const isOwner = deal.rep_id === repId;
+        let isOwner = deal.rep_id === repId;
+        if (!isOwner && deal.lead_id) {
+          const leadOwnerRes = await client.query(
+            "SELECT assigned_rep_id FROM leads WHERE id = $1 AND tenant_id = $2 LIMIT 1",
+            [deal.lead_id, tenantId]
+          );
+          if (leadOwnerRes.rows[0]?.assigned_rep_id === repId) {
+            isOwner = true;
+          }
+        }
         if (!isManagerOrAdmin(role) && !isOwner) {
           await client.query("ROLLBACK");
           return NextResponse.json(
@@ -80,16 +89,15 @@ export async function PATCH(
           );
         }
 
-        const isCommercialEdit =
-          quotedPrice !== undefined ||
-          quantity !== undefined ||
-          serviceType !== undefined ||
-          (existingPay.rows.length > 0 &&
-            (body.wonDetails !== undefined || body.splitConfig !== undefined));
-        if (isCommercialEdit && !isManagerOrAdmin(role)) {
+        // Assigned Sales Reps can freely move their own deal stages and update quote/quantity/service;
+        // only already-submitted payment records and split configs remain restricted to Managers/Admins.
+        const isSubmittedPaymentEdit =
+          existingPay.rows.length > 0 &&
+          (body.wonDetails !== undefined || body.splitConfig?.enabled === true);
+        if (isSubmittedPaymentEdit && !isManagerOrAdmin(role)) {
           await client.query("ROLLBACK");
           return NextResponse.json(
-            { error: "Forbidden: Only managers can edit commercial/financial or submitted payment details" },
+            { error: "Forbidden: Only managers can edit already-submitted payment or split details" },
             { status: 403 }
           );
         }
