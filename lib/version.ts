@@ -1,9 +1,11 @@
-export const APP_VERSION = "1.3.12";
-export const APP_BUILD = 26;
-export const APK_VERSION = "1.3.12";
-export const APK_BUILD = 26;
+export const APP_VERSION = "1.3.13";
+export const APP_BUILD = 27;
+export const APK_VERSION = "1.3.13";
+export const APK_BUILD = 27;
 export const APP_RELEASE_DATE = "2026-12-01";
 export const APP_RELEASE_NOTES = [
+  "Added Skipped Calls Sync queue in Mobile Calls tab so skipped auto-popup calls can be disposed later without losing talk time",
+  "Added Missing Only filter toggle in global Phone Logs scanner and improved APK update download progress display",
   "Optimized background polling intervals across Web CRM and Mobile APK (~60% fewer idle DB queries) and disabled aggressive tab-switch refetches",
   "Added Phone Logs scanner & batch/queue disposition in Lead Profile and Calls tab so historical carrier calls and talk time can be synced after adding an old lead",
   "Stopped prematurely blacklisting non-CRM phone call signatures before a lead exists in CRM",

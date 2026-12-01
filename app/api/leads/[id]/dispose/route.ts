@@ -221,33 +221,43 @@ export async function PATCH(
         }
       }
 
+      const parsedTimestamp = callTimestamp ? parseScheduledDateTime(callTimestamp) : null;
+      const finalTimestamp = parsedTimestamp && !isNaN(parsedTimestamp.getTime()) ? parsedTimestamp : new Date();
+      const isAutoLoggedSkip = typeof remark === "string" && /auto-logged/i.test(remark);
+
       if (!targetCallId && !forceNewLog && !isManualNote) {
         const candidateLogs = await client.query(
           `SELECT id, duration_seconds, remark, log_source, call_timestamp
            FROM call_logs
            WHERE lead_id = $1 AND rep_id = $2 AND tenant_id = $3
-             AND call_timestamp >= NOW() - INTERVAL '30 minutes'
              AND (
-               -- Only match un-disposed SIM captures waiting for disposition
-               remark = 'Captured from SIM dialer'
-               OR log_source IN ('dialer_connected', 'apk_connected', 'dialer_rnr')
-               OR remark IS NULL
-               OR remark = 'na'
-               OR remark = ''
+               (
+                 call_timestamp >= NOW() - INTERVAL '30 minutes'
+                 AND (
+                   -- Only match un-disposed SIM captures waiting for disposition
+                   remark = 'Captured from SIM dialer'
+                   OR log_source IN ('dialer_connected', 'apk_connected', 'dialer_rnr')
+                   OR remark IS NULL
+                   OR remark = 'na'
+                   OR remark = ''
+                 )
+               )
+               OR (
+                 -- Match an earlier auto-logged skip placeholder when the rep disposes it later
+                 remark LIKE '%auto-logged%'
+                 AND call_timestamp >= ($4::TIMESTAMPTZ - INTERVAL '5 minutes')
+                 AND call_timestamp <= ($4::TIMESTAMPTZ + INTERVAL '5 minutes')
+               )
              )
            ORDER BY call_timestamp DESC
            LIMIT 1`,
-          [id, repId, tenantId]
+          [id, repId, tenantId, finalTimestamp]
         );
 
         if (candidateLogs.rows.length > 0) {
           targetCallId = candidateLogs.rows[0].id;
         }
       }
-
-      const parsedTimestamp = callTimestamp ? parseScheduledDateTime(callTimestamp) : null;
-      const finalTimestamp = parsedTimestamp && !isNaN(parsedTimestamp.getTime()) ? parsedTimestamp : new Date();
-      const isAutoLoggedSkip = typeof remark === "string" && /auto-logged/i.test(remark);
 
       if (isAutoLoggedSkip) {
         const manualDupCheck = await client.query(
