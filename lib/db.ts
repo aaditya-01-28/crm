@@ -15,16 +15,27 @@ function getPool(): Pool {
     }
 
     const isLocal = connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
-    const forceSsl = connectionString.includes("sslmode=require") || connectionString.includes("ssl=true") || connectionString.includes("supabase.com");
+    const disableSsl =
+      connectionString.includes("sslmode=disable") ||
+      connectionString.includes("ssl=false") ||
+      process.env.DB_SSL === "false";
+    const forceSsl =
+      !disableSsl &&
+      (connectionString.includes("sslmode=require") ||
+        connectionString.includes("ssl=true") ||
+        connectionString.includes("supabase.com") ||
+        connectionString.includes("neon.tech") ||
+        process.env.DB_SSL === "true");
     const strictCa = process.env.DB_CA_CERT;
     const strictSsl = process.env.DB_STRICT_SSL === "true";
-    const ssl = isLocal
-      ? false
-      : strictCa
-      ? { rejectUnauthorized: true, ca: strictCa }
-      : forceSsl || process.env.NODE_ENV === "production"
-      ? { rejectUnauthorized: strictSsl }
-      : false;
+    const ssl =
+      isLocal || disableSsl
+        ? false
+        : strictCa
+        ? { rejectUnauthorized: true, ca: strictCa }
+        : forceSsl
+        ? { rejectUnauthorized: strictSsl }
+        : false;
 
     // Strip sslmode from URL so pg-connection-string doesn't override ssl: { rejectUnauthorized: false }
     // (fixes "self-signed certificate in certificate chain" on Supabase pooler)
