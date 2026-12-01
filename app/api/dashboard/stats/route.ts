@@ -656,13 +656,20 @@ export async function GET(request: NextRequest) {
              GROUP BY rep_id
            ) st ON u.id = st.rep_id
            LEFT JOIN (
-             SELECT rep_id, COUNT(DISTINCT lead_id) as demos_done
+             SELECT rep_id, COUNT(DISTINCT entity_key) as demos_done
              FROM (
-               SELECT rep_id, lead_id FROM scheduled_tasks
+               SELECT rep_id, lead_id::text as entity_key FROM scheduled_tasks
                WHERE tenant_id = $1 AND task_type = 'product_demo' AND status = 'completed' AND updated_at >= $2 AND updated_at <= $3
                UNION
-               SELECT rep_id, lead_id FROM call_logs
+               SELECT rep_id, lead_id::text as entity_key FROM call_logs
                WHERE tenant_id = $1 AND (disposition = 'Demo Done' OR disposition = 'Demo Completed') AND call_timestamp >= $2 AND call_timestamp <= $3
+               UNION
+               SELECT eds.rep_id, COALESCE(d.lead_id::text, d.id::text) as entity_key
+               FROM deals d
+               JOIN effective_deal_shares eds ON eds.deal_id = d.id
+               WHERE d.tenant_id = $1 AND d.stage = 'demo_done'
+                 AND COALESCE(d.updated_at, d.created_at) >= $2
+                 AND COALESCE(d.updated_at, d.created_at) <= $3
              ) dd
              GROUP BY rep_id
            ) dd_agg ON u.id = dd_agg.rep_id

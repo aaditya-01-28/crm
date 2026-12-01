@@ -147,17 +147,26 @@ export async function GET(request: NextRequest) {
             [tenantId, repIds, startOfDay, endOfDay]
           ),
           client.query(
-            `SELECT rep_id, COUNT(DISTINCT lead_id)::int as count
+            `WITH ${effectiveDealSharesCte()}
+             SELECT rep_id, COUNT(DISTINCT entity_key)::int as count
              FROM (
-               SELECT rep_id, lead_id FROM scheduled_tasks
+               SELECT rep_id, lead_id::text as entity_key FROM scheduled_tasks
                WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
                  AND task_type = 'product_demo' AND status = 'completed'
                  AND updated_at >= $3 AND updated_at <= $4
                UNION
-               SELECT rep_id, lead_id FROM call_logs
+               SELECT rep_id, lead_id::text as entity_key FROM call_logs
                WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
                  AND (disposition = 'Demo Done' OR disposition = 'Demo Completed')
                  AND call_timestamp >= $3 AND call_timestamp <= $4
+               UNION
+               SELECT eds.rep_id, COALESCE(d.lead_id::text, d.id::text) as entity_key
+               FROM deals d
+               JOIN effective_deal_shares eds ON eds.deal_id = d.id
+               WHERE d.tenant_id = $1 AND eds.rep_id = ANY($2::uuid[])
+                 AND d.stage = 'demo_done'
+                 AND COALESCE(d.updated_at, d.created_at) >= $3
+                 AND COALESCE(d.updated_at, d.created_at) <= $4
              ) done_demos
              GROUP BY rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
