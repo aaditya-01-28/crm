@@ -20,6 +20,7 @@ import {
   MessageCircle,
   Filter,
   Edit3,
+  Trash2,
 } from "lucide-react";
 import { formatDateTime, toUtcIsoString, cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -47,6 +48,7 @@ interface Task {
   status: string;
   meetingLink: string | null;
   notes: string | null;
+  createdAt?: string;
   lead: TaskLead;
   rep?: { id?: string; fullName: string };
 }
@@ -105,6 +107,23 @@ export default function AgendaPage() {
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
     },
     onError: () => toast.error("Failed to update task"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (taskId: string) => {
+      const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Failed to delete task");
+      return json;
+    },
+    onSuccess: () => {
+      toast.success("Scheduled task deleted");
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      queryClient.invalidateQueries({ queryKey: ["lead-detail"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["eod-reports"] });
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to delete task"),
   });
 
   if (isLoading) {
@@ -274,6 +293,7 @@ export default function AgendaPage() {
           onOpenLead={(leadId) => setSelectedLeadId(leadId)}
           onUpdateOutcome={(task) => setOutcomeTask(task)}
           onEditSchedule={canFilterAgenda ? (task) => setEditingTask(task) : undefined}
+          onDeleteTask={canFilterAgenda ? (id) => deleteMutation.mutate(id) : undefined}
           emptyMessage="No tasks scheduled for today"
         />
 
@@ -288,6 +308,7 @@ export default function AgendaPage() {
           onOpenLead={(leadId) => setSelectedLeadId(leadId)}
           onUpdateOutcome={(task) => setOutcomeTask(task)}
           onEditSchedule={canFilterAgenda ? (task) => setEditingTask(task) : undefined}
+          onDeleteTask={canFilterAgenda ? (id) => deleteMutation.mutate(id) : undefined}
           emptyMessage="No upcoming tasks scheduled"
         />
       </div>
@@ -306,7 +327,8 @@ export default function AgendaPage() {
               onComplete={(id) => completeMutation.mutate(id)}
               onOpenLead={(leadId) => setSelectedLeadId(leadId)}
               onUpdateOutcome={(task) => setOutcomeTask(task)}
-          onEditSchedule={canFilterAgenda ? (task) => setEditingTask(task) : undefined}
+              onEditSchedule={canFilterAgenda ? (task) => setEditingTask(task) : undefined}
+              onDeleteTask={canFilterAgenda ? (id) => deleteMutation.mutate(id) : undefined}
             />
           )}
 
@@ -321,7 +343,8 @@ export default function AgendaPage() {
               onComplete={(id) => completeMutation.mutate(id)}
               onOpenLead={(leadId) => setSelectedLeadId(leadId)}
               onUpdateOutcome={(task) => setOutcomeTask(task)}
-          onEditSchedule={canFilterAgenda ? (task) => setEditingTask(task) : undefined}
+              onEditSchedule={canFilterAgenda ? (task) => setEditingTask(task) : undefined}
+              onDeleteTask={canFilterAgenda ? (id) => deleteMutation.mutate(id) : undefined}
             />
           )}
         </div>
@@ -384,6 +407,7 @@ function AgendaSection({
   onOpenLead,
   onUpdateOutcome,
   onEditSchedule,
+  onDeleteTask,
   emptyMessage,
 }: {
   title: string;
@@ -396,6 +420,7 @@ function AgendaSection({
   onOpenLead: (leadId: string) => void;
   onUpdateOutcome: (task: Task) => void;
   onEditSchedule?: (task: Task) => void;
+  onDeleteTask?: (id: string) => void;
   emptyMessage?: string;
 }) {
   return (
@@ -421,6 +446,7 @@ function AgendaSection({
               onOpenLead={onOpenLead}
               onUpdateOutcome={onUpdateOutcome}
               onEditSchedule={onEditSchedule}
+              onDeleteTask={onDeleteTask}
               isLast={i === tasks.length - 1}
             />
           ))
@@ -437,6 +463,7 @@ function TaskRow({
   onOpenLead,
   onUpdateOutcome,
   onEditSchedule,
+  onDeleteTask,
   isLast,
 }: {
   task: Task;
@@ -445,6 +472,7 @@ function TaskRow({
   onOpenLead: (leadId: string) => void;
   onUpdateOutcome: (task: Task) => void;
   onEditSchedule?: (task: Task) => void;
+  onDeleteTask?: (id: string) => void;
   isLast: boolean;
 }) {
   const isDemo = task.taskType === "product_demo";
@@ -522,6 +550,12 @@ function TaskRow({
               <span>Assigned: {task.rep.fullName}</span>
             </span>
           )}
+          {task.createdAt && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+              <Clock className="w-3 h-3 text-slate-400" />
+              <span>Created: {formatDateTime(task.createdAt)}</span>
+            </span>
+          )}
         </div>
 
         {task.notes && (
@@ -574,6 +608,22 @@ function TaskRow({
           >
             <Edit3 className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">Edit</span>
+          </button>
+        )}
+
+        {onDeleteTask && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (window.confirm("Delete this scheduled follow-up/demo?")) {
+                onDeleteTask(task.id);
+              }
+            }}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1.5 rounded-lg transition shrink-0 cursor-pointer"
+            title="Delete scheduled task (Level 2 & 3)"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         )}
 

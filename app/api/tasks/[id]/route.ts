@@ -363,3 +363,39 @@ export async function PATCH(
     return NextResponse.json({ error: "Failed to update task" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const session = await requireActiveSession(request);
+  if (!session?.tenantId || !session?.sub) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Invalid task ID" }, { status: 400 });
+  }
+  if (!isManagerOrAdmin(session.role)) {
+    return NextResponse.json(
+      { error: "Forbidden: Only Level 2 (Sales Manager) and Level 3 (Super Admin) can delete scheduled tasks" },
+      { status: 403 }
+    );
+  }
+
+  try {
+    return await withClient(async (client) => {
+      const res = await client.query(
+        "DELETE FROM scheduled_tasks WHERE id = $1 AND tenant_id = $2 RETURNING id, lead_id as \"leadId\"",
+        [id, session.tenantId]
+      );
+      if (res.rows.length === 0) {
+        return NextResponse.json({ error: "Task not found" }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, deletedId: id, leadId: res.rows[0].leadId });
+    });
+  } catch (error) {
+    console.error("[TASKS DELETE]", error);
+    return NextResponse.json({ error: "Failed to delete task" }, { status: 500 });
+  }
+}

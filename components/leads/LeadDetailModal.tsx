@@ -104,9 +104,32 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   };
 
-  // Delete timeline log state (Level 3 Super Admin only)
+  // Delete timeline log / task / deal state
   const [confirmDeleteLogId, setConfirmDeleteLogId] = useState<string | null>(null);
   const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
+  const [confirmDeleteTaskId, setConfirmDeleteTaskId] = useState<string | null>(null);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
+  const [confirmDeleteDealId, setConfirmDeleteDealId] = useState<string | null>(null);
+  const [deletingDealId, setDeletingDealId] = useState<string | null>(null);
+
+  const formatClosingNotes = (raw: string | null | undefined) => {
+    if (!raw) return "";
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("{")) return trimmed;
+    try {
+      const obj = JSON.parse(trimmed);
+      const parts: string[] = [];
+      if (obj.notes) parts.push(String(obj.notes));
+      if (obj.demoNotes && obj.demoNotes !== obj.notes) parts.push(String(obj.demoNotes));
+      if (obj.demoFeedback) parts.push(`Feedback: ${obj.demoFeedback}`);
+      if (obj.lostRemarks) parts.push(`Lost Reason: ${obj.lostRemarks}`);
+      if (obj.contactBackDate) parts.push(`Follow-up: ${formatDateTime(obj.contactBackDate)}`);
+      if (parts.length > 0) return parts.join(" • ");
+      return trimmed;
+    } catch {
+      return trimmed;
+    }
+  };
 
   // Edit timeline / task log state (Level 2 Manager & Level 3 Super Admin)
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -213,6 +236,49 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
       toast.error(err.message || "Failed to delete log entry");
     } finally {
       setDeletingLogId(null);
+    }
+  };
+
+  const handleDeleteTask = async (taskId: string) => {
+    setDeletingTaskId(taskId);
+    try {
+      const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to delete follow-up/demo");
+      toast.success("Scheduled task deleted & reports updated");
+      setConfirmDeleteTaskId(null);
+      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["eod-reports"] });
+      onLeadUpdated?.();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete task");
+    } finally {
+      setDeletingTaskId(null);
+    }
+  };
+
+  const handleDeleteDeal = async (dealId: string) => {
+    setDeletingDealId(dealId);
+    try {
+      const res = await fetch(`/api/deals/${dealId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to delete deal");
+      toast.success("Deal deleted & pipeline updated");
+      setConfirmDeleteDealId(null);
+      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["pipeline"] });
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["eod-reports"] });
+      onLeadUpdated?.();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete deal");
+    } finally {
+      setDeletingDealId(null);
     }
   };
 
@@ -661,8 +727,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
             iconColor,
             timestamp: d.updatedAt || d.createdAt,
             title: `Deal Stage: ${stageLabel}`,
-            repName: d.rep?.fullName,
-            notes: d.closingNotes || `${d.serviceType} (${d.quantity} credits / units)`,
+            repName: d.repFullName || d.rep?.fullName,
+            notes: formatClosingNotes(d.closingNotes) || `${d.serviceType} (${d.quantity} credits / units)`,
             sourceRefs: {
               callLogIds: [],
               stageHistoryIds: [],
@@ -1983,22 +2049,52 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         </div>
                         <div className="flex items-center gap-1.5">
                           {canEditLogs && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                editingItemId === `tab-task-${task.id}`
-                                  ? setEditingItemId(null)
-                                  : startEditingItem({
-                                      id: `tab-task-${task.id}`,
-                                      remark: task.notes,
-                                      scheduledTime: task.scheduledTime,
-                                    })
-                              }
-                              title="Edit scheduled date/time or notes (Level 2 & 3)"
-                              className="p-1 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  editingItemId === `tab-task-${task.id}`
+                                    ? setEditingItemId(null)
+                                    : startEditingItem({
+                                        id: `tab-task-${task.id}`,
+                                        remark: task.notes,
+                                        scheduledTime: task.scheduledTime,
+                                      })
+                                }
+                                title="Edit scheduled date/time or notes (Level 2 & 3)"
+                                className="p-1 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              {confirmDeleteTaskId === task.id ? (
+                                <div className="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-md px-1.5 py-0.5">
+                                  <button
+                                    type="button"
+                                    disabled={deletingTaskId === task.id}
+                                    onClick={() => handleDeleteTask(task.id)}
+                                    className="text-[10px] font-bold text-rose-700 hover:underline cursor-pointer"
+                                  >
+                                    {deletingTaskId === task.id ? "..." : "Delete"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteTaskId(null)}
+                                    className="text-[10px] text-gray-500 hover:underline cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteTaskId(task.id)}
+                                  title="Delete scheduled task (Level 2 & 3)"
+                                  className="p-1 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </>
                           )}
                           <span
                             className={cn(
@@ -2011,6 +2107,23 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                             {task.status}
                           </span>
                         </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
+                        {(task.repFullName || task.rep?.fullName) && (
+                          <span className="inline-flex items-center gap-1 font-medium text-gray-700">
+                            <User className="w-3 h-3 text-emerald-600" />
+                            By: {task.repFullName || task.rep?.fullName}
+                          </span>
+                        )}
+                        {task.createdAt && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-gray-400" />
+                            Created: {formatDateTime(task.createdAt)}
+                          </span>
+                        )}
+                        {task.updatedAt && task.updatedAt !== task.createdAt && (
+                          <span>Updated: {formatDateTime(task.updatedAt)}</span>
+                        )}
                       </div>
                       {task.scheduledTime ? (
                         <p className="text-xs text-gray-600">
@@ -2116,9 +2229,58 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-gray-800">{deal.serviceType}</span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold uppercase">
-                          {deal.stage.replace("_", " ")}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {canEditLogs && (
+                            confirmDeleteDealId === deal.id ? (
+                              <div className="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-md px-1.5 py-0.5">
+                                <button
+                                  type="button"
+                                  disabled={deletingDealId === deal.id}
+                                  onClick={() => handleDeleteDeal(deal.id)}
+                                  className="text-[10px] font-bold text-rose-700 hover:underline cursor-pointer"
+                                >
+                                  {deletingDealId === deal.id ? "..." : "Delete"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteDealId(null)}
+                                  className="text-[10px] text-gray-500 hover:underline cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteDealId(deal.id)}
+                                title="Delete deal (Level 2 & 3)"
+                                className="p-1 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )
+                          )}
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold uppercase">
+                            {deal.stage.replace("_", " ")}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
+                        {(deal.repFullName || deal.rep?.fullName) && (
+                          <span className="inline-flex items-center gap-1 font-medium text-gray-700">
+                            <User className="w-3 h-3 text-emerald-600" />
+                            By: {deal.repFullName || deal.rep?.fullName}
+                          </span>
+                        )}
+                        {deal.createdAt && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-gray-400" />
+                            Created: {formatDateTime(deal.createdAt)}
+                          </span>
+                        )}
+                        {deal.updatedAt && deal.updatedAt !== deal.createdAt && (
+                          <span>Updated: {formatDateTime(deal.updatedAt)}</span>
+                        )}
                       </div>
                       <div className="flex items-center justify-between pt-1">
                         <div>
@@ -2136,7 +2298,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                       </div>
                       {deal.closingNotes && (
                         <p className="text-xs bg-gray-50 p-2 rounded-lg text-gray-600">
-                          {deal.closingNotes}
+                          {formatClosingNotes(deal.closingNotes)}
                         </p>
                       )}
                     </div>
