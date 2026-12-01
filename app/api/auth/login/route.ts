@@ -7,6 +7,8 @@ import {
   setAuthCookies,
 } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/security";
+import { isPlatformOwnerEmail, isSubscriptionActive } from "@/lib/plans";
+import { getTenantCatalog } from "@/lib/catalog";
 
 export async function POST(request: NextRequest) {
   try {
@@ -40,9 +42,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!user.orgIsActive) {
+    const subCheck = isSubscriptionActive({
+      orgIsActive: user.orgIsActive,
+      subscriptionStatus: user.subscriptionStatus,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
+    });
+    if (!subCheck.active) {
       return NextResponse.json(
-        { error: "This organization workspace has been suspended. Please contact Textora Support." },
+        { error: subCheck.reason || "This organization workspace has been suspended. Please contact support." },
         { status: 403 }
       );
     }
@@ -69,12 +76,15 @@ export async function POST(request: NextRequest) {
     // The last login before this session was initiated
     const previousLoginTimestamp = user.lastLoginAt || null;
 
-    // Record login in database: archive previous login to previous_login_at and record current in last_login_at
+    // Record login in database and fetch workspace catalog in one client trip
+    let catalogItems: unknown[] = [];
     await withClient(async (client) => {
       await client.query(
         "UPDATE users SET previous_login_at = last_login_at, last_login_at = $1 WHERE id = $2",
         [now, user.id]
       );
+      const cat = await getTenantCatalog(client, user.tenantId, { planTier: user.planTier });
+      catalogItems = cat.items;
     }).catch((err) => console.warn("[LOGIN] failed to update last_login_at:", err));
 
     const jwtPayload = {
@@ -104,6 +114,8 @@ export async function POST(request: NextRequest) {
         email: user.email,
         role: user.role,
         tenantName: user.tenant.name,
+        tenant: { ...user.tenant, catalog: catalogItems },
+        isPlatformOwner: isPlatformOwnerEmail(user.email),
         avatarUrl: user.avatarUrl ?? null,
         mustChangePassword,
         lastLoginAt: previousLoginTimestamp,

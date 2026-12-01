@@ -88,12 +88,12 @@ export default function DialerPage() {
       {/* Studio Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0 mt-0.5">
+          <div className="h-10 w-10 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center shadow-xs shrink-0 mt-0.5">
             <PhoneCall className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-gray-900 tracking-tight">Smart Dialer Studio</h1>
+              <h1 className="text-xl font-bold text-[var(--text-primary)] tracking-tight">Smart Dialer Studio</h1>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 {role === "sales_manager"
                   ? "Level 2 Manager"
@@ -102,7 +102,7 @@ export default function DialerPage() {
                   : "Level 1 Representative"}
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               High-velocity power dialing with companion push-to-dial, objection handling & live script assistance
             </p>
           </div>
@@ -110,18 +110,18 @@ export default function DialerPage() {
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           {/* Companion Phone Status Badge */}
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-700 shadow-2xs">
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-secondary)] shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <Smartphone className="w-3.5 h-3.5 text-gray-500" />
+            <Smartphone className="w-3.5 h-3.5 text-[var(--text-muted)]" />
             <span>Companion Ready</span>
           </div>
 
           <button
             type="button"
             onClick={() => refetch()}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-2xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-2)] transition shadow-2xs cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-gray-500" />
+            <RefreshCw className="w-3.5 h-3.5 text-[var(--text-muted)]" />
             <span>Refresh</span>
           </button>
 
@@ -129,7 +129,7 @@ export default function DialerPage() {
             <button
               type="button"
               onClick={() => setShowImporter(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] rounded-xl shadow-xs transition cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Import CSV</span>
@@ -140,9 +140,9 @@ export default function DialerPage() {
 
       {/* Main Studio Content */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-xs">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs font-semibold text-gray-600">Retrieving assigned queue lead...</p>
+        <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] p-16 text-center shadow-xs">
+          <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs font-semibold text-[var(--text-secondary)]">Retrieving assigned queue lead...</p>
         </div>
       ) : isError ? (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
@@ -156,12 +156,12 @@ export default function DialerPage() {
           </button>
         </div>
       ) : !lead ? (
-        <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-xs max-w-lg mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-100">
+        <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] p-16 text-center shadow-xs max-w-lg mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[var(--accent)] flex items-center justify-center mx-auto mb-4 border border-emerald-100">
             <CheckCircle className="w-7 h-7" />
           </div>
-          <h3 className="text-base font-bold text-gray-800">Queue Complete!</h3>
-          <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
+          <h3 className="text-base font-bold text-[var(--text-primary)]">Queue Complete!</h3>
+          <p className="text-xs text-[var(--text-muted)] mt-1 max-w-sm mx-auto">
             {role === "sales_rep"
               ? "All your assigned leads have been called or resolved. Your manager will assign fresh leads shortly."
               : "All your assigned personal leads have been called or resolved. You can assign fresh leads from the Leads Directory."}
@@ -170,7 +170,7 @@ export default function DialerPage() {
             <button
               type="button"
               onClick={() => setShowImporter(true)}
-              className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 shadow-sm transition"
+              className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--accent)] text-white text-xs font-bold rounded-xl hover:bg-[var(--accent-hover)] shadow-sm transition"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Import New CSV Batch</span>

@@ -23,7 +23,8 @@ import {
   Filter,
   AlertCircle,
 } from "lucide-react";
-import { formatCurrency, SERVICE_INTERESTS, getISTDateRange, getDealDisplayAmount, getDealEffectiveDate } from "@/lib/utils";
+import { formatCurrency, getISTDateRange, getDealDisplayAmount, getDealEffectiveDate } from "@/lib/utils";
+import { useTenantCatalog } from "@/lib/use-tenant-catalog";
 import { DealCard } from "@/components/pipeline/DealCard";
 import { DealModal } from "@/components/pipeline/DealModal";
 import { PaymentModal } from "@/components/payments/PaymentModal";
@@ -34,8 +35,8 @@ const COLUMNS = [
   {
     id: "demo_scheduled",
     label: "Demo Scheduled",
-    badgeColor: "bg-slate-100 text-slate-700",
-    headerBg: "bg-slate-50/80 border-slate-200",
+    badgeColor: "bg-[var(--bg-surface-2)] text-[var(--text-secondary)]",
+    headerBg: "bg-[var(--bg-surface-2)] border-[var(--border-hairline)]",
     headerAccent: "border-slate-400",
   },
   {
@@ -64,7 +65,7 @@ const COLUMNS = [
     label: "Closed Won",
     badgeColor: "bg-emerald-100 text-emerald-800",
     headerBg: "bg-emerald-50/70 border-emerald-200",
-    headerAccent: "border-emerald-500",
+    headerAccent: "border-[var(--accent)]",
   },
   {
     id: "closed_lost",
@@ -255,10 +256,11 @@ export default function PipelinePage() {
   }
 
   const deals = data?.deals || [];
+  const { serviceNames: catalogServices } = useTenantCatalog();
 
-  // All distinct service options: predefined SERVICE_INTERESTS + custom services from active deals
+  // All distinct service options: workspace catalog + custom services from active deals
   const allServiceOptions = useMemo(() => {
-    const set = new Set<string>(SERVICE_INTERESTS);
+    const set = new Set<string>(catalogServices);
     deals.forEach((d) => {
       if (d.serviceType) {
         d.serviceType
@@ -269,7 +271,7 @@ export default function PipelinePage() {
       }
     });
     return Array.from(set);
-  }, [deals]);
+  }, [deals, catalogServices]);
 
   // All distinct Rep options for Manager / Admin filtering
   const repOptions = useMemo(() => {
@@ -443,11 +445,11 @@ export default function PipelinePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 shrink-0">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
-            <KanbanSquare className="w-6 h-6 text-emerald-600" />
+          <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2.5">
+            <KanbanSquare className="w-6 h-6 text-[var(--accent)]" />
             Commercial Deal Pipeline
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             Manage active client pipelines, track deals, and drag cards across stages.
           </p>
         </div>
@@ -456,11 +458,11 @@ export default function PipelinePage() {
           <button
             onClick={() => refetch()}
             disabled={isRefetching}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)] transition shadow-2xs"
             title="Refresh Pipeline"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefetching ? "animate-spin text-emerald-600" : ""}`}
+              className={`w-3.5 h-3.5 ${isRefetching ? "animate-spin text-[var(--accent)]" : ""}`}
             />
             <span className="hidden sm:inline">Refresh</span>
           </button>
@@ -470,7 +472,7 @@ export default function PipelinePage() {
               setEditingDeal(null);
               setShowDealModal(true);
             }}
-            className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-[var(--accent)] text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-[var(--accent-hover)] transition shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>New Deal</span>
@@ -479,17 +481,17 @@ export default function PipelinePage() {
       </div>
 
       {/* Filter Toolbar: Pipeline Type (Service), Date, Rep, and Quick Search */}
-      <div className="mb-4 bg-white border border-slate-200 rounded-xl p-3 shadow-2xs shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="mb-4 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-3 shadow-2xs shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap flex-1">
           {/* Pipeline Type (Service Interest) Filter */}
           <div className="relative min-w-[170px]">
-            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-emerald-600">
+            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[var(--accent)]">
               <Briefcase className="w-3.5 h-3.5" />
             </div>
             <select
               value={serviceFilter}
               onChange={(e) => setServiceFilter(e.target.value)}
-              className="w-full pl-8 pr-7 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100/70 focus:outline-none focus:ring-1.5 focus:ring-emerald-500 focus:bg-white transition cursor-pointer appearance-none"
+              className="w-full pl-8 pr-7 py-1.5 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] focus:outline-none focus:ring-1.5 focus:ring-[var(--accent)] focus:bg-[var(--bg-surface-1)] transition cursor-pointer appearance-none"
             >
               <option value="all">All Pipeline Types</option>
               {allServiceOptions.map((svc) => (
@@ -498,20 +500,20 @@ export default function PipelinePage() {
                 </option>
               ))}
             </select>
-            <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 text-[10px]">
+            <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-[var(--text-muted)] text-[10px]">
               ▼
             </div>
           </div>
 
           {/* Date Filter */}
           <div className="relative min-w-[140px]">
-            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-emerald-600">
+            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[var(--accent)]">
               <Calendar className="w-3.5 h-3.5" />
             </div>
             <select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="w-full pl-8 pr-7 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100/70 focus:outline-none focus:ring-1.5 focus:ring-emerald-500 focus:bg-white transition cursor-pointer appearance-none"
+              className="w-full pl-8 pr-7 py-1.5 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] focus:outline-none focus:ring-1.5 focus:ring-[var(--accent)] focus:bg-[var(--bg-surface-1)] transition cursor-pointer appearance-none"
             >
               <option value="all">All Dates</option>
               <option value="today">Today</option>
@@ -520,7 +522,7 @@ export default function PipelinePage() {
               <option value="this_month">This Month</option>
               <option value="custom">Custom Range...</option>
             </select>
-            <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 text-[10px]">
+            <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-[var(--text-muted)] text-[10px]">
               ▼
             </div>
           </div>
@@ -533,14 +535,14 @@ export default function PipelinePage() {
                 type="date"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
-                className="px-1.5 py-0.5 text-xs bg-white border border-slate-200 rounded text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="px-1.5 py-0.5 text-xs bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
               />
               <span className="text-[11px] text-emerald-800 font-medium">To:</span>
               <input
                 type="date"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
-                className="px-1.5 py-0.5 text-xs bg-white border border-slate-200 rounded text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="px-1.5 py-0.5 text-xs bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
               />
             </div>
           )}
@@ -548,13 +550,13 @@ export default function PipelinePage() {
           {/* Representative Filter (Manager / Admin) */}
           {canManageDeals && (
             <div className="relative min-w-[160px]">
-              <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-emerald-600">
+              <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[var(--accent)]">
                 <User className="w-3.5 h-3.5" />
               </div>
               <select
                 value={repFilter}
                 onChange={(e) => setRepFilter(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100/70 focus:outline-none focus:ring-1.5 focus:ring-emerald-500 focus:bg-white transition cursor-pointer appearance-none"
+                className="w-full pl-8 pr-7 py-1.5 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] focus:outline-none focus:ring-1.5 focus:ring-[var(--accent)] focus:bg-[var(--bg-surface-1)] transition cursor-pointer appearance-none"
               >
                 <option value="all">All Team Members</option>
                 {repOptions.map((rep) => (
@@ -563,7 +565,7 @@ export default function PipelinePage() {
                   </option>
                 ))}
               </select>
-              <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 text-[10px]">
+              <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-[var(--text-muted)] text-[10px]">
                 ▼
               </div>
             </div>
@@ -571,7 +573,7 @@ export default function PipelinePage() {
 
           {/* Search Input */}
           <div className="relative min-w-[160px] sm:w-56">
-            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[var(--text-muted)]">
               <Search className="w-3.5 h-3.5" />
             </div>
             <input
@@ -579,13 +581,13 @@ export default function PipelinePage() {
               placeholder="Search company, contact..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-7 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1.5 focus:ring-emerald-500 focus:bg-white transition"
+              className="w-full pl-8 pr-7 py-1.5 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg text-xs text-[var(--text-primary)] placeholder-slate-400 focus:outline-none focus:ring-1.5 focus:ring-[var(--accent)] focus:bg-[var(--bg-surface-1)] transition"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute inset-y-0 right-0 pr-2 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute inset-y-0 right-0 pr-2 flex items-center text-[var(--text-muted)] hover:text-[var(--text-secondary)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -597,13 +599,13 @@ export default function PipelinePage() {
         {activeFiltersCount > 0 && (
           <div className="flex items-center gap-2 self-start md:self-center shrink-0">
             <span className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
-              <Filter className="w-3 h-3 text-emerald-600" />
+              <Filter className="w-3 h-3 text-[var(--accent)]" />
               {activeFiltersCount} active filter{activeFiltersCount > 1 ? "s" : ""}
             </span>
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs text-slate-500 hover:text-rose-600 underline font-medium cursor-pointer transition"
+              className="text-xs text-[var(--text-muted)] hover:text-rose-600 underline font-medium cursor-pointer transition"
             >
               Reset All
             </button>
@@ -633,29 +635,29 @@ export default function PipelinePage() {
       )}
 
       {/* Board summary ribbon */}
-      <div className="mb-4 bg-white border border-slate-200/80 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-slate-600 shadow-2xs shrink-0">
+      <div className="mb-4 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-[var(--text-secondary)] shadow-2xs shrink-0">
         <div className="flex items-center gap-4 flex-wrap">
           <div>
-            <span className="text-slate-400">Total Deals: </span>
-            <strong className="text-slate-900 font-bold">{totalPipelineDeals}</strong>
+            <span className="text-[var(--text-muted)]">Total Deals: </span>
+            <strong className="text-[var(--text-primary)] font-bold">{totalPipelineDeals}</strong>
             {activeFiltersCount > 0 && deals.length !== totalPipelineDeals && (
-              <span className="text-slate-400 font-normal ml-1">
+              <span className="text-[var(--text-muted)] font-normal ml-1">
                 (filtered from {deals.length})
               </span>
             )}
           </div>
           <div className="hidden sm:block text-slate-300">|</div>
           <div>
-            <span className="text-slate-400">Active Bookings Value: </span>
+            <span className="text-[var(--text-muted)]">Active Bookings Value: </span>
             <strong className="text-emerald-700 font-bold">
               {formatCurrency(totalPipelineValue)}
             </strong>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-slate-500">
+        <div className="flex items-center gap-3 text-[11px] text-[var(--text-muted)]">
           <span className="flex items-center gap-1">
-            <Trophy className="w-3.5 h-3.5 text-emerald-600" />
+            <Trophy className="w-3.5 h-3.5 text-[var(--accent)]" />
             Won: <strong>{colStats("closed_won").count}</strong>
           </span>
           <span className="flex items-center gap-1">
@@ -684,7 +686,7 @@ export default function PipelinePage() {
                     className={`rounded-t-xl border border-b-0 ${col.headerBg} px-3.5 py-3 border-t-2 ${col.headerAccent}`}
                   >
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-xs uppercase tracking-wide text-slate-700">
+                      <h3 className="font-semibold text-xs uppercase tracking-wide text-[var(--text-secondary)]">
                         {col.label}
                       </h3>
                       <span
@@ -694,8 +696,8 @@ export default function PipelinePage() {
                       </span>
                     </div>
 
-                    <div className="mt-1.5 text-[11px] text-slate-500 flex items-center justify-between">
-                      <span className="font-semibold text-slate-800">
+                    <div className="mt-1.5 text-[11px] text-[var(--text-muted)] flex items-center justify-between">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {formatCurrency(stats.total)}
                       </span>
                       <span>
@@ -712,8 +714,8 @@ export default function PipelinePage() {
                         {...provided.droppableProps}
                         className={`flex-1 border rounded-b-xl p-2 space-y-2.5 min-h-[260px] transition-colors ${
                           snapshot.isDraggingOver
-                            ? "bg-emerald-50/50 border-emerald-300 ring-2 ring-emerald-500/20"
-                            : "border-slate-200 bg-slate-50/60"
+                            ? "bg-emerald-50/50 border-emerald-300 ring-2 ring-[var(--accent)]/20"
+                            : "border-[var(--border-hairline)] bg-[var(--bg-surface-2)]"
                         }`}
                       >
                         {columnDeals.map((deal, index) => (
@@ -747,7 +749,7 @@ export default function PipelinePage() {
                         {provided.placeholder}
 
                         {columnDeals.length === 0 && !snapshot.isDraggingOver && (
-                          <div className="text-center text-xs text-slate-400 py-10 border border-dashed border-slate-200 rounded-lg">
+                          <div className="text-center text-xs text-[var(--text-muted)] py-10 border border-dashed border-[var(--border-hairline)] rounded-lg">
                             No deals in this stage
                           </div>
                         )}
@@ -789,16 +791,16 @@ export default function PipelinePage() {
       {/* Quick Delete Confirmation Dialog from Card */}
       {dealToDelete && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 backdrop-blur-2xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
+          <div className="bg-[var(--bg-surface-1)] rounded-xl shadow-2xl max-w-sm w-full p-5 border border-[var(--border-hairline)] space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-900">
+                <h4 className="text-sm font-bold text-[var(--text-primary)]">
                   Delete Deal from Pipeline?
                 </h4>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[var(--text-muted)] mt-1">
                   Are you sure you want to delete the deal for{" "}
                   <strong>
                     {dealToDelete.lead?.companyName ||
@@ -811,12 +813,12 @@ export default function PipelinePage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
               <button
                 type="button"
                 onClick={() => setDealToDelete(null)}
                 disabled={deleteMutation.isPending}
-                className="px-3.5 py-1.5 text-xs text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 font-medium transition"
+                className="px-3.5 py-1.5 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] font-medium transition"
               >
                 Cancel
               </button>

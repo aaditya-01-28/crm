@@ -132,7 +132,7 @@ const STATUS_BADGES: Record<string, { label: string; color: string }> = {
   won: { label: "Closed Won", color: "bg-green-100 text-green-700 border-green-200" },
   lost: { label: "Closed Lost", color: "bg-red-100 text-red-700 border-red-200" },
   rnr: { label: "RNR", color: "bg-yellow-100 text-yellow-800 border-yellow-200" },
-  not_interested: { label: "Not Interested", color: "bg-gray-100 text-gray-600 border-gray-200" },
+  not_interested: { label: "Not Interested", color: "bg-[var(--bg-surface-2)] text-[var(--text-secondary)] border-[var(--border-hairline)]" },
   already_using: { label: "Already Using Our Service", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
   already_purchased: { label: "Already Purchased / Other Company", color: "bg-orange-100 text-orange-700 border-orange-200" },
   future_requirement: { label: "Future Requirement", color: "bg-sky-100 text-sky-800 border-sky-200" },
@@ -601,11 +601,11 @@ export default function LeadsDirectoryPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Contact className="w-6 h-6 text-emerald-600" />
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <Contact className="w-6 h-6 text-[var(--accent)]" />
             Leads Directory & Activity Reports
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-[var(--text-muted)] mt-0.5">
             Review all assigned leads, past interaction records, and call history
           </p>
         </div>
@@ -613,12 +613,12 @@ export default function LeadsDirectoryPage() {
           <button
             onClick={handleRefresh}
             disabled={isFetching || isManualRefreshing}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-gray-300 transition shadow-xs font-medium cursor-pointer disabled:opacity-60"
+            className="flex items-center gap-1.5 px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] hover:border-gray-300 transition shadow-xs font-medium cursor-pointer disabled:opacity-60"
             title="Fetch latest leads instantly from database"
           >
             <RefreshCw
               className={cn(
-                "w-4 h-4 text-emerald-600",
+                "w-4 h-4 text-[var(--accent)]",
                 (isFetching || isManualRefreshing) && "animate-spin"
               )}
             />
@@ -627,7 +627,7 @@ export default function LeadsDirectoryPage() {
           {canAssign && (
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] transition shadow-xs"
             >
               <Download className="w-4 h-4" />
               Export CSV
@@ -658,7 +658,7 @@ export default function LeadsDirectoryPage() {
               </button>
               <button
                 onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 text-sm text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition shadow-xs font-semibold"
+                className="flex items-center gap-1.5 px-3.5 py-2 text-sm text-white bg-[var(--accent)] rounded-lg hover:bg-[var(--accent-hover)] transition shadow-xs font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 Add Lead
@@ -723,15 +723,15 @@ export default function LeadsDirectoryPage() {
               className={cn(
                 "px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition flex items-center gap-1.5 border cursor-grab active:cursor-grabbing",
                 active
-                  ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                  ? "bg-[var(--accent)] text-white border-emerald-600 shadow-xs"
+                  : "bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
               )}
             >
               <span>{tab.label}</span>
               <span
                 className={cn(
                   "px-1.5 py-0.5 rounded-full text-[11px]",
-                  active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
+                  active ? "bg-white/20 text-white" : "bg-[var(--bg-surface-2)] text-[var(--text-secondary)]"
                 )}
               >
                 {count}
@@ -742,10 +742,10 @@ export default function LeadsDirectoryPage() {
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 shadow-xs flex flex-col md:flex-row gap-3">
+      <div className="bg-[var(--bg-surface-1)] rounded-xl border border-[var(--border-hairline)] p-3 shadow-xs flex flex-col md:flex-row gap-3">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -755,14 +755,14 @@ export default function LeadsDirectoryPage() {
               setSelectedLeadIds([]);
             }}
             placeholder="Search leads by company, contact person, phone number..."
-            className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50/50"
+            className="w-full pl-9 pr-4 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-2)]"
           />
         </div>
 
         {/* Assignee dropdown filter (Level 2/3 Manager/Admin only) */}
         {canAssign && (
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-gray-400" />
+            <User className="w-4 h-4 text-[var(--text-muted)]" />
             <select
               value={selectedRepFilter}
               onChange={(e) => {
@@ -770,7 +770,7 @@ export default function LeadsDirectoryPage() {
                 setPage(1);
                 setSelectedLeadIds([]);
               }}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-1)]"
             >
               <option value="all">All Assignees</option>
               <option value="unassigned">⚠️ Unassigned Leads Only</option>
@@ -813,7 +813,7 @@ export default function LeadsDirectoryPage() {
 
         {/* Vertical dropdown */}
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400" />
+          <Filter className="w-4 h-4 text-[var(--text-muted)]" />
           <select
             value={vertical}
             onChange={(e) => {
@@ -821,7 +821,7 @@ export default function LeadsDirectoryPage() {
               setPage(1);
               setSelectedLeadIds([]);
             }}
-            className="px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-1)]"
           >
             {VERTICALS.map((v) => (
               <option key={v} value={v}>
@@ -833,14 +833,14 @@ export default function LeadsDirectoryPage() {
 
         {/* Sort By dropdown */}
         <div className="flex items-center gap-2">
-          <ArrowUpDown className="w-4 h-4 text-gray-400" />
+          <ArrowUpDown className="w-4 h-4 text-[var(--text-muted)]" />
           <select
             value={sortBy}
             onChange={(e) => {
               setSortBy(e.target.value as "updated_desc" | "newest" | "oldest" | "updated_asc");
               setPage(1);
             }}
-            className="px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-1)]"
             title="Sort leads"
           >
             <option value="updated_desc">Recently Updated</option>
@@ -852,20 +852,20 @@ export default function LeadsDirectoryPage() {
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+      <div className="bg-[var(--bg-surface-1)] rounded-xl border border-[var(--border-hairline)] shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : leads.length === 0 ? (
-          <div className="text-center py-16 text-gray-500">
+          <div className="text-center py-16 text-[var(--text-muted)]">
             <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-50 flex items-center justify-center text-amber-600">
               <Contact className="w-7 h-7" />
             </div>
             {selectedRepFilter === "unassigned" ? (
               <>
-                <p className="font-semibold text-gray-800 text-base">No Unassigned Leads in Pool</p>
-                <p className="text-xs text-gray-500 mt-1 max-w-md mx-auto">
+                <p className="font-semibold text-[var(--text-primary)] text-base">No Unassigned Leads in Pool</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1 max-w-md mx-auto">
                   All {stats.all ?? 0} active leads in your CRM are currently assigned to sales representatives.
                   New imported unassigned leads or leads unassigned via bulk actions will appear here.
                 </p>
@@ -883,7 +883,7 @@ export default function LeadsDirectoryPage() {
                   {canImport && (
                     <button
                       onClick={() => setShowImporter(true)}
-                      className="px-3.5 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition"
+                      className="px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg transition"
                     >
                       Import New Batch
                     </button>
@@ -892,8 +892,8 @@ export default function LeadsDirectoryPage() {
               </>
             ) : (
               <>
-                <p className="font-semibold text-gray-700">No leads found in this view</p>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="font-semibold text-[var(--text-secondary)]">No leads found in this view</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">
                   Try adjusting your search query, status tab, or import a new lead batch.
                 </p>
               </>
@@ -902,7 +902,7 @@ export default function LeadsDirectoryPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50/80 border-b border-gray-200 text-xs text-gray-500 font-semibold uppercase tracking-wider">
+              <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] text-xs text-[var(--text-muted)] font-semibold uppercase tracking-wider">
                 <tr>
                   {canAssign && (
                     <th className="w-10 px-4 py-3.5">
@@ -916,7 +916,7 @@ export default function LeadsDirectoryPage() {
                         checked={allCategorySelected}
                         onChange={toggleSelectAllCategory}
                         disabled={total === 0 || isSelectingAllCategory}
-                        className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer disabled:opacity-40"
+                        className="w-4 h-4 rounded text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer disabled:opacity-40"
                         title={
                           allCategorySelected
                             ? "Deselect all leads in this category"
@@ -934,12 +934,12 @@ export default function LeadsDirectoryPage() {
                   <th className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {leads.map((lead) => {
                   const lastLog = lead.callLogs?.[0];
                   const statusBadge = STATUS_BADGES[lead.status] || {
                     label: lead.status,
-                    color: "bg-gray-100 text-gray-700 border-gray-200",
+                    color: "bg-[var(--bg-surface-2)] text-[var(--text-secondary)] border-[var(--border-hairline)]",
                   };
                   const waLink = buildWALink(lead.phoneNumber, {
                     repName: userName,
@@ -964,23 +964,23 @@ export default function LeadsDirectoryPage() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => toggleSelectLead(lead.id)}
-                            className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                            className="w-4 h-4 rounded text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer"
                           />
                         </td>
                       )}
                       {/* Company & Contact */}
                       <td className="px-5 py-4">
-                        <div className="font-bold text-gray-900 group-hover:text-emerald-600 transition">
+                        <div className="font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition">
                           {lead.companyName || "Personal Lead"}
                         </div>
                         {lead.contactName ? (
-                          <div className="text-xs text-gray-500 font-medium">
+                          <div className="text-xs text-[var(--text-muted)] font-medium">
                             {lead.contactName}
                           </div>
                         ) : (
-                          <div className="text-xs text-gray-400 italic">No contact name</div>
+                          <div className="text-xs text-[var(--text-muted)] italic">No contact name</div>
                         )}
-                        <div className="text-[11px] text-gray-400 mt-0.5">
+                        <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                           Source: {lead.source}
                         </div>
                       </td>
@@ -1017,14 +1017,14 @@ export default function LeadsDirectoryPage() {
                               {lead.businessVertical}
                             </span>
                           ) : (
-                            <span className="text-xs text-gray-400">—</span>
+                            <span className="text-xs text-[var(--text-muted)]">—</span>
                           )}
                           {lead.serviceType && (
                             <div className="flex flex-wrap gap-1 max-w-[200px]">
                               {parseServices(lead.serviceType).map((st) => (
                                 <span
                                   key={st}
-                                  className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 font-medium border border-gray-200"
+                                  className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-surface-2)] text-[var(--text-secondary)] font-medium border border-[var(--border-hairline)]"
                                 >
                                   {st}
                                 </span>
@@ -1069,26 +1069,26 @@ export default function LeadsDirectoryPage() {
                         {lastLog ? (
                           <div className="space-y-1 max-w-xs">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200">
+                              <span className="text-xs font-bold px-2 py-0.5 rounded bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-hairline)]">
                                 {lastLog.disposition}
                               </span>
-                              <span className="text-[11px] text-gray-400">
+                              <span className="text-[11px] text-[var(--text-muted)]">
                                 {formatDateTime(lastLog.callTimestamp)}
                               </span>
                             </div>
                             {lastLog.remark ? (
-                              <p className="text-xs text-gray-600 truncate" title={lastLog.remark}>
+                              <p className="text-xs text-[var(--text-secondary)] truncate" title={lastLog.remark}>
                                 "{lastLog.remark}"
                               </p>
                             ) : (
-                              <p className="text-[11px] text-gray-400 italic">No remark recorded</p>
+                              <p className="text-[11px] text-[var(--text-muted)] italic">No remark recorded</p>
                             )}
-                            <div className="text-[11px] text-gray-400">
-                              Total interactions: <strong className="text-gray-700">{lead._count.callLogs}</strong>
+                            <div className="text-[11px] text-[var(--text-muted)]">
+                              Total interactions: <strong className="text-[var(--text-secondary)]">{lead._count.callLogs}</strong>
                             </div>
                           </div>
                         ) : (
-                          <div className="text-xs text-gray-400 italic flex items-center gap-1">
+                          <div className="text-xs text-[var(--text-muted)] italic flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5 opacity-60" />
                             Never contacted
                           </div>
@@ -1096,19 +1096,19 @@ export default function LeadsDirectoryPage() {
                       </td>
 
                       {/* Assigned Rep */}
-                      <td className="px-4 py-4 text-xs font-medium text-gray-700">
+                      <td className="px-4 py-4 text-xs font-medium text-[var(--text-secondary)]">
                         {lead.assignedRep ? (
                           <div className="space-y-0.5">
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-gray-800">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
                               <span className="w-2 h-2 rounded-full bg-emerald-500" />
                               {lead.assignedRep.fullName}
                             </span>
                             {lead.assignedAt && (
                               <div
-                                className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5"
+                                className="text-[10px] text-[var(--text-muted)] flex items-center gap-1 mt-0.5"
                                 title={`Assigned on ${formatDateTime(lead.assignedAt)}`}
                               >
-                                <Clock className="w-2.5 h-2.5 text-slate-400 shrink-0" />
+                                <Clock className="w-2.5 h-2.5 text-[var(--text-muted)] shrink-0" />
                                 <span>Assigned: {formatDateTime(lead.assignedAt)}</span>
                               </div>
                             )}
@@ -1157,7 +1157,7 @@ export default function LeadsDirectoryPage() {
                             <button
                               onClick={() => setDeletingLead(lead)}
                               title="Delete Lead (Admin Only)"
-                              className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition border border-transparent hover:border-rose-200"
+                              className="p-1.5 text-[var(--text-muted)] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition border border-transparent hover:border-rose-200"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1174,7 +1174,7 @@ export default function LeadsDirectoryPage() {
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+          <div className="px-5 py-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--text-muted)]">
             <div>
               Showing page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total leads)
             </div>
@@ -1182,14 +1182,14 @@ export default function LeadsDirectoryPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Previous
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Next
               </button>
@@ -1228,55 +1228,55 @@ export default function LeadsDirectoryPage() {
       {/* Add Lead Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-800">Add New Lead</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-hairline)]">
+              <h3 className="font-semibold text-[var(--text-primary)]">Add New Lead</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text-secondary)]">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateLead} className="p-6 space-y-4">
               <div>
-                <label className="text-xs font-semibold text-gray-700 mb-1 block">Phone Number *</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">Phone Number *</label>
                 <input
                   type="tel"
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
                   placeholder="e.g. 9876543210"
                   required
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 font-mono"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 mb-1 block">Company Name</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">Company Name</label>
                 <input
                   type="text"
                   value={newCompany}
                   onChange={(e) => setNewCompany(e.target.value)}
                   placeholder="e.g. Apex Health Diagnostic"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 mb-1 block">Contact Person</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">Contact Person</label>
                 <input
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. Dr. Rakesh Sharma"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 mb-1 block">Vertical</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">Vertical</label>
                 <select
                   value={newVertical}
                   onChange={(e) => setNewVertical(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-1)]"
                 >
                   <option value="">Select Vertical...</option>
                   {VERTICALS.filter((v) => v !== "All Verticals").map((v) => (
@@ -1297,13 +1297,13 @@ export default function LeadsDirectoryPage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                   Customer Preferred Language
                 </label>
                 <select
                   value={newLanguage}
                   onChange={(e) => setNewLanguage(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-1)]"
                 >
                   <option value="">Unspecified (Any Representative)</option>
                   {LEAD_LANGUAGES.map((lang) => (
@@ -1312,20 +1312,20 @@ export default function LeadsDirectoryPage() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-gray-400 mt-1">
+                <p className="text-[10px] text-[var(--text-muted)] mt-1">
                   Enables smart language-based representative assignment & transfer.
                 </p>
               </div>
 
               {canAssign && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 mb-1 block">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] mb-1 block">
                     Assign Lead To
                   </label>
                   <select
                     value={newAssignedRepId}
                     onChange={(e) => setNewAssignedRepId(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-[var(--bg-surface-1)]"
                   >
                     <option value="unassigned">⚠️ Unassigned Pool (Assign Later)</option>
                     {assignableReps.some((r) => r.id === userId) && (
@@ -1380,14 +1380,14 @@ export default function LeadsDirectoryPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingLead}
-                  className="px-4 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold bg-[var(--accent)] text-white rounded-lg hover:bg-[var(--accent-hover)] transition disabled:opacity-50"
                 >
                   {savingLead ? "Saving..." : "Save Lead"}
                 </button>
@@ -1421,7 +1421,7 @@ export default function LeadsDirectoryPage() {
             <select
               value={bulkTargetRepId}
               onChange={(e) => setBulkTargetRepId(e.target.value)}
-              className="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500"
+              className="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--accent)]"
             >
               <option value="">Assign To Team Member...</option>
               {assignableReps.some((r) => r.id === userId) && (
@@ -1485,7 +1485,7 @@ export default function LeadsDirectoryPage() {
             <button
               onClick={() => handleBulkAssign("specific")}
               disabled={assigningBulk || !bulkTargetRepId}
-              className="px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
+              className="px-3.5 py-2 text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
             >
               {assigningBulk ? "Assigning..." : "Assign"}
             </button>
@@ -1531,7 +1531,7 @@ export default function LeadsDirectoryPage() {
           {/* Clear */}
           <button
             onClick={() => setSelectedLeadIds([])}
-            className="text-xs text-slate-400 hover:text-white px-2 py-1 transition"
+            className="text-xs text-[var(--text-muted)] hover:text-white px-2 py-1 transition"
           >
             Clear
           </button>
@@ -1541,15 +1541,15 @@ export default function LeadsDirectoryPage() {
       {/* Single Delete Confirmation Modal (Level 3 Super Admin Only) */}
       {deletingLead && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full shadow-2xl border border-[var(--border-hairline)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-6">
               <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
                 <Trash2 className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-gray-900 mb-1">Delete Lead Permanently?</h3>
-              <p className="text-xs text-gray-600 mb-4 leading-relaxed">
+              <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">Delete Lead Permanently?</h3>
+              <p className="text-xs text-[var(--text-secondary)] mb-4 leading-relaxed">
                 Are you sure you want to delete{" "}
-                <strong className="text-gray-900">
+                <strong className="text-[var(--text-primary)]">
                   {deletingLead.companyName || deletingLead.contactName || deletingLead.phoneNumber}
                 </strong>
                 ? This will permanently delete the lead record along with all associated call logs, scheduled tasks,
@@ -1561,7 +1561,7 @@ export default function LeadsDirectoryPage() {
                   type="button"
                   onClick={() => setDeletingLead(null)}
                   disabled={isDeleting}
-                  className="px-4 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-2)] hover:bg-gray-200 rounded-xl transition"
                 >
                   Cancel
                 </button>
@@ -1582,15 +1582,15 @@ export default function LeadsDirectoryPage() {
       {/* Bulk Delete Confirmation Modal (Level 3 Super Admin Only) */}
       {showBulkDeleteConfirm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full shadow-2xl border border-[var(--border-hairline)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-6">
               <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
                 <Trash2 className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-gray-900 mb-1">
+              <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
                 Delete {selectedLeadIds.length} Selected Leads?
               </h3>
-              <p className="text-xs text-gray-600 mb-4 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] mb-4 leading-relaxed">
                 You are about to permanently delete{" "}
                 <strong className="text-rose-600">{selectedLeadIds.length}</strong> selected leads and all their
                 associated call logs, scheduled tasks, deals, and records. This action{" "}
@@ -1602,7 +1602,7 @@ export default function LeadsDirectoryPage() {
                   type="button"
                   onClick={() => setShowBulkDeleteConfirm(false)}
                   disabled={isDeleting}
-                  className="px-4 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-2)] hover:bg-gray-200 rounded-xl transition"
                 >
                   Cancel
                 </button>

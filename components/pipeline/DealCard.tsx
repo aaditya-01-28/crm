@@ -219,23 +219,23 @@ export function DealCard({
     <div
       onClick={onClick}
       className={cn(
-        "group relative bg-white rounded-xl border border-slate-200/90 p-3.5 cursor-pointer hover:border-slate-300 hover:shadow-xs transition-all select-none space-y-2.5",
-        isDragging && "shadow-xl rotate-1 border-emerald-400 bg-white ring-2 ring-emerald-500/20"
+        "group relative bg-[var(--bg-surface-1)] rounded-xl border border-[var(--border-hairline)] p-3.5 cursor-pointer hover:border-slate-300 hover:shadow-xs transition-all select-none space-y-2.5",
+        isDragging && "shadow-xl rotate-1 border-emerald-400 bg-[var(--bg-surface-1)] ring-2 ring-[var(--accent)]/20"
       )}
     >
       {/* Top action row: Company title, contact/phone & Level 2/3 quick actions */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-sm text-slate-800 leading-snug truncate">
+          <p className="font-semibold text-sm text-[var(--text-primary)] leading-snug truncate">
             {companyTitle}
           </p>
           {deal.lead?.contactName && deal.lead?.companyName && (
-            <p className="text-xs text-slate-500 mt-0.5 truncate">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">
               {deal.lead.contactName}
             </p>
           )}
           {deal.lead?.phoneNumber && companyTitle !== deal.lead.phoneNumber && (
-            <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1 truncate">
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5 flex items-center gap-1 truncate">
               <Phone className="w-2.5 h-2.5 shrink-0" />
               <span>{deal.lead.phoneNumber}</span>
             </p>
@@ -246,7 +246,7 @@ export function DealCard({
         <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
           {canEdit && (
             <span
-              className="p-1 rounded text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition"
+              className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent-hover)] hover:bg-emerald-50 transition"
               title="Edit Deal (Level 2/3)"
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -259,7 +259,7 @@ export function DealCard({
                 e.stopPropagation();
                 onDelete(deal.id);
               }}
-              className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+              className="p-1 rounded text-[var(--text-muted)] hover:text-rose-600 hover:bg-rose-50 transition"
               title="Delete Deal (Level 2/3)"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -271,7 +271,7 @@ export function DealCard({
       {/* Service Tags & Vertical */}
       <div className="flex items-center gap-1.5 flex-wrap">
         {deal.lead?.businessVertical && (
-          <span className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium">
+          <span className="text-[11px] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] px-2 py-0.5 rounded-md font-medium">
             {deal.lead.businessVertical}
           </span>
         )}
@@ -285,7 +285,7 @@ export function DealCard({
                   key={st}
                   className="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200/60 px-2 py-0.5 rounded-md font-medium flex items-center gap-1"
                 >
-                  <Tag className="w-2.5 h-2.5 text-emerald-600" />
+                  <Tag className="w-2.5 h-2.5 text-[var(--accent)]" />
                   {st}
                 </span>
               ))
@@ -323,14 +323,14 @@ export function DealCard({
                     : `Split ${splits.map((s) => `${s.percentage}%`).join(" / ")}`}
                   {!isApprovedSplit ? " (Pending)" : ""}
                 </span>
-                <span className="text-[10px] text-slate-500 truncate">
+                <span className="text-[10px] text-[var(--text-muted)] truncate">
                   {splits.map((s) => s.repName?.split(" ")[0] || "Rep").join(" + ")}
                 </span>
               </div>
             )}
-            <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-slate-100">
+            <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-[var(--border-hairline)]">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-[var(--text-primary)]">
                   {formatCurrency(displayAmount)}
                 </p>
                 {scopedSplit && (
@@ -338,22 +338,22 @@ export function DealCard({
                     of {formatCurrency(fullAmount)} total
                   </p>
                 )}
-                <p className="text-[11px] text-slate-400 font-medium">
+                <p className="text-[11px] text-[var(--text-muted)] font-medium">
                   {(deal.quantity || 0).toLocaleString("en-IN")} units
                 </p>
               </div>
 
               {stageTimestamp && (
                 <div className="text-right shrink-0">
-                  <p className="text-[10px] text-slate-400 font-medium flex items-center gap-1 justify-end">
+                  <p className="text-[10px] text-[var(--text-muted)] font-medium flex items-center gap-1 justify-end">
                     {stageTimestamp.icon === "clock" ? (
-                      <Clock className="w-3 h-3 text-slate-400" />
+                      <Clock className="w-3 h-3 text-[var(--text-muted)]" />
                     ) : (
-                      <Calendar className="w-3 h-3 text-slate-400" />
+                      <Calendar className="w-3 h-3 text-[var(--text-muted)]" />
                     )}
                     {stageTimestamp.label}
                   </p>
-                  <p className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
+                  <p className="text-[11px] font-semibold text-[var(--text-secondary)] whitespace-nowrap">
                     {stageTimestamp.value}
                   </p>
                 </div>
@@ -395,13 +395,13 @@ export function DealCard({
         }
 
         return (
-          <div className="bg-slate-50/80 border border-slate-100 rounded-lg px-2.5 py-2 space-y-1 text-[11px] text-slate-600">
+          <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-2 space-y-1 text-[11px] text-[var(--text-secondary)]">
             {stage === "demo_scheduled" && (
               <>
                 {meta.decisionMakerName && (
                   <p className="truncate">
-                    <span className="text-slate-400">DM:</span>{" "}
-                    <span className="font-medium text-slate-700">{meta.decisionMakerName}</span>
+                    <span className="text-[var(--text-muted)]">DM:</span>{" "}
+                    <span className="font-medium text-[var(--text-secondary)]">{meta.decisionMakerName}</span>
                   </p>
                 )}
                 {meetingLink && (() => {
@@ -421,7 +421,7 @@ export function DealCard({
                           <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                         </a>
                       ) : (
-                        <span className="truncate text-slate-700">{meetingLink}</span>
+                        <span className="truncate text-[var(--text-secondary)]">{meetingLink}</span>
                       )}
                     </div>
                   );
@@ -432,13 +432,13 @@ export function DealCard({
             {stage === "demo_done" && (
               <>
                 {scheduledWasAt && (
-                  <p className="flex items-center gap-1 text-slate-500">
+                  <p className="flex items-center gap-1 text-[var(--text-muted)]">
                     <Video className="w-3 h-3 text-sky-600 shrink-0" />
                     <span>Scheduled: {scheduledWasAt}</span>
                   </p>
                 )}
                 {(followupAt || meta.followupChannel) && (
-                  <p className="flex items-center gap-1 flex-wrap text-slate-700">
+                  <p className="flex items-center gap-1 flex-wrap text-[var(--text-secondary)]">
                     <Clock className="w-3 h-3 text-amber-600 shrink-0" />
                     {followupAt && <span>Follow-up: {followupAt}</span>}
                     {meta.followupChannel && (
@@ -456,14 +456,14 @@ export function DealCard({
                 {meta.quoteSentDate && deal.expectedClosingDate && (() => {
                   const validFmt = formatISTCardDateTime(deal.expectedClosingDate, false);
                   return validFmt ? (
-                    <p className="flex items-center gap-1 text-slate-600">
+                    <p className="flex items-center gap-1 text-[var(--text-secondary)]">
                       <Calendar className="w-3 h-3 text-amber-600 shrink-0" />
                       <span>Valid till: {validFmt}</span>
                     </p>
                   ) : null;
                 })()}
                 {(followupAt || meta.followupChannel) && (
-                  <p className="flex items-center gap-1 flex-wrap text-slate-700">
+                  <p className="flex items-center gap-1 flex-wrap text-[var(--text-secondary)]">
                     <Clock className="w-3 h-3 text-amber-600 shrink-0" />
                     {followupAt && <span>Follow-up: {followupAt}</span>}
                     {meta.followupChannel && (
@@ -477,7 +477,7 @@ export function DealCard({
             )}
 
             {stage === "payment_pending" && paymentMode && (
-              <p className="flex items-center gap-1 text-slate-700">
+              <p className="flex items-center gap-1 text-[var(--text-secondary)]">
                 <CreditCard className="w-3 h-3 text-orange-600 shrink-0" />
                 <span>Mode: {paymentMode}</span>
               </p>
@@ -504,12 +504,12 @@ export function DealCard({
                   </span>
                 )}
                 {paymentMode && (
-                  <span className="text-[10px] text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded truncate">
+                  <span className="text-[10px] text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-0.5 rounded truncate">
                     {paymentMode}
                   </span>
                 )}
                 {portalUserId && (
-                  <span className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded truncate">
+                  <span className="text-[10px] font-mono text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-0.5 rounded truncate">
                     ID: {portalUserId}
                   </span>
                 )}
@@ -526,14 +526,14 @@ export function DealCard({
                     </span>
                   )}
                   {meta.competitorName && (
-                    <span className="text-[10px] text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-0.5 rounded">
                       vs {meta.competitorName}
                     </span>
                   )}
                 </div>
                 {recontactAt && (
-                  <p className="flex items-center gap-1 text-slate-600">
-                    <Clock className="w-3 h-3 text-slate-500 shrink-0" />
+                  <p className="flex items-center gap-1 text-[var(--text-secondary)]">
+                    <Clock className="w-3 h-3 text-[var(--text-muted)] shrink-0" />
                     <span>Recontact: {recontactAt}</span>
                   </p>
                 )}
@@ -541,8 +541,8 @@ export function DealCard({
             )}
 
             {stage !== "closed_won" && displayNotes && (
-              <p className="flex items-start gap-1 text-slate-500">
-                <MessageSquareText className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+              <p className="flex items-start gap-1 text-[var(--text-muted)]">
+                <MessageSquareText className="w-3 h-3 text-[var(--text-muted)] shrink-0 mt-0.5" />
                 <span className="line-clamp-2 break-words">{displayNotes}</span>
               </p>
             )}
@@ -551,9 +551,9 @@ export function DealCard({
       })()}
 
       {/* Rep info footer */}
-      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100/80">
+      <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-1 border-t border-[var(--border-hairline)]">
         <span className="flex items-center gap-1.5 truncate">
-          <User className="w-3 h-3 text-slate-400" />
+          <User className="w-3 h-3 text-[var(--text-muted)]" />
           <span className="truncate">{deal.rep?.fullName || "Assigned Rep"}</span>
         </span>
       </div>

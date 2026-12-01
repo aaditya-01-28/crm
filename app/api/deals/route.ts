@@ -450,14 +450,12 @@ export async function POST(request: NextRequest) {
           const finalAmt = item.finalAmount ?? (Number(baseAmt || 0) + Number(taxAmt || 0) - Number(tdsAmt || 0)).toFixed(2);
           closingNotesToStore = JSON.stringify({
             ...(item.stage === "quote_sent"
-              ? {
-                  quoteSentDate: item.quoteSentDate || getISTDateString(),
-                  originalAmount: baseAmt,
-                  taxAmount: taxAmt,
-                  tds: tdsAmt,
-                  finalAmount: finalAmt,
-                }
+              ? { quoteSentDate: item.quoteSentDate || getISTDateString() }
               : {}),
+            originalAmount: baseAmt,
+            taxAmount: taxAmt,
+            tds: tdsAmt,
+            finalAmount: finalAmt,
             contactBackDate: item.contactBackDate,
             followupChannel: item.followupChannel,
             notes: item.closingNotes || item.demoFeedback || null,

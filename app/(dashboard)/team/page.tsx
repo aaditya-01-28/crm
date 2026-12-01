@@ -422,11 +422,11 @@ export default function TeamPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-6 h-6 text-emerald-600" />
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <Users className="w-6 h-6 text-[var(--accent)]" />
             Team Management
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-[var(--text-muted)] mt-0.5">
             Manage sales reps, managers, regional language profiles, and access credentials
           </p>
         </div>
@@ -443,7 +443,7 @@ export default function TeamPage() {
           {isAdmin && (
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-[var(--accent)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--accent-hover)] transition shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Member
@@ -500,18 +500,18 @@ export default function TeamPage() {
             return (
               <div
                 key={u.id}
-                className={`bg-white rounded-xl border p-5 shadow-sm space-y-3 transition ${
+                className={`bg-[var(--bg-surface-1)] rounded-xl border p-5 shadow-sm space-y-3 transition ${
                   userPendingRequest
                     ? "border-amber-300 ring-2 ring-amber-200/80 bg-amber-50/10"
                     : u.isActive
-                    ? "border-gray-200"
+                    ? "border-[var(--border-hairline)]"
                     : "border-red-200 bg-red-50/20 ring-1 ring-red-200/50"
                 }`}
               >
                 <div className="flex items-start justify-between">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-gray-800 text-base">
+                      <h3 className="font-bold text-[var(--text-primary)] text-base">
                         {u.fullName}
                       </h3>
                       {isSelf && (
@@ -527,21 +527,21 @@ export default function TeamPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                      <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                      <Mail className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                       <span className="truncate">{u.email}</span>
                     </div>
 
                     {u.phoneNumber && (
-                      <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                        <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                        <Phone className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                         <span>{u.phoneNumber}</span>
                       </div>
                     )}
 
                     {spokenLangs ? (
-                      <div className="flex items-center gap-1 text-[11px] text-gray-600 pt-0.5">
-                        <Globe className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <div className="flex items-center gap-1 text-[11px] text-[var(--text-secondary)] pt-0.5">
+                        <Globe className="w-3 h-3 text-[var(--accent)] shrink-0" />
                         <span className="font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
                           {spokenLangs}
                         </span>
@@ -552,7 +552,7 @@ export default function TeamPage() {
                   <div className="flex flex-col items-end gap-1.5">
                     <span
                       className={`text-xs px-2.5 py-1 rounded-full font-semibold border ${
-                        ROLE_BADGES[u.role] || "bg-gray-100 text-gray-600"
+                        ROLE_BADGES[u.role] || "bg-[var(--bg-surface-2)] text-[var(--text-secondary)]"
                       }`}
                     >
                       {ROLES.find((r) => r.value === u.role)?.label || u.role}
@@ -573,22 +573,22 @@ export default function TeamPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 border-t border-gray-100 pt-3 text-center text-xs">
-                  <div className="bg-gray-50 rounded-lg p-2">
-                    <p className="text-gray-400 font-medium">Assigned Leads</p>
-                    <p className="text-sm font-bold text-gray-700">
+                <div className="grid grid-cols-4 gap-2 border-t border-[var(--border-hairline)] pt-3 text-center text-xs">
+                  <div className="bg-[var(--bg-surface-2)] rounded-lg p-2">
+                    <p className="text-[var(--text-muted)] font-medium">Assigned Leads</p>
+                    <p className="text-sm font-bold text-[var(--text-secondary)]">
                       {u._count.assignedLeads}
                     </p>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-2">
-                    <p className="text-gray-400 font-medium">Calls Logged</p>
-                    <p className="text-sm font-bold text-gray-700">
+                  <div className="bg-[var(--bg-surface-2)] rounded-lg p-2">
+                    <p className="text-[var(--text-muted)] font-medium">Calls Logged</p>
+                    <p className="text-sm font-bold text-[var(--text-secondary)]">
                       {u._count.callLogs}
                     </p>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-2">
-                    <p className="text-gray-400 font-medium">Deals Created</p>
-                    <p className="text-sm font-bold text-gray-700">
+                  <div className="bg-[var(--bg-surface-2)] rounded-lg p-2">
+                    <p className="text-[var(--text-muted)] font-medium">Deals Created</p>
+                    <p className="text-sm font-bold text-[var(--text-secondary)]">
                       {u._count.deals}
                     </p>
                   </div>
@@ -602,7 +602,7 @@ export default function TeamPage() {
                           max={1000}
                           value={targetInputValue}
                           onChange={(e) => setTargetInputValue(e.target.value)}
-                          className="w-14 px-1.5 py-0.5 text-xs font-bold text-center border border-emerald-300 rounded bg-white outline-none"
+                          className="w-14 px-1.5 py-0.5 text-xs font-bold text-center border border-emerald-300 rounded bg-[var(--bg-surface-1)] outline-none"
                         />
                         <button
                           type="button"
@@ -615,7 +615,7 @@ export default function TeamPage() {
                             }
                             updateTargetMutation.mutate({ userId: u.id, dailyCallTarget: val });
                           }}
-                          className="p-1 bg-emerald-600 text-white rounded hover:bg-emerald-700 cursor-pointer"
+                          className="p-1 bg-[var(--accent)] text-white rounded hover:bg-[var(--accent-hover)] cursor-pointer"
                           title="Save target"
                         >
                           <Check className="w-3 h-3" />
@@ -623,7 +623,7 @@ export default function TeamPage() {
                         <button
                           type="button"
                           onClick={() => setEditingTargetUserId(null)}
-                          className="p-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 cursor-pointer"
+                          className="p-1 bg-gray-200 text-[var(--text-secondary)] rounded hover:bg-gray-300 cursor-pointer"
                           title="Cancel"
                         >
                           <X className="w-3 h-3" />
@@ -641,7 +641,7 @@ export default function TeamPage() {
                               setEditingTargetUserId(u.id);
                               setTargetInputValue(String(u.dailyCallTarget ?? 60));
                             }}
-                            className="p-0.5 text-emerald-600 hover:text-emerald-900 rounded hover:bg-emerald-100 cursor-pointer"
+                            className="p-0.5 text-[var(--accent)] hover:text-emerald-900 rounded hover:bg-emerald-100 cursor-pointer"
                             title="Assign Daily Calling Target (Level 2 & Level 3)"
                           >
                             <Pencil className="w-3 h-3" />
@@ -654,15 +654,15 @@ export default function TeamPage() {
 
                 {/* Level 3 Super Admin Access Controls */}
                 {isAdmin && (
-                  <div className="border-t border-gray-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="border-t border-[var(--border-hairline)] pt-3 flex flex-wrap items-center justify-between gap-2">
                     {/* Role selector */}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-medium text-gray-500">Role:</span>
+                      <span className="text-[11px] font-medium text-[var(--text-muted)]">Role:</span>
                       <select
                         value={u.role}
                         disabled={isSelf || changeRoleMutation.isPending}
                         onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                        className="text-xs px-2 py-1 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg font-medium text-gray-800 outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                        className="text-xs px-2 py-1 bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg font-medium text-[var(--text-primary)] outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                         title={isSelf ? "Cannot change your own role" : "Modify user role"}
                       >
                         {ROLES.map((r) => (
@@ -678,10 +678,10 @@ export default function TeamPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEditModal(u)}
-                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg font-semibold transition cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-2)] hover:bg-slate-200 border border-slate-300 rounded-lg font-semibold transition cursor-pointer"
                         title="Edit member details (Name, Email, Phone)"
                       >
-                        <Pencil className="w-3.5 h-3.5 text-slate-500" />
+                        <Pencil className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                         <span>Edit</span>
                       </button>
 
@@ -702,7 +702,7 @@ export default function TeamPage() {
 
                       {/* Block / Unblock Toggle */}
                       {isSelf ? (
-                        <span className="text-[11px] text-gray-400 italic px-1">Self</span>
+                        <span className="text-[11px] text-[var(--text-muted)] italic px-1">Self</span>
                       ) : u.isActive ? (
                         <button
                           type="button"
@@ -719,7 +719,7 @@ export default function TeamPage() {
                           type="button"
                           disabled={toggleBlockMutation.isPending}
                           onClick={() => handleToggleBlock(u.id, true, u.fullName)}
-                          className="inline-flex items-center gap-1 text-xs px-2.5 py-1 text-emerald-700 hover:text-white bg-emerald-50 hover:bg-emerald-600 border border-emerald-200 hover:border-emerald-600 rounded-lg font-semibold transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-xs px-2.5 py-1 text-emerald-700 hover:text-white bg-emerald-50 hover:bg-[var(--accent)] border border-emerald-200 hover:border-emerald-600 rounded-lg font-semibold transition cursor-pointer disabled:opacity-50"
                           title="Unblock and restore login access"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -738,7 +738,7 @@ export default function TeamPage() {
       {/* MODAL 1: Password Reset Modal (Level 3 Super Admin Control) */}
       {showResetModal && targetUser && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[70] p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[var(--border-hairline)]">
             <div className="bg-gradient-to-r from-slate-900 to-indigo-950 px-6 py-4 flex items-center justify-between text-white border-b border-indigo-500/20">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-indigo-400" />
@@ -748,7 +748,7 @@ export default function TeamPage() {
               </div>
               <button
                 onClick={() => setShowResetModal(false)}
-                className="text-slate-400 hover:text-white transition cursor-pointer"
+                className="text-[var(--text-muted)] hover:text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -757,27 +757,27 @@ export default function TeamPage() {
             <div className="p-6">
               {resetSuccessData ? (
                 <div className="space-y-4 text-center py-2 animate-in fade-in duration-150">
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-[var(--accent)] flex items-center justify-center mx-auto shadow-xs">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900 text-base">
+                    <h4 className="font-bold text-[var(--text-primary)] text-base">
                       Temporary Password Dispatched!
                     </h4>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       Sent to <strong>{resetSuccessData.email}</strong>. User will be required to create their permanent password on 1st login.
                     </p>
                   </div>
 
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-left text-xs space-y-2">
+                  <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3.5 text-left text-xs space-y-2">
                     <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+                      <span className="text-[var(--text-muted)] block text-[10px] uppercase font-bold tracking-wider">
                         Login Email
                       </span>
-                      <span className="font-semibold text-slate-800">{resetSuccessData.email}</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{resetSuccessData.email}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+                      <span className="text-[var(--text-muted)] block text-[10px] uppercase font-bold tracking-wider">
                         Assigned Temporary Password
                       </span>
                       <span className="font-mono font-bold text-indigo-700 text-sm select-all">
@@ -785,7 +785,7 @@ export default function TeamPage() {
                       </span>
                     </div>
                     <div className="pt-1 text-[11px] text-emerald-700 flex items-center gap-1 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)]" />
                       <span>Emailed to user's inbox & first-login password prompt active</span>
                     </div>
                   </div>
@@ -811,7 +811,7 @@ export default function TeamPage() {
                     <button
                       type="button"
                       onClick={() => setShowResetModal(false)}
-                      className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition cursor-pointer"
+                      className="px-4 py-2.5 bg-[var(--bg-surface-2)] hover:bg-slate-200 text-[var(--text-secondary)] font-semibold rounded-xl text-xs transition cursor-pointer"
                     >
                       Done
                     </button>
@@ -844,7 +844,7 @@ export default function TeamPage() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                      <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                         Temporary Password <span className="text-red-500">*</span>
                       </label>
                       <button
@@ -864,12 +864,12 @@ export default function TeamPage() {
                         required
                         minLength={12}
                         placeholder="Min 12 chars (upper, lower, number, symbol)"
-                        className="w-full pl-3.5 pr-10 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm bg-gray-50/50 font-mono"
+                        className="w-full pl-3.5 pr-10 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm bg-[var(--bg-surface-2)] font-mono"
                       />
                       <button
                         type="button"
                         onClick={() => setShowNewPw(!showNewPw)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-secondary)] cursor-pointer"
                       >
                         {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -880,7 +880,7 @@ export default function TeamPage() {
                     <button
                       type="button"
                       onClick={() => setShowResetModal(false)}
-                      className="px-4 py-2.5 text-xs text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 font-semibold cursor-pointer"
+                      className="px-4 py-2.5 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-2)] font-semibold cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -912,7 +912,7 @@ export default function TeamPage() {
       {/* MODAL 2: Review Password Reset Requests Modal */}
       {showRequestsModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-gray-100">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-[var(--border-hairline)]">
             <div className="bg-gradient-to-r from-slate-900 to-amber-950 px-6 py-4 flex items-center justify-between text-white border-b border-amber-500/20 shrink-0">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-amber-400" />
@@ -922,7 +922,7 @@ export default function TeamPage() {
               </div>
               <button
                 onClick={() => setShowRequestsModal(false)}
-                className="text-slate-400 hover:text-white transition cursor-pointer"
+                className="text-[var(--text-muted)] hover:text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -930,10 +930,10 @@ export default function TeamPage() {
 
             <div className="p-6 overflow-y-auto space-y-3.5 flex-1">
               {passwordRequests.length === 0 ? (
-                <div className="text-center py-12 text-gray-400 space-y-2">
+                <div className="text-center py-12 text-[var(--text-muted)] space-y-2">
                   <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-500 opacity-80" />
-                  <p className="font-semibold text-gray-700 text-sm">No Password Reset Requests</p>
-                  <p className="text-xs text-gray-400">
+                  <p className="font-semibold text-[var(--text-secondary)] text-sm">No Password Reset Requests</p>
+                  <p className="text-xs text-[var(--text-muted)]">
                     No Level 1 or Level 2 team members currently have pending password reset requests.
                   </p>
                 </div>
@@ -944,18 +944,18 @@ export default function TeamPage() {
                     className={`p-4 rounded-xl border transition space-y-2.5 ${
                       req.status === "pending"
                         ? "bg-amber-50/40 border-amber-200 ring-1 ring-amber-200/60"
-                        : "bg-gray-50/60 border-gray-200 opacity-75"
+                        : "bg-[var(--bg-surface-2)] border-[var(--border-hairline)] opacity-75"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-gray-900 text-sm">
+                          <h4 className="font-bold text-[var(--text-primary)] text-sm">
                             {req.fullName}
                           </h4>
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
-                              ROLE_BADGES[req.role] || "bg-gray-100 text-gray-700"
+                              ROLE_BADGES[req.role] || "bg-[var(--bg-surface-2)] text-[var(--text-secondary)]"
                             }`}
                           >
                             {ROLES.find((r) => r.value === req.role)?.label || req.role}
@@ -972,9 +972,9 @@ export default function TeamPage() {
                             {req.status}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-500 mt-0.5">{req.email}</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">{req.email}</p>
                       </div>
-                      <div className="text-right text-[11px] text-gray-400 shrink-0">
+                      <div className="text-right text-[11px] text-[var(--text-muted)] shrink-0">
                         <span className="flex items-center gap-1 justify-end">
                           <Clock className="w-3 h-3" />
                           {formatDateTime(req.requestedAt)}
@@ -983,8 +983,8 @@ export default function TeamPage() {
                     </div>
 
                     {req.userNotes && (
-                      <div className="bg-white p-2.5 rounded-lg border border-gray-200 text-xs text-gray-700">
-                        <span className="font-semibold text-gray-500 text-[10px] block uppercase">User Note:</span>
+                      <div className="bg-[var(--bg-surface-1)] p-2.5 rounded-lg border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)]">
+                        <span className="font-semibold text-[var(--text-muted)] text-[10px] block uppercase">User Note:</span>
                         {req.userNotes}
                       </div>
                     )}
@@ -995,7 +995,7 @@ export default function TeamPage() {
                           type="button"
                           disabled={rejectRequestMutation.isPending}
                           onClick={() => rejectRequestMutation.mutate(req.id)}
-                          className="px-3 py-1.5 text-xs text-gray-600 hover:text-red-700 hover:bg-red-50 rounded-lg font-medium transition cursor-pointer"
+                          className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-red-700 hover:bg-red-50 rounded-lg font-medium transition cursor-pointer"
                         >
                           Dismiss
                         </button>
@@ -1021,11 +1021,11 @@ export default function TeamPage() {
               )}
             </div>
 
-            <div className="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-end shrink-0">
+            <div className="bg-[var(--bg-surface-2)] px-6 py-3 border-t border-[var(--border-hairline)] flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => setShowRequestsModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-100 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-2)] cursor-pointer"
               >
                 Close
               </button>
@@ -1037,7 +1037,7 @@ export default function TeamPage() {
       {/* MODAL 3: Edit Member Details Modal (Level 3 Super Admin Control) */}
       {showEditModal && editUser && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[var(--border-hairline)]">
             <div className="bg-gradient-to-r from-slate-900 to-slate-800 px-6 py-4 flex items-center justify-between text-white border-b border-slate-700/50">
               <div className="flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-emerald-400" />
@@ -1047,7 +1047,7 @@ export default function TeamPage() {
               </div>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="text-slate-400 hover:text-white transition cursor-pointer"
+                className="text-[var(--text-muted)] hover:text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1066,18 +1066,18 @@ export default function TeamPage() {
               }}
               className="p-6 space-y-4"
             >
-              <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-slate-700">
-                <p className="font-semibold text-slate-800 flex items-center gap-1">
-                  <Shield className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3 text-xs text-[var(--text-secondary)]">
+                <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1">
+                  <Shield className="w-3.5 h-3.5 text-[var(--accent)]" />
                   Level 3 Super Admin Privilege
                 </p>
-                <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
                   You can update the member&apos;s name, login email address, and direct phone / calling line.
                 </p>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1 block">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">
                   Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1086,58 +1086,58 @@ export default function TeamPage() {
                   onChange={(e) => setEditFullName(e.target.value)}
                   required
                   placeholder="Full Name"
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm bg-gray-50/50"
+                  className="w-full px-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent text-sm bg-[var(--bg-surface-2)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1 block">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">
                   Work Email Address <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
                     required
                     placeholder="name@company.com"
-                    className="w-full pl-9 pr-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm bg-gray-50/50"
+                    className="w-full pl-9 pr-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent text-sm bg-[var(--bg-surface-2)]"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400 mt-1">
+                <p className="text-[11px] text-[var(--text-muted)] mt-1">
                   Used as their Textora CRM sign-in account.
                 </p>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1 block">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">
                   Contact Phone / Calling Line
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="tel"
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full pl-9 pr-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm bg-gray-50/50"
+                    className="w-full pl-9 pr-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent text-sm bg-[var(--bg-surface-2)]"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400 mt-1">
+                <p className="text-[11px] text-[var(--text-muted)] mt-1">
                   Primary number for outbound calling in Smart Dialer and SMS routing.
                 </p>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1 block">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">
                   Assigned System Role
                 </label>
                 <select
                   value={editRole}
                   disabled={editUser.id === currentUserId}
                   onChange={(e) => setEditRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm bg-gray-50/50 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full px-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent text-sm bg-[var(--bg-surface-2)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {ROLES.map((r) => (
                     <option key={r.value} value={r.value}>
@@ -1152,18 +1152,18 @@ export default function TeamPage() {
                 )}
               </div>
 
-              <div className="flex gap-2 justify-end pt-2 border-t border-gray-100">
+              <div className="flex gap-2 justify-end pt-2 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="px-4 py-2.5 text-xs text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 font-semibold cursor-pointer"
+                  className="px-4 py-2.5 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-2)] font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updateMemberDetailsMutation.isPending}
-                  className="px-5 py-2.5 text-xs bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/10 cursor-pointer"
+                  className="px-5 py-2.5 text-xs bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:bg-emerald-300 text-white font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/10 cursor-pointer"
                 >
                   {updateMemberDetailsMutation.isPending ? (
                     <>
@@ -1186,12 +1186,12 @@ export default function TeamPage() {
       {/* MODAL 4: Add Member Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-800">Add Team Member</h3>
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl shadow-xl w-full max-w-md">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-hairline)]">
+              <h3 className="font-semibold text-[var(--text-primary)]">Add Team Member</h3>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1199,7 +1199,7 @@ export default function TeamPage() {
 
             <form onSubmit={handleAddUser} className="p-6 space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
+                <label className="text-sm font-medium text-[var(--text-secondary)] mb-1 block">
                   Full Name *
                 </label>
                 <input
@@ -1208,12 +1208,12 @@ export default function TeamPage() {
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   placeholder="e.g. Ramesh Verma"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
+                <label className="text-sm font-medium text-[var(--text-secondary)] mb-1 block">
                   Email Address *
                 </label>
                 <input
@@ -1222,12 +1222,12 @@ export default function TeamPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="ramesh@textorasms.com"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
+                <label className="text-sm font-medium text-[var(--text-secondary)] mb-1 block">
                   Password *
                 </label>
                 <input
@@ -1237,18 +1237,18 @@ export default function TeamPage() {
                   required
                   minLength={12}
                   placeholder="Min 12 chars (upper, lower, number/symbol)"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
+                <label className="text-sm font-medium text-[var(--text-secondary)] mb-1 block">
                   Role *
                 </label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 >
                   {ROLES.map((r) => (
                     <option key={r.value} value={r.value}>
@@ -1259,7 +1259,7 @@ export default function TeamPage() {
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
+                <label className="text-sm font-medium text-[var(--text-secondary)] mb-1 block">
                   Phone Number (optional)
                 </label>
                 <input
@@ -1267,7 +1267,7 @@ export default function TeamPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="9876543210"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--border-hairline)] rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
 
@@ -1275,14 +1275,14 @@ export default function TeamPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 text-sm text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition disabled:opacity-50"
+                  className="px-4 py-2 text-sm bg-[var(--accent)] text-white font-semibold rounded-lg hover:bg-[var(--accent-hover)] transition disabled:opacity-50"
                 >
                   {saving ? "Saving..." : "Create User"}
                 </button>

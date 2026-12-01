@@ -212,7 +212,7 @@ export default function ProfilePage() {
 
   const roleMeta = ROLE_DETAILS[user?.role || ""] || {
     label: user?.role || "Member",
-    badge: "bg-gray-100 text-gray-800 border-gray-200",
+    badge: "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border-[var(--border-hairline)]",
     desc: "Member of Textora Engage CRM platform.",
     permissions: ["Standard workspace access"],
   };
@@ -252,11 +252,11 @@ export default function ProfilePage() {
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2.5">
-          <User className="w-6 h-6 text-emerald-600" />
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
+          <User className="w-6 h-6 text-[var(--accent)]" />
           Account & Profile Settings
         </h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-[var(--text-muted)] mt-1">
           Manage your personal details, preferred language, contact line, and security credentials.
         </p>
       </div>
@@ -265,10 +265,10 @@ export default function ProfilePage() {
         {/* Left Column: Personal Identity & Role Overview */}
         <div className="space-y-6">
           {/* Identity Card */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-6 shadow-xs relative overflow-hidden">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] p-6 shadow-xs relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
 
-            <div className="flex flex-col items-center text-center pb-6 border-b border-gray-100">
+            <div className="flex flex-col items-center text-center pb-6 border-b border-[var(--border-hairline)]">
               <div className="mb-3">
                 {(() => {
                   const safeAvatar = sanitizeExternalUrl(user.avatarUrl, { allowRelative: true });
@@ -285,11 +285,11 @@ export default function ProfilePage() {
                   );
                 })()}
               </div>
-              <h2 className="text-lg font-bold text-gray-900">{user.fullName}</h2>
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">{user.fullName}</h2>
               <span className={`mt-1.5 text-[11px] font-bold px-3 py-1 rounded-full border uppercase tracking-wider ${roleMeta.badge}`}>
                 {roleMeta.label}
               </span>
-              <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-[var(--accent)] font-semibold bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Active Account
               </div>
@@ -298,32 +298,32 @@ export default function ProfilePage() {
             {/* Personal Details List */}
             <div className="pt-5 space-y-3.5 text-xs">
               <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                <Mail className="w-4 h-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <span className="text-gray-400 font-medium block text-[11px] uppercase tracking-wider">Email Address</span>
-                  <span className="text-gray-800 font-semibold truncate block" title={user.email}>
+                  <span className="text-[var(--text-muted)] font-medium block text-[11px] uppercase tracking-wider">Email Address</span>
+                  <span className="text-[var(--text-primary)] font-semibold truncate block" title={user.email}>
                     {user.email}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium mt-0.5">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[var(--accent)] font-medium mt-0.5">
                     <BadgeCheck className="w-3 h-3" /> Verified Work Email
                   </span>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                <Phone className="w-4 h-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <span className="text-gray-400 font-medium block text-[11px] uppercase tracking-wider">Phone / Calling Line</span>
-                  <span className="text-gray-800 font-semibold">
+                  <span className="text-[var(--text-muted)] font-medium block text-[11px] uppercase tracking-wider">Phone / Calling Line</span>
+                  <span className="text-[var(--text-primary)] font-semibold">
                     {user.phoneNumber ? user.phoneNumber : "Not specified"}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Globe className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                <Globe className="w-4 h-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <span className="text-gray-400 font-medium block text-[11px] uppercase tracking-wider">Representative Spoken Languages</span>
+                  <span className="text-[var(--text-muted)] font-medium block text-[11px] uppercase tracking-wider">Representative Spoken Languages</span>
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     {(user.language || "en").split(",").map((c) => {
                       const lang = SUPPORTED_LANGUAGES.find((l) => l.code === c.trim().toLowerCase());
@@ -338,20 +338,20 @@ export default function ProfilePage() {
                       );
                     })}
                   </div>
-                  <span className="text-[10px] text-emerald-600 block mt-1 font-medium">
+                  <span className="text-[10px] text-[var(--accent)] block mt-1 font-medium">
                     Leads matching any of your spoken languages will be routed to you
                   </span>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Building2 className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                <Building2 className="w-4 h-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <span className="text-gray-400 font-medium block text-[11px] uppercase tracking-wider">Workspace Organization</span>
-                  <span className="text-gray-800 font-semibold">
+                  <span className="text-[var(--text-muted)] font-medium block text-[11px] uppercase tracking-wider">Workspace Organization</span>
+                  <span className="text-[var(--text-primary)] font-semibold">
                     {user.tenant.name}
                   </span>
-                  <span className="text-[10px] text-gray-400 block capitalize">
+                  <span className="text-[10px] text-[var(--text-muted)] block capitalize">
                     Plan: {user.tenant.planTier}
                   </span>
                 </div>
@@ -360,21 +360,21 @@ export default function ProfilePage() {
 
             {/* Productivity Counter Cards (if applicable) */}
             {user._count && (
-              <div className="mt-6 pt-5 border-t border-gray-100">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-3">
+              <div className="mt-6 pt-5 border-t border-[var(--border-hairline)]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block mb-3">
                   Lifetime Engagement
                 </span>
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-gray-50 border border-gray-200/70 p-2.5 rounded-xl">
-                    <span className="text-xs text-gray-500 font-medium block">Leads</span>
-                    <span className="text-base font-bold text-gray-900">{user._count.assignedLeads}</span>
+                  <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-2.5 rounded-xl">
+                    <span className="text-xs text-[var(--text-muted)] font-medium block">Leads</span>
+                    <span className="text-base font-bold text-[var(--text-primary)]">{user._count.assignedLeads}</span>
                   </div>
-                  <div className="bg-gray-50 border border-gray-200/70 p-2.5 rounded-xl">
-                    <span className="text-xs text-gray-500 font-medium block">Calls</span>
-                    <span className="text-base font-bold text-gray-900">{user._count.callLogs}</span>
+                  <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-2.5 rounded-xl">
+                    <span className="text-xs text-[var(--text-muted)] font-medium block">Calls</span>
+                    <span className="text-base font-bold text-[var(--text-primary)]">{user._count.callLogs}</span>
                   </div>
-                  <div className="bg-gray-50 border border-gray-200/70 p-2.5 rounded-xl">
-                    <span className="text-xs text-gray-500 font-medium block">Deals</span>
+                  <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-2.5 rounded-xl">
+                    <span className="text-xs text-[var(--text-muted)] font-medium block">Deals</span>
                     <span className="text-base font-bold text-emerald-700">{user._count.deals}</span>
                   </div>
                 </div>
@@ -383,18 +383,18 @@ export default function ProfilePage() {
           </div>
 
           {/* Role Permissions Card */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-6 shadow-xs">
-            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 mb-2">
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] p-6 shadow-xs">
+            <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2 mb-2">
               <Shield className="w-4 h-4 text-indigo-600" />
               Role Authorization & Capabilities
             </h3>
-            <p className="text-xs text-gray-500 mb-3.5 leading-relaxed">
+            <p className="text-xs text-[var(--text-muted)] mb-3.5 leading-relaxed">
               {roleMeta.desc}
             </p>
             <ul className="space-y-2">
               {roleMeta.permissions.map((perm, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-xs text-gray-700 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                <li key={idx} className="flex items-start gap-2 text-xs text-[var(--text-secondary)] font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)] mt-0.5 shrink-0" />
                   <span>{perm}</span>
                 </li>
               ))}
@@ -402,27 +402,27 @@ export default function ProfilePage() {
           </div>
 
           {/* System & Companion Version Card */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 mb-3">
-              <Layers className="w-4 h-4 text-emerald-600" />
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] p-5 shadow-xs">
+            <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2 mb-3">
+              <Layers className="w-4 h-4 text-[var(--accent)]" />
               Software & App Versions
             </h3>
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                <span className="text-gray-500 font-medium">Web CRM Platform</span>
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--border-hairline)]">
+                <span className="text-[var(--text-muted)] font-medium">Web CRM Platform</span>
                 <span className="font-mono font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                   v{APP_VERSION}
                 </span>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                <span className="text-gray-500 font-medium">Android Companion App</span>
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--border-hairline)]">
+                <span className="text-[var(--text-muted)] font-medium">Android Companion App</span>
                 <span className="font-mono font-semibold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
                   v{APP_VERSION}
                 </span>
               </div>
               <div className="flex items-center justify-between pt-0.5">
-                <span className="text-gray-500 font-medium">In-App Auto-Update</span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                <span className="text-[var(--text-muted)] font-medium">In-App Auto-Update</span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Active on crm.textorasms.com
                 </span>
@@ -434,13 +434,13 @@ export default function ProfilePage() {
         {/* Right Column: Editable Profile & Security Forms */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card 1: Personal Details & Language */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-6 shadow-xs">
-            <div className="border-b border-gray-100 pb-4 mb-5">
-              <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
+          <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-[var(--border-hairline)] p-6 shadow-xs">
+            <div className="border-b border-[var(--border-hairline)] pb-4 mb-5">
+              <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[var(--accent)]" />
                 Representative Information & Spoken Language
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Update how your name appears to team members and customers, configure your primary outbound caller line, and set your spoken regional language for lead assignment.
               </p>
             </div>
@@ -448,18 +448,18 @@ export default function ProfilePage() {
             <form onSubmit={handleSaveDetails} className="space-y-4">
               {/* Full Name */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Full Name <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <User className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required
                     placeholder="Aaditya Prabhakar"
-                    className="w-full pl-10 pr-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm bg-gray-50/40"
+                    className="w-full pl-10 pr-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent text-sm bg-[var(--bg-surface-2)]"
                   />
                 </div>
               </div>
@@ -467,18 +467,18 @@ export default function ProfilePage() {
               {/* Email (Readonly) */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                     Work Email Address
                   </label>
-                  <span className="text-[11px] text-gray-400 font-medium">Managed by Administrator</span>
+                  <span className="text-[11px] text-[var(--text-muted)] font-medium">Managed by Administrator</span>
                 </div>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     value={user.email}
                     disabled
-                    className="w-full pl-10 pr-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-100/70 text-gray-500 cursor-not-allowed select-none"
+                    className="w-full pl-10 pr-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl text-sm bg-[var(--bg-surface-2)] text-[var(--text-muted)] cursor-not-allowed select-none"
                   />
                 </div>
               </div>
@@ -486,31 +486,31 @@ export default function ProfilePage() {
               {/* Phone Number */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                     Contact Phone / Calling Line
                   </label>
                   {user.role !== "super_admin" ? (
-                    <span className="text-[11px] text-gray-400 font-medium">Managed by Level 3 Super Admin</span>
+                    <span className="text-[11px] text-[var(--text-muted)] font-medium">Managed by Level 3 Super Admin</span>
                   ) : (
-                    <span className="text-[11px] text-emerald-600 font-medium">Editable (Super Admin)</span>
+                    <span className="text-[11px] text-[var(--accent)] font-medium">Editable (Super Admin)</span>
                   )}
                 </div>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     disabled={user.role !== "super_admin"}
                     placeholder={user.role === "super_admin" ? "+91 98765 43210" : "No phone configured by Admin"}
-                    className={`w-full pl-10 pr-3.5 py-2.5 border border-gray-200 rounded-xl text-sm ${
+                    className={`w-full pl-10 pr-3.5 py-2.5 border border-[var(--border-hairline)] rounded-xl text-sm ${
                       user.role === "super_admin"
-                        ? "focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-gray-50/40"
-                        : "bg-gray-100/70 text-gray-500 cursor-not-allowed select-none"
+                        ? "focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent bg-[var(--bg-surface-2)]"
+                        : "bg-[var(--bg-surface-2)] text-[var(--text-muted)] cursor-not-allowed select-none"
                     }`}
                   />
                 </div>
-                <p className="text-[11px] text-gray-400 mt-1">
+                <p className="text-[11px] text-[var(--text-muted)] mt-1">
                   {user.role === "super_admin"
                     ? "Used as the representative identifier for outbound telephony routing & SMS signatures."
                     : "Phone number is provisioned and managed by your Level 3 Super Admin from the Team Management tab."}
@@ -520,14 +520,14 @@ export default function ProfilePage() {
               {/* Multi-Language Selector */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                     Representative Spoken Languages <span className="text-red-500">*</span>
                   </label>
                   <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                     {selectedLanguages.length} selected
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mb-2.5">
+                <p className="text-xs text-[var(--text-muted)] mb-2.5">
                   Select all languages you can comfortably communicate in with prospects and clients:
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -540,8 +540,8 @@ export default function ProfilePage() {
                         onClick={() => toggleLanguage(lang.code)}
                         className={`flex items-center justify-between p-2.5 rounded-xl border text-left transition text-xs font-medium cursor-pointer ${
                           isSelected
-                            ? "bg-emerald-50/90 border-emerald-500 text-emerald-950 shadow-xs ring-1 ring-emerald-500/30"
-                            : "bg-gray-50/60 border-gray-200 text-gray-700 hover:bg-gray-100/80 hover:border-gray-300"
+                            ? "bg-emerald-50/90 border-[var(--accent)] text-emerald-950 shadow-xs ring-1 ring-[var(--accent)]/30"
+                            : "bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:border-gray-300"
                         }`}
                       >
                         <div className="flex items-center gap-2 truncate">
@@ -550,7 +550,7 @@ export default function ProfilePage() {
                             <span className="font-semibold block truncate leading-tight">
                               {lang.name}
                             </span>
-                            <span className="text-[10px] text-gray-400 block truncate">
+                            <span className="text-[10px] text-[var(--text-muted)] block truncate">
                               {lang.native}
                             </span>
                           </div>
@@ -558,8 +558,8 @@ export default function ProfilePage() {
                         <div
                           className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ml-1.5 transition ${
                             isSelected
-                              ? "bg-emerald-600 text-white"
-                              : "border border-gray-300 bg-white"
+                              ? "bg-[var(--accent)] text-white"
+                              : "border border-gray-300 bg-[var(--bg-surface-1)]"
                           }`}
                         >
                           {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -568,7 +568,7 @@ export default function ProfilePage() {
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-emerald-600 mt-2 font-medium">
+                <p className="text-[11px] text-[var(--accent)] mt-2 font-medium">
                   Leads arriving with any of your spoken languages (e.g. Tamil, Hindi, Gujarati) will be routed and matched to you.
                 </p>
               </div>
@@ -578,7 +578,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={updateProfileMutation.isPending}
-                  className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-300 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm flex items-center gap-2 shadow-xs shadow-emerald-900/10 cursor-pointer"
+                  className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:bg-emerald-300 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm flex items-center gap-2 shadow-xs shadow-emerald-900/10 cursor-pointer"
                 >
                   {updateProfileMutation.isPending ? (
                     <>

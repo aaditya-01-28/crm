@@ -43,18 +43,28 @@ export async function GET(request: NextRequest) {
 
   try {
     return await withClient(async (client) => {
-      const res = await client.query(
-        `SELECT u.id, u.full_name as "fullName", u.email, u.phone_number as "phoneNumber",
-                u.role, u.language, u.is_active as "isActive", u.created_at as "createdAt",
-                COALESCE(u.daily_call_target, 60)::int as "dailyCallTarget",
-                (SELECT COUNT(*)::int FROM leads WHERE assigned_rep_id = u.id AND tenant_id = u.tenant_id) as "assignedLeadsCount",
-                (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "callLogsCount",
-                (SELECT COUNT(*)::int FROM deals WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "dealsCount"
-         FROM users u
-         WHERE u.tenant_id = $1
-         ORDER BY u.created_at ASC`,
-        [tenantId]
-      );
+      const [res, orgRes] = await Promise.all([
+        client.query(
+          `SELECT u.id, u.full_name as "fullName", u.email, u.phone_number as "phoneNumber",
+                  u.role, u.language, u.is_active as "isActive", u.created_at as "createdAt",
+                  COALESCE(u.daily_call_target, 60)::int as "dailyCallTarget",
+                  (SELECT COUNT(*)::int FROM leads WHERE assigned_rep_id = u.id AND tenant_id = u.tenant_id) as "assignedLeadsCount",
+                  (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "callLogsCount",
+                  (SELECT COUNT(*)::int FROM deals WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "dealsCount"
+           FROM users u
+           WHERE u.tenant_id = $1
+           ORDER BY u.created_at ASC`,
+          [tenantId]
+        ),
+        client.query(
+          `SELECT COALESCE(plan_tier, 'internal') as "planTier",
+                  COALESCE(subscription_status, 'active') as "subscriptionStatus",
+                  COALESCE(max_users, 25)::int as "maxUsers",
+                  subscription_expires_at as "subscriptionExpiresAt"
+           FROM organizations WHERE id = $1 LIMIT 1`,
+          [tenantId]
+        ),
+      ]);
 
       const users = res.rows.map((r) => ({
         id: r.id,
@@ -73,7 +83,18 @@ export async function GET(request: NextRequest) {
         },
       }));
 
-      return NextResponse.json({ users });
+      const activeCount = users.filter((u) => u.isActive).length;
+      const org = orgRes.rows[0];
+      return NextResponse.json({
+        users,
+        seatUsage: {
+          used: activeCount,
+          max: Number(org?.maxUsers ?? 25),
+          planTier: org?.planTier || "internal",
+          subscriptionStatus: org?.subscriptionStatus || "active",
+          subscriptionExpiresAt: org?.subscriptionExpiresAt ? new Date(org.subscriptionExpiresAt).toISOString() : null,
+        },
+      });
     });
   } catch (error) {
     console.error("[TEAM_GET_ERROR]", error);
@@ -119,6 +140,24 @@ export async function POST(request: NextRequest) {
     }
 
     return await withClient(async (client) => {
+      const seatCheck = await client.query(
+        `SELECT COALESCE(o.max_users, 25)::int as "maxUsers",
+                (SELECT COUNT(*)::int FROM users WHERE tenant_id = $1 AND is_active = true) as "activeUsers"
+         FROM organizations o WHERE o.id = $1 LIMIT 1`,
+        [tenantId]
+      );
+      if (seatCheck.rows.length > 0) {
+        const { maxUsers, activeUsers } = seatCheck.rows[0];
+        if (Number(activeUsers) >= Number(maxUsers)) {
+          return NextResponse.json(
+            {
+              error: `Seat limit reached (${activeUsers}/${maxUsers} active users). Upgrade your plan or deactivate an unused user to add more members.`,
+            },
+            { status: 403 }
+          );
+        }
+      }
+
       const existing = await client.query(
         "SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1",
         [cleanEmail]

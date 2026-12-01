@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken, signAccessToken, signRefreshToken, setAuthCookies, validateSessionRecord } from "@/lib/auth";
-import { queryUserById } from "@/lib/db";
+import { queryUserById, withClient } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/security";
+import { isPlatformOwnerEmail, isSubscriptionActive } from "@/lib/plans";
+import { getTenantCatalog } from "@/lib/catalog";
 
 export async function POST(request: NextRequest) {
   try {
@@ -55,8 +57,16 @@ export async function POST(request: NextRequest) {
 
     // Ensure user & org still exist, are active, and token_version matches
     const user = await queryUserById(payload.sub);
-    if (!user || !user.isActive || !user.orgIsActive) {
-      return NextResponse.json({ error: "Account or organization is inactive." }, { status: 403 });
+    if (!user || !user.isActive) {
+      return NextResponse.json({ error: "Account is inactive." }, { status: 403 });
+    }
+    const subCheck = isSubscriptionActive({
+      orgIsActive: user.orgIsActive,
+      subscriptionStatus: user.subscriptionStatus,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
+    });
+    if (!subCheck.active) {
+      return NextResponse.json({ error: subCheck.reason || "Organization subscription is inactive." }, { status: 403 });
     }
 
     const validSession = validateSessionRecord(payload, {
@@ -67,6 +77,8 @@ export async function POST(request: NextRequest) {
       tokenVersion: user.tokenVersion,
       mustChangePassword: user.mustChangePassword,
       orgIsActive: user.orgIsActive,
+      subscriptionStatus: user.subscriptionStatus,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
     });
     if (!validSession) {
       return NextResponse.json({ error: "Session has been revoked. Please log in again." }, { status: 401 });
@@ -93,6 +105,12 @@ export async function POST(request: NextRequest) {
     );
     const newRefreshToken = await signRefreshToken(newPayload);
 
+    let catalogItems: unknown[] = [];
+    await withClient(async (client) => {
+      const cat = await getTenantCatalog(client, user.tenantId, { planTier: user.planTier });
+      catalogItems = cat.items;
+    }).catch(() => {});
+
     const response = NextResponse.json({
       success: true,
       accessToken: newAccessToken,
@@ -102,7 +120,9 @@ export async function POST(request: NextRequest) {
         fullName: user.fullName,
         email: user.email,
         role: user.role,
-        tenantName: user.tenant?.name || "Textora",
+        tenantName: user.tenant?.name || "Textora Engage",
+        tenant: { ...user.tenant, catalog: catalogItems },
+        isPlatformOwner: isPlatformOwnerEmail(user.email),
         avatarUrl: user.avatarUrl ?? null,
       },
     });

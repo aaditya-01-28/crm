@@ -312,51 +312,51 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+    <div className="bg-[var(--bg-surface-1)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
       {/* Card Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-850 to-emerald-950 px-6 py-5 border-b border-emerald-500/20">
+      <div className="bg-[var(--bg-surface-2)] px-6 py-5 border-b border-[var(--border-hairline)] border-t-2 border-t-[var(--accent)]">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span
                 className={cn(
-                  "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                  "text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] border border-emerald-500/20 capitalize"
                 )}
               >
-                {lead.status.replace("_", " ").toUpperCase()}
+                {lead.status.replace(/_/g, " ")}
               </span>
               {lead.businessVertical && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
                   {lead.businessVertical}
                 </span>
               )}
               {lead.serviceType && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--bg-surface-1)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
                   {lead.serviceType}
                 </span>
               )}
               {lead.preferredLanguage && (
-                <span className="text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
-                  <Languages className="w-3 h-3 text-indigo-400" />
+                <span className="text-xs bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
+                  <Languages className="w-3 h-3" />
                   {formatLanguageLabels(lead.preferredLanguage) || lead.preferredLanguage}
                 </span>
               )}
               {lead.rnrCount > 0 && (
-                <span className="text-xs bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25 px-2 py-0.5 rounded-md font-mono font-semibold tabular-nums">
                   RNR ×{lead.rnrCount}
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
-                {lead.companyName || "Unnamed Prospect"}
+              <h2 className="text-xl font-semibold text-[var(--text-primary)] tracking-tight">
+                {lead.companyName || "Unnamed prospect"}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsEditingLead(!isEditingLead)}
                 title="Edit lead contact or company name"
-                className="text-emerald-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition cursor-pointer"
+                className="text-[var(--text-muted)] hover:text-[var(--accent)] p-1 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
               >
                 <Edit3 className="w-4 h-4" />
               </button>
@@ -364,26 +364,26 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
 
             <div className="flex items-center gap-2">
               {lead.contactName ? (
-                <p className="text-slate-300 text-sm flex items-center gap-1 font-medium">
-                  <User className="w-3.5 h-3.5 text-emerald-400" />
+                <p className="text-[var(--text-secondary)] text-sm flex items-center gap-1.5 font-medium">
+                  <User className="w-3.5 h-3.5 text-[var(--accent)]" />
                   {lead.contactName}
                 </p>
               ) : (
                 <button
                   type="button"
                   onClick={() => setIsEditingLead(true)}
-                  className="text-xs text-emerald-400 hover:text-emerald-300 font-medium underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-[var(--accent)] hover:underline font-medium flex items-center gap-1 cursor-pointer"
                 >
                   <User className="w-3 h-3" />
-                  + Add Contact Name
+                  Add contact name
                 </button>
               )}
             </div>
           </div>
 
           <div className="text-right shrink-0">
-            <p className="text-slate-400 text-xs">Origin Source</p>
-            <p className="text-emerald-300 text-sm font-semibold">{lead.source}</p>
+            <p className="text-[var(--text-muted)] text-xs">Source</p>
+            <p className="text-[var(--text-primary)] text-sm font-medium">{lead.source}</p>
           </div>
         </div>
       </div>
@@ -401,7 +401,7 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
             <button
               type="button"
               onClick={() => setIsEditingLead(false)}
-              className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="text-[var(--text-muted)] hover:text-[var(--text-secondary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -409,7 +409,7 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-0.5">
+              <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                 Contact Person Name
               </label>
               <input
@@ -417,12 +417,12 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
                 value={editContactName}
                 onChange={(e) => setEditContactName(e.target.value)}
                 placeholder="e.g. Dr. Rakesh Sharma"
-                className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-0.5">
+              <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                 Company / Organization Name
               </label>
               <input
@@ -430,12 +430,12 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
                 value={editCompanyName}
                 onChange={(e) => setEditCompanyName(e.target.value)}
                 placeholder="e.g. Apex Diagnostic Center"
-                className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-0.5">
+              <label className="text-xs font-medium text-[var(--text-secondary)] block mb-0.5">
                 Industry Vertical
               </label>
               <input
@@ -443,7 +443,7 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
                 value={editVertical}
                 onChange={(e) => setEditVertical(e.target.value)}
                 placeholder="e.g. Pathlab, Real Estate, Gym"
-                className="w-full text-xs px-3 py-2 bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
@@ -470,14 +470,14 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
             <button
               type="button"
               onClick={() => setIsEditingLead(false)}
-              className="px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded-lg"
+              className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] rounded-lg"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSavingLead}
-              className="px-4 py-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
+              className="px-4 py-1.5 text-xs bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold rounded-lg flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               {isSavingLead ? "Saving..." : "Save Details"}
@@ -489,7 +489,7 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
       {/* Card Body */}
       <div className="px-6 py-5 space-y-5">
         {/* Info Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50/75 p-3.5 rounded-xl border border-gray-100">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[var(--bg-surface-2)] p-3.5 rounded-xl border border-[var(--border-hairline)]">
           <InfoItem icon={Phone} label="Phone Number" value={lead.phoneNumber} />
           <InfoItem icon={Building2} label="Vertical" value={lead.businessVertical || "General"} />
           <InfoItem icon={Tag} label="Service" value={lead.serviceType || "WhatsApp API"} />
@@ -498,39 +498,33 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
 
         {/* ACTIVE CALL HUD (When call is active or ringing) */}
         {callStarted && (
-          <div className="p-4 rounded-xl bg-gradient-to-r from-slate-900 via-slate-850 to-emerald-950 text-white border border-emerald-500/30 shadow-md animate-in fade-in duration-200 space-y-3">
+          <div className="p-4 rounded-xl bg-slate-900 text-white border border-slate-800 border-l-2 border-l-[var(--accent)] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                {/* Waveform indicator */}
-                <div className="flex items-end gap-1 h-6">
-                  <span className="w-1 bg-emerald-400 rounded-full animate-pulse h-4" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-bounce h-6" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-pulse h-3" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-bounce h-5" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-pulse h-4" />
-                </div>
+                {/* Live indicator */}
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                    <span className="text-xs font-medium text-emerald-400">
                       {pushStatus === "dispatching"
                         ? "Signal Dispatched"
                         : pushStatus === "ringing"
                         ? "Phone Companion Ringing"
                         : "Live SIM Telephony"}
                     </span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" /> REC
+                    <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400" /> Rec
                     </span>
                   </div>
-                  <p className="text-sm font-mono mt-0.5">
-                    Connected to <strong className="text-white">{lead.phoneNumber}</strong>
+                  <p className="text-sm font-mono mt-0.5 tabular-nums">
+                    Connected to <strong className="text-white font-medium">{lead.phoneNumber}</strong>
                   </p>
                 </div>
               </div>
 
               {/* Call Duration */}
               <div className="text-right">
-                <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono block">
+                <span className="text-xs text-[var(--text-muted)] font-mono block">
                   Duration
                 </span>
                 <span className="font-mono text-2xl font-black text-emerald-400">
@@ -575,25 +569,25 @@ export function DialerCard({ lead: initialLead, onDisposed, onCallLogged }: Dial
         {/* Quick Call Note / Observation Input */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Call Observation / Quick Note
             </label>
-            <span className="text-[11px] text-gray-400">Auto-attached to disposition</span>
+            <span className="text-[11px] text-[var(--text-muted)]">Auto-attached to disposition</span>
           </div>
           <div className="relative">
-            <FileText className="w-4 h-4 absolute left-3.5 top-3 text-gray-400" />
+            <FileText className="w-4 h-4 absolute left-3.5 top-3 text-[var(--text-muted)]" />
             <input
               type="text"
               value={quickNote}
               onChange={(e) => setQuickNote(e.target.value)}
               placeholder="e.g. 'Interested in 50k WhatsApp API credits, requested demo tomorrow 4 PM'..."
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--text-primary)] placeholder-gray-400 focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-[var(--accent)] transition"
             />
           </div>
         </div>
 
         {/* Grouped Disposition Bar */}
-        <div className="pt-2 border-t border-gray-100">
+        <div className="pt-2 border-t border-[var(--border-hairline)]">
           <DispositionBar
             onDispose={handleDispose}
             disabled={isDisposing}
@@ -625,12 +619,12 @@ function InfoItem({
 }) {
   return (
     <div className="flex items-start gap-2">
-      <div className="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-        <Icon className="w-3.5 h-3.5 text-gray-500" />
+      <div className="w-7 h-7 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+        <Icon className="w-3.5 h-3.5 text-[var(--text-muted)]" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] text-gray-400 leading-tight uppercase font-medium">{label}</p>
-        <p className="text-xs font-semibold text-gray-800 leading-tight truncate mt-0.5">
+        <p className="text-[10px] text-[var(--text-muted)] leading-tight uppercase font-medium">{label}</p>
+        <p className="text-xs font-semibold text-[var(--text-primary)] leading-tight truncate mt-0.5">
           {value}
         </p>
       </div>

@@ -299,4 +299,104 @@ export async function sendTemporaryPasswordEmail({
   return { success: true, delivered: false };
 }
 
+interface SendWorkspaceWelcomeParams {
+  to: string;
+  adminName: string;
+  orgName: string;
+  tempPassword: string;
+  planLabel: string;
+  maxUsers: number;
+  expiresAt?: string | null;
+  loginUrl: string;
+}
+
+export async function sendWorkspaceWelcomeEmail({
+  to,
+  adminName,
+  orgName,
+  tempPassword,
+  planLabel,
+  maxUsers,
+  expiresAt,
+  loginUrl,
+}: SendWorkspaceWelcomeParams): Promise<{ success: boolean; delivered: boolean }> {
+  const host = process.env.SMTP_HOST;
+  const port = parseInt(process.env.SMTP_PORT || "587", 10);
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  const from = process.env.SMTP_FROM || "noreply@textorasms.com";
+
+  const safeAdmin = escapeHtml(adminName);
+  const safeOrg = escapeHtml(orgName);
+  const safeEmail = escapeHtml(to);
+  const safeTemp = escapeHtml(tempPassword);
+  const safePlan = escapeHtml(planLabel);
+  const safeUrl = escapeHtml(loginUrl);
+  const safeExpiry = expiresAt ? escapeHtml(new Date(expiresAt).toLocaleDateString()) : "No expiry";
+
+  const emailHtml = `
+  <!DOCTYPE html>
+  <html>
+  <head><meta charset="utf-8"><title>Welcome to Textora Engage</title></head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b;">
+    <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden;">
+      <div style="background-color: #0f172a; padding: 24px 32px; border-bottom: 3px solid #10b981; text-align: center;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 700;">Welcome to Textora Engage</h1>
+        <p style="color: #34d399; margin: 4px 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase;">Your CRM Workspace Is Ready</p>
+      </div>
+      <div style="padding: 32px;">
+        <p style="font-size: 14px; line-height: 1.6; margin: 0 0 16px;">Hello <strong>${safeAdmin}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 20px;">
+          Your dedicated workspace for <strong>${safeOrg}</strong> has been provisioned on <strong>Textora Engage</strong>. Here are your sign-in credentials and plan details:
+        </p>
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 24px; font-size: 13px; line-height: 1.8;">
+          <div><strong>Workspace:</strong> ${safeOrg}</div>
+          <div><strong>Plan:</strong> ${safePlan} (${maxUsers} user seats · Expires: ${safeExpiry})</div>
+          <div><strong>Login Email:</strong> ${safeEmail}</div>
+          <div><strong>Temporary Password:</strong> <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;">${safeTemp}</code></div>
+        </div>
+        <div style="text-align: center; margin: 24px 0;">
+          <a href="${safeUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 32px; border-radius: 10px; text-decoration: none;">
+            Sign In to Your Workspace
+          </a>
+        </div>
+        <p style="font-size: 12px; color: #64748b; line-height: 1.5; margin: 16px 0 0;">
+          For security, you will be prompted to set a permanent password on your first sign-in. Once inside, visit <strong>Workspace</strong> to upload your company logo, set your accent color, and customize your WhatsApp pitch template.
+        </p>
+      </div>
+      <div style="background-color: #f8fafc; padding: 16px 32px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8;">
+        © Textora Technologies · Textora Engage CRM
+      </div>
+    </div>
+  </body>
+  </html>
+  `;
+
+  if (host && user && pass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465,
+        auth: { user, pass },
+      });
+
+      await transporter.sendMail({
+        from: `"Textora Engage" <${from}>`,
+        to,
+        subject: `Welcome to Textora Engage — ${orgName} Workspace Ready`,
+        html: emailHtml,
+        text: `Hello ${adminName},\n\nYour Textora Engage workspace for ${orgName} is ready.\nPlan: ${planLabel} (${maxUsers} seats)\nLogin URL: ${loginUrl}\nEmail: ${to}\nTemporary Password: ${tempPassword}\n\nYou will be asked to set a new password upon first sign-in.`,
+      });
+
+      return { success: true, delivered: true };
+    } catch (error) {
+      console.error("[MAIL ERROR] Failed to send workspace welcome email:", error);
+      return { success: false, delivered: false };
+    }
+  }
+
+  return { success: true, delivered: false };
+}
+
 

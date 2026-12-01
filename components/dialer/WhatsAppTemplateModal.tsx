@@ -120,9 +120,9 @@ export function WhatsAppTemplateModal({ lead, onClose }: WhatsAppTemplateModalPr
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl max-w-lg w-full border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-lg w-full border border-[var(--border-hairline)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-[var(--accent)] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
               <MessageSquare className="w-4 h-4 text-white" />
@@ -146,7 +146,7 @@ export function WhatsAppTemplateModal({ lead, onClose }: WhatsAppTemplateModalPr
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-4">
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] block mb-2">
               Select Meta Pre-Approved Template
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -159,21 +159,21 @@ export function WhatsAppTemplateModal({ lead, onClose }: WhatsAppTemplateModalPr
                     onClick={() => handleSelectTemplate(tmpl.id)}
                     className={`text-left p-3 rounded-xl border text-xs transition cursor-pointer flex flex-col justify-between ${
                       isSelected
-                        ? "bg-emerald-50/80 border-emerald-500 ring-1 ring-emerald-500 text-emerald-950 font-semibold"
-                        : "bg-gray-50 border-gray-200 hover:bg-gray-100 text-gray-700"
+                        ? "bg-emerald-50/80 border-[var(--accent)] ring-1 ring-[var(--accent)] text-emerald-950 font-semibold"
+                        : "bg-[var(--bg-surface-2)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)] text-[var(--text-secondary)]"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold truncate text-[11px]">{tmpl.name}</span>
                       <span
                         className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
-                          isSelected ? "bg-emerald-200 text-emerald-900" : "bg-gray-200 text-gray-700"
+                          isSelected ? "bg-emerald-200 text-emerald-900" : "bg-gray-200 text-[var(--text-secondary)]"
                         }`}
                       >
                         {tmpl.badge}
                       </span>
                     </div>
-                    <span className="text-[10px] text-gray-500">{tmpl.category}</span>
+                    <span className="text-[10px] text-[var(--text-muted)]">{tmpl.category}</span>
                   </button>
                 );
               })}
@@ -182,10 +182,10 @@ export function WhatsAppTemplateModal({ lead, onClose }: WhatsAppTemplateModalPr
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-gray-500">
+              <label className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                 Message Preview & Edit
               </label>
-              <span className="text-[10px] text-gray-400 font-mono">
+              <span className="text-[10px] text-[var(--text-muted)] font-mono">
                 {customText.length} characters
               </span>
             </div>
@@ -193,19 +193,19 @@ export function WhatsAppTemplateModal({ lead, onClose }: WhatsAppTemplateModalPr
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
               rows={5}
-              className="w-full text-xs p-3.5 bg-gray-50 border border-gray-300 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 leading-relaxed font-sans text-gray-800 resize-none"
+              className="w-full text-xs p-3.5 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl outline-none focus:bg-[var(--bg-surface-1)] focus:ring-2 focus:ring-[var(--accent)] focus:border-[var(--accent)] leading-relaxed font-sans text-[var(--text-primary)] resize-none"
             />
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-[var(--bg-surface-2)] border-t border-[var(--border-hairline)] flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={handleCopy}
-            className="px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-200 rounded-xl transition flex items-center gap-1.5"
+            className="px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-gray-200 rounded-xl transition flex items-center gap-1.5"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? "Copied!" : "Copy Text"}
           </button>
 
@@ -213,7 +213,7 @@ export function WhatsAppTemplateModal({ lead, onClose }: WhatsAppTemplateModalPr
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-200 rounded-xl transition"
+              className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-gray-200 rounded-xl transition"
             >
               Cancel
             </button>

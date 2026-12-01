@@ -143,20 +143,20 @@ export default function DashboardPage() {
       {isLoading && (
         <div className="space-y-6 animate-pulse">
           {/* Top Banner Skeleton */}
-          <div className="h-24 bg-gray-200/80 rounded-2xl border border-gray-200/50" />
+          <div className="h-24 bg-gray-200/80 rounded-2xl border border-[var(--border-hairline)]" />
 
           {/* KPI Cards Skeleton */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="h-32 bg-gray-200/70 rounded-2xl border border-gray-200/40" />
-            <div className="h-32 bg-gray-200/70 rounded-2xl border border-gray-200/40" />
-            <div className="h-32 bg-gray-200/70 rounded-2xl border border-gray-200/40" />
-            <div className="h-32 bg-gray-200/70 rounded-2xl border border-gray-200/40" />
+            <div className="h-32 bg-gray-200/70 rounded-2xl border border-[var(--border-hairline)]" />
+            <div className="h-32 bg-gray-200/70 rounded-2xl border border-[var(--border-hairline)]" />
+            <div className="h-32 bg-gray-200/70 rounded-2xl border border-[var(--border-hairline)]" />
+            <div className="h-32 bg-gray-200/70 rounded-2xl border border-[var(--border-hairline)]" />
           </div>
 
           {/* Content Grids Skeleton */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 h-96 bg-gray-200/60 rounded-2xl border border-gray-200/30" />
-            <div className="h-96 bg-gray-200/60 rounded-2xl border border-gray-200/30" />
+            <div className="lg:col-span-2 h-96 bg-gray-200/60 rounded-2xl border border-[var(--border-hairline)]" />
+            <div className="h-96 bg-gray-200/60 rounded-2xl border border-[var(--border-hairline)]" />
           </div>
         </div>
       )}
@@ -218,32 +218,32 @@ export default function DashboardPage() {
           {/* Accounts & Operations Payment Verification Summary */}
           {!isAdmin(role) && !isSalesManager(role) && !isSalesRep(role) && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl border border-amber-200 p-5 shadow-xs space-y-2">
+              <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-amber-200 p-5 shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">
                     Pending Verification
                   </span>
                   <Clock className="w-4 h-4 text-amber-600" />
                 </div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-2xl font-bold text-[var(--text-primary)]">
                   {data.metrics?.pendingPaymentsCount ?? 0} Deals
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[var(--text-muted)]">
                   Value: {formatCurrency(data.metrics?.pendingPaymentsValue ?? 0)}
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-emerald-200 p-5 shadow-xs space-y-2">
+              <div className="bg-[var(--bg-surface-1)] rounded-2xl border border-emerald-200 p-5 shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
                     Verified Revenue ({periodLabel})
                   </span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--accent)]" />
                 </div>
                 <p className="text-2xl font-bold text-emerald-700">
                   {formatCurrency(data.metrics?.verifiedRevenue ?? 0)}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[var(--text-muted)]">
                   All-time verified: {formatCurrency(data.metrics?.allTimeVerifiedRevenue ?? 0)}
                 </p>
               </div>
@@ -260,7 +260,7 @@ export default function DashboardPage() {
                 </div>
                 <Link
                   href="/payments"
-                  className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition"
+                  className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition"
                 >
                   Open Payments Queue
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -1,5 +1,6 @@
 import { requireActiveSession } from "@/lib/auth";
-import { query } from "@/lib/db";
+import { query, queryUserById } from "@/lib/db";
+import { isPlatformOwnerEmail } from "@/lib/plans";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
@@ -24,12 +25,26 @@ export default async function DashboardLayout({
   let enrichedUser = session;
   let userPhone: string | null = session.phoneNumber || null;
   let userEmail: string | null = session.email || null;
+  let tenantInfo = {
+    name: "Textora Engage",
+    planTier: "internal",
+    subscriptionStatus: "active",
+    maxUsers: 25,
+    subscriptionExpiresAt: null as string | null,
+    brandLogoUrl: null as string | null,
+    brandPrimaryColor: null as string | null,
+    whatsappPitchTemplate: null as string | null,
+    supportEmail: null as string | null,
+  };
 
   try {
-    const userRes = await query<{ lastLoginAt: Date | null; phoneNumber: string | null; email: string | null }>(
-      `SELECT last_login_at as "lastLoginAt", phone_number as "phoneNumber", email FROM users WHERE id = $1 AND tenant_id = $2`,
-      [session.sub, session.tenantId]
-    );
+    const [userRes, fullUser] = await Promise.all([
+      query<{ lastLoginAt: Date | null; phoneNumber: string | null; email: string | null }>(
+        `SELECT last_login_at as "lastLoginAt", phone_number as "phoneNumber", email FROM users WHERE id = $1 AND tenant_id = $2`,
+        [session.sub, session.tenantId]
+      ),
+      queryUserById(session.sub),
+    ]);
     if (userRes[0]) {
       if (userRes[0].lastLoginAt && !session.lastLoginAt && !session.loginAt) {
         enrichedUser = {
@@ -44,7 +59,12 @@ export default async function DashboardLayout({
         userEmail = userRes[0].email;
       }
     }
+    if (fullUser?.tenant) {
+      tenantInfo = fullUser.tenant;
+    }
   } catch {}
+
+  const isPlatformOwner = isPlatformOwnerEmail(userEmail || session.email);
 
   return (
     <SessionProvider
@@ -53,13 +73,17 @@ export default async function DashboardLayout({
       userName={session.fullName}
       userEmail={userEmail || session.email}
       userPhone={userPhone || session.phoneNumber || undefined}
+      isPlatformOwner={isPlatformOwner}
+      tenant={tenantInfo}
     >
       <SidebarProvider>
-        <div className="flex h-screen overflow-hidden bg-slate-50">
+        <div className="flex h-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
           <Sidebar role={session.role} />
           <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
             <TopBar user={enrichedUser} />
-            <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
+            <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+              <div className="mx-auto w-full max-w-[1600px]">{children}</div>
+            </main>
           </div>
         </div>
         <AgendaNotificationListener />

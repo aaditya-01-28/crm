@@ -1,7 +1,7 @@
 "use client";
 
 import { X, Plus, Tag } from "lucide-react";
-import { SERVICE_INTERESTS } from "@/lib/utils";
+import { useTenantCatalog } from "@/lib/use-tenant-catalog";
 
 interface MultiServiceSelectProps {
   selectedServices: string[];
@@ -22,6 +22,8 @@ export function MultiServiceSelect({
   className = "",
   disabled = false,
 }: MultiServiceSelectProps) {
+  const { grouped } = useTenantCatalog();
+
   function handleAdd(service: string) {
     const trimmed = service.trim();
     if (!trimmed) return;
@@ -34,19 +36,21 @@ export function MultiServiceSelect({
     onChange(selectedServices.filter((s) => s !== serviceToRemove));
   }
 
-  // Available default options that are not yet selected
-  const availableOptions = SERVICE_INTERESTS.filter(
-    (s) => !selectedServices.includes(s)
-  );
+  const availableGroups = grouped
+    .map((g) => ({
+      groupLabel: g.groupLabel,
+      items: g.items.filter((i) => !selectedServices.includes(i.name)),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <div className={`space-y-1.5 ${className}`}>
       {label && (
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold text-gray-700 block">
+          <label className="text-xs font-semibold text-[var(--text-secondary)] block">
             {label} {required && <span className="text-rose-500">*</span>}
           </label>
-          <span className="text-[10px] text-gray-400">
+          <span className="text-[10px] text-[var(--text-muted)]">
             {selectedServices.length}{" "}
             {selectedServices.length === 1 ? "service" : "services"} selected
           </span>
@@ -54,7 +58,7 @@ export function MultiServiceSelect({
       )}
 
       {/* Selected Services Tags */}
-      <div className="flex flex-wrap gap-1.5 min-h-[34px] p-2 bg-gray-50/80 border border-gray-200 rounded-lg">
+      <div className="flex flex-wrap gap-1.5 min-h-[34px] p-2 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg">
         {selectedServices.map((service) => (
           <span
             key={service}
@@ -76,7 +80,7 @@ export function MultiServiceSelect({
         ))}
 
         {selectedServices.length === 0 && (
-          <span className="text-xs text-gray-400 italic flex items-center py-0.5">
+          <span className="text-xs text-[var(--text-muted)] italic flex items-center py-0.5">
             No services selected yet. Add from the dropdown below.
           </span>
         )}
@@ -93,32 +97,39 @@ export function MultiServiceSelect({
                   handleAdd(e.target.value);
                 }
               }}
-              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500 text-gray-700 cursor-pointer shadow-2xs"
+              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--text-secondary)] cursor-pointer shadow-2xs"
             >
               <option value="">{placeholder}</option>
-              {availableOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  + {opt}
-                </option>
+              {availableGroups.map((group) => (
+                <optgroup key={group.groupLabel} label={group.groupLabel}>
+                  {group.items.map((opt) => (
+                    <option key={opt.id} value={opt.name}>
+                      + {opt.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
 
           {/* Quick Click Suggestions */}
-          {availableOptions.length > 0 && (
+          {availableGroups.flatMap((g) => g.items).length > 0 && (
             <div className="flex flex-wrap items-center gap-1 pt-0.5">
-              <span className="text-[10px] text-gray-400 mr-1">Suggestions:</span>
-              {availableOptions.slice(0, 5).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => handleAdd(s)}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-white hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 hover:border-emerald-200 transition flex items-center gap-1 font-medium shadow-2xs"
-                >
-                  <Plus className="w-2.5 h-2.5" />
-                  {s}
-                </button>
-              ))}
+              <span className="text-[10px] text-[var(--text-muted)] mr-1">Suggestions:</span>
+              {availableGroups
+                .flatMap((g) => g.items)
+                .slice(0, 5)
+                .map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => handleAdd(s.name)}
+                    className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-surface-1)] hover:bg-emerald-50 text-[var(--text-secondary)] hover:text-[var(--accent-hover)] border border-[var(--border-hairline)] hover:border-emerald-200 transition flex items-center gap-1 font-medium shadow-2xs"
+                  >
+                    <Plus className="w-2.5 h-2.5" />
+                    {s.name}
+                  </button>
+                ))}
             </div>
           )}
         </div>

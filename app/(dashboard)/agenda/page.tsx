@@ -171,11 +171,11 @@ export default function AgendaPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <CalendarClock className="w-6 h-6 text-emerald-600" />
+          <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <CalendarClock className="w-6 h-6 text-[var(--accent)]" />
             Follow-Up Agenda
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             Callbacks, demos, and scheduled tasks. Click any task to open lead dossier or update outcome.
           </p>
         </div>
@@ -183,18 +183,18 @@ export default function AgendaPage() {
         <button
           onClick={handleRefresh}
           disabled={isFetching}
-          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-2xs disabled:opacity-50 cursor-pointer self-start sm:self-auto"
+          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl hover:bg-[var(--bg-surface-2)] transition shadow-2xs disabled:opacity-50 cursor-pointer self-start sm:self-auto"
           title="Refresh Agenda Tasks"
         >
           <RefreshCw
-            className={cn("w-3.5 h-3.5", isFetching && "animate-spin text-emerald-600")}
+            className={cn("w-3.5 h-3.5", isFetching && "animate-spin text-[var(--accent)]")}
           />
           <span>Refresh</span>
         </button>
       </div>
 
       {/* Level 2 & Level 3 Filter Bar + Quick Summary Strip */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs space-y-3">
+      <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-3.5 shadow-2xs space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
             <span className="text-xs font-semibold text-emerald-800">Today&apos;s Schedule</span>
@@ -215,15 +215,15 @@ export default function AgendaPage() {
         </div>
 
         {canFilterAgenda && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--border-hairline)]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 mr-1">
-                <Filter className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1 mr-1">
+                <Filter className="w-3.5 h-3.5 text-[var(--accent)]" />
                 Filters:
               </span>
 
               {/* Type Filter Pills */}
-              <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <div className="inline-flex rounded-lg bg-[var(--bg-surface-2)] p-0.5 border border-[var(--border-hairline)]">
                 {(
                   [
                     { key: "all", label: "All Types" },
@@ -238,8 +238,8 @@ export default function AgendaPage() {
                     className={cn(
                       "px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer",
                       typeFilter === opt.key
-                        ? "bg-white text-emerald-700 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-[var(--bg-surface-1)] text-emerald-700 shadow-2xs"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     )}
                   >
                     {opt.label}
@@ -251,7 +251,7 @@ export default function AgendaPage() {
               <select
                 value={repFilter}
                 onChange={(e) => setRepFilter(e.target.value)}
-                className="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer"
+                className="text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 cursor-pointer"
                 aria-label="Filter by User"
               >
                 <option value="all">All Users ({repOptions.length})</option>
@@ -285,7 +285,7 @@ export default function AgendaPage() {
         <AgendaSection
           title={`Today's Schedule (${today.length})`}
           icon={Clock}
-          iconClass="text-emerald-600"
+          iconClass="text-[var(--accent)]"
           headerClass="border-emerald-200 bg-emerald-50"
           tasks={today}
           currentUserId={currentUserId}
@@ -354,9 +354,9 @@ export default function AgendaPage() {
         overdue.length === 0 &&
         today.length === 0 &&
         upcoming.length === 0 && (
-          <div className="text-center py-12 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
+          <div className="text-center py-12 text-[var(--text-muted)] bg-[var(--bg-surface-1)] rounded-2xl border border-dashed border-[var(--border-hairline)]">
             <CalendarClock className="w-10 h-10 mx-auto mb-2.5 opacity-30" />
-            <p className="font-medium text-gray-600">
+            <p className="font-medium text-[var(--text-secondary)]">
               {hasActiveFilter ? "No tasks match the selected filters" : "No pending tasks"}
             </p>
             <p className="text-sm mt-0.5">
@@ -424,16 +424,16 @@ function AgendaSection({
   emptyMessage?: string;
 }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-2xs">
+    <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl overflow-hidden shadow-2xs">
       <div
         className={`flex items-center gap-2 px-4 py-2.5 border-b ${headerClass}`}
       >
         <Icon className={`w-4 h-4 ${iconClass}`} />
-        <h2 className="font-semibold text-sm text-gray-700">{title}</h2>
+        <h2 className="font-semibold text-sm text-[var(--text-secondary)]">{title}</h2>
       </div>
       <div className="max-h-[460px] overflow-y-auto">
         {tasks.length === 0 ? (
-          <p className="text-center text-gray-400 text-sm py-8">
+          <p className="text-center text-[var(--text-muted)] text-sm py-8">
             {emptyMessage || "No tasks"}
           </p>
         ) : (
@@ -490,8 +490,8 @@ function TaskRow({
         }
       }}
       className={cn(
-        "flex items-start gap-4 px-5 py-4 cursor-pointer hover:bg-slate-50 transition-colors group select-none",
-        !isLast && "border-b border-gray-100"
+        "flex items-start gap-4 px-5 py-4 cursor-pointer hover:bg-[var(--bg-surface-2)] transition-colors group select-none",
+        !isLast && "border-b border-[var(--border-hairline)]"
       )}
       title="Click to open lead dossier"
     >
@@ -511,14 +511,14 @@ function TaskRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="font-semibold text-gray-900 text-sm group-hover:text-emerald-700 transition-colors flex items-center gap-2">
+            <p className="font-semibold text-[var(--text-primary)] text-sm group-hover:text-[var(--accent-hover)] transition-colors flex items-center gap-2">
               <span>{task.lead.companyName || task.lead.phoneNumber}</span>
               <span className="text-[10px] text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity font-semibold bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
                 Open Lead ↗
               </span>
             </p>
             {task.lead.contactName && (
-              <p className="text-xs text-gray-500">{task.lead.contactName}</p>
+              <p className="text-xs text-[var(--text-muted)]">{task.lead.contactName}</p>
             )}
           </div>
           <span
@@ -535,7 +535,7 @@ function TaskRow({
 
         <div className="flex items-center gap-2 mt-1.5 flex-wrap">
           {task.scheduledTime ? (
-            <span className="text-xs text-gray-600 flex items-center gap-1 font-medium">
+            <span className="text-xs text-[var(--text-secondary)] flex items-center gap-1 font-medium">
               🕒 {formatDateTime(task.scheduledTime)}
             </span>
           ) : (
@@ -545,8 +545,8 @@ function TaskRow({
           )}
 
           {task.rep?.fullName && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-              <User className="w-3 h-3 text-emerald-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-2)] px-2 py-0.5 rounded-md border border-[var(--border-hairline)]">
+              <User className="w-3 h-3 text-[var(--accent)]" />
               <span>Assigned: {task.rep.fullName}</span>
             </span>
           )}
@@ -559,7 +559,7 @@ function TaskRow({
         </div>
 
         {task.notes && (
-          <p className="text-xs text-gray-600 mt-1 line-clamp-2">{task.notes}</p>
+          <p className="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">{task.notes}</p>
         )}
 
         {task.meetingLink && (() => {
@@ -575,7 +575,7 @@ function TaskRow({
               Join Video Meeting
             </a>
           ) : (
-            <span className="text-xs text-slate-500 mt-1.5 block truncate">{task.meetingLink}</span>
+            <span className="text-xs text-[var(--text-muted)] mt-1.5 block truncate">{task.meetingLink}</span>
           );
         })()}
       </div>
@@ -589,7 +589,7 @@ function TaskRow({
               onOpenLead(targetLeadId);
             }
           }}
-          className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+          className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-2)] hover:bg-emerald-50 hover:text-[var(--accent-hover)] hover:border-emerald-200 border border-[var(--border-hairline)] px-2.5 py-1.5 rounded-lg transition cursor-pointer"
           title="Open full lead dossier"
         >
           <span>Action</span>
@@ -638,7 +638,7 @@ function TaskRow({
               className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 border border-emerald-200 px-3 py-1.5 rounded-lg transition shrink-0 cursor-pointer shadow-2xs"
               title="Update status, reschedule or mark customer not answering"
             >
-              <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+              <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>Update Outcome</span>
             </button>
 
@@ -648,16 +648,16 @@ function TaskRow({
                 e.stopPropagation();
                 onComplete(task.id);
               }}
-              className="flex items-center gap-1 text-xs text-slate-700 border border-slate-200 bg-slate-50 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition shrink-0 font-medium cursor-pointer"
+              className="flex items-center gap-1 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-surface-2)] transition shrink-0 font-medium cursor-pointer"
               title="Quick mark completed"
             >
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+              <CheckCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span className="hidden md:inline">Done</span>
             </button>
           </>
         ) : (
           <span
-            className="inline-flex items-center text-[11px] text-slate-400 font-medium px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg shrink-0"
+            className="inline-flex items-center text-[11px] text-[var(--text-muted)] font-medium px-2 py-1 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg shrink-0"
             title="Read-only: Only assigned representative can complete or update this task"
           >
             Read Only
@@ -772,7 +772,7 @@ function TaskOutcomeModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full border border-gray-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-lg w-full border border-[var(--border-hairline)] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white flex items-center justify-between">
           <div>
@@ -802,7 +802,7 @@ function TaskOutcomeModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {/* Outcome Choice Grid */}
           <div>
-            <label className="font-bold text-gray-800 block mb-2 text-xs uppercase tracking-wider">
+            <label className="font-bold text-[var(--text-primary)] block mb-2 text-xs uppercase tracking-wider">
               Select What Happened:
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -811,16 +811,16 @@ function TaskOutcomeModal({
                 onClick={() => setOutcome("completed")}
                 className={`p-3 rounded-xl border cursor-pointer transition select-none flex items-start gap-2.5 ${
                   outcome === "completed"
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20 shadow-xs"
-                    : "bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700"
+                    ? "bg-emerald-50 border-[var(--accent)] text-emerald-900 ring-2 ring-[var(--accent)]/20 shadow-xs"
+                    : "bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
                 }`}
               >
-                <CheckCircle className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "completed" ? "text-emerald-600" : "text-gray-400"}`} />
+                <CheckCircle className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "completed" ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}`} />
                 <div>
                   <span className="font-bold block text-xs">
                     {isDemo ? "Demo Completed ✅" : "Callback Completed ✅"}
                   </span>
-                  <span className="text-[11px] text-gray-500 leading-tight block mt-0.5">
+                  <span className="text-[11px] text-[var(--text-muted)] leading-tight block mt-0.5">
                     {isDemo ? "Walkthrough finished with client" : "Spoke with client, resolved"}
                   </span>
                 </div>
@@ -832,15 +832,15 @@ function TaskOutcomeModal({
                 className={`p-3 rounded-xl border cursor-pointer transition select-none flex items-start gap-2.5 ${
                   outcome === "rnr"
                     ? "bg-amber-50 border-amber-500 text-amber-900 ring-2 ring-amber-500/20 shadow-xs"
-                    : "bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700"
+                    : "bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
                 }`}
               >
-                <PhoneOff className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "rnr" ? "text-amber-600" : "text-gray-400"}`} />
+                <PhoneOff className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "rnr" ? "text-amber-600" : "text-[var(--text-muted)]"}`} />
                 <div>
                   <span className="font-bold block text-xs">
                     Not Picking Up / RNR 📵
                   </span>
-                  <span className="text-[11px] text-gray-500 leading-tight block mt-0.5">
+                  <span className="text-[11px] text-[var(--text-muted)] leading-tight block mt-0.5">
                     No answer on call or WhatsApp
                   </span>
                 </div>
@@ -852,15 +852,15 @@ function TaskOutcomeModal({
                 className={`p-3 rounded-xl border cursor-pointer transition select-none flex items-start gap-2.5 ${
                   outcome === "reschedule"
                     ? "bg-blue-50 border-blue-500 text-blue-900 ring-2 ring-blue-500/20 shadow-xs"
-                    : "bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700"
+                    : "bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
                 }`}
               >
-                <Calendar className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "reschedule" ? "text-blue-600" : "text-gray-400"}`} />
+                <Calendar className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "reschedule" ? "text-blue-600" : "text-[var(--text-muted)]"}`} />
                 <div>
                   <span className="font-bold block text-xs">
                     Reschedule Meeting 📅
                   </span>
-                  <span className="text-[11px] text-gray-500 leading-tight block mt-0.5">
+                  <span className="text-[11px] text-[var(--text-muted)] leading-tight block mt-0.5">
                     Customer requested another time
                   </span>
                 </div>
@@ -872,15 +872,15 @@ function TaskOutcomeModal({
                 className={`p-3 rounded-xl border cursor-pointer transition select-none flex items-start gap-2.5 ${
                   outcome === "not_interested"
                     ? "bg-rose-50 border-rose-500 text-rose-900 ring-2 ring-rose-500/20 shadow-xs"
-                    : "bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700"
+                    : "bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
                 }`}
               >
-                <CalendarX className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "not_interested" ? "text-rose-600" : "text-gray-400"}`} />
+                <CalendarX className={`w-4 h-4 shrink-0 mt-0.5 ${outcome === "not_interested" ? "text-rose-600" : "text-[var(--text-muted)]"}`} />
                 <div>
                   <span className="font-bold block text-xs">
                     Not Interested / Cancelled ❌
                   </span>
-                  <span className="text-[11px] text-gray-500 leading-tight block mt-0.5">
+                  <span className="text-[11px] text-[var(--text-muted)] leading-tight block mt-0.5">
                     Declined demo or closed requirement
                   </span>
                 </div>
@@ -896,7 +896,7 @@ function TaskOutcomeModal({
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
                   Reschedule Retry Callback Date & Time
                 </label>
-                <span className="text-[11px] text-slate-500 font-normal">
+                <span className="text-[11px] text-[var(--text-muted)] font-normal">
                   (Optional retry time)
                 </span>
               </div>
@@ -905,44 +905,44 @@ function TaskOutcomeModal({
                 onChange={setScheduledDatetime}
               />
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-gray-400 font-medium">Quick Retry:</span>
+                <span className="text-[10px] text-[var(--text-muted)] font-medium">Quick Retry:</span>
                 <button
                   type="button"
                   onClick={() => setPresetMinutes(25)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-semibold text-gray-700 hover:text-amber-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-amber-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-amber-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +25 Min
                 </button>
                 <button
                   type="button"
                   onClick={() => setPresetTime(1)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-semibold text-gray-700 hover:text-amber-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-amber-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-amber-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +1 Hour
                 </button>
                 <button
                   type="button"
                   onClick={() => setPresetTime(2)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-semibold text-gray-700 hover:text-amber-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-amber-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-amber-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +2 Hours
                 </button>
                 <button
                   type="button"
                   onClick={() => setTomorrowTime(11)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-semibold text-gray-700 hover:text-amber-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-amber-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-amber-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   Tomorrow 11 AM
                 </button>
                 <button
                   type="button"
                   onClick={() => setTomorrowTime(16)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-semibold text-gray-700 hover:text-amber-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-amber-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-amber-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   Tomorrow 4 PM
                 </button>
               </div>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-[var(--text-muted)]">
                 💡 RNR will be recorded in lead history. If retry time is left blank, it stays in &quot;Pending Date Confirmation&quot; so you can follow up later.
               </p>
             </div>
@@ -961,42 +961,42 @@ function TaskOutcomeModal({
                 value={scheduledDatetime}
                 onChange={(e) => setScheduledDatetime(e.target.value)}
                 required
-                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none text-gray-900"
+                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none text-[var(--text-primary)]"
               />
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-gray-400 font-medium">Quick Reschedule:</span>
+                <span className="text-[10px] text-[var(--text-muted)] font-medium">Quick Reschedule:</span>
                 <button
                   type="button"
                   onClick={() => setPresetMinutes(25)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-blue-100 text-[10px] font-semibold text-gray-700 hover:text-blue-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-blue-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-blue-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +25 Min
                 </button>
                 <button
                   type="button"
                   onClick={() => setPresetTime(1)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-blue-100 text-[10px] font-semibold text-gray-700 hover:text-blue-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-blue-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-blue-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +1 Hour
                 </button>
                 <button
                   type="button"
                   onClick={() => setPresetTime(2)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-blue-100 text-[10px] font-semibold text-gray-700 hover:text-blue-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-blue-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-blue-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +2 Hours
                 </button>
                 <button
                   type="button"
                   onClick={() => setTomorrowTime(11)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-blue-100 text-[10px] font-semibold text-gray-700 hover:text-blue-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-blue-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-blue-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   Tomorrow 11 AM
                 </button>
                 <button
                   type="button"
                   onClick={() => setTomorrowTime(16)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-blue-100 text-[10px] font-semibold text-gray-700 hover:text-blue-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-blue-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-blue-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   Tomorrow 4 PM
                 </button>
@@ -1008,10 +1008,10 @@ function TaskOutcomeModal({
             <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <label className="font-semibold text-emerald-900 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                  <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
                   Post-Demo Follow-Up Callback (Optional)
                 </label>
-                <span className="text-[11px] text-slate-500 font-normal">
+                <span className="text-[11px] text-[var(--text-muted)] font-normal">
                   (Closing callback)
                 </span>
               </div>
@@ -1019,47 +1019,47 @@ function TaskOutcomeModal({
                 type="datetime-local"
                 value={scheduledDatetime}
                 onChange={(e) => setScheduledDatetime(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none text-gray-900"
+                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[var(--accent)] outline-none text-[var(--text-primary)]"
               />
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-gray-400 font-medium">Quick Preset:</span>
+                <span className="text-[10px] text-[var(--text-muted)] font-medium">Quick Preset:</span>
                 <button
                   type="button"
                   onClick={() => setPresetMinutes(25)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-[10px] font-semibold text-gray-700 hover:text-emerald-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-emerald-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-emerald-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +25 Min
                 </button>
                 <button
                   type="button"
                   onClick={() => setPresetTime(1)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-[10px] font-semibold text-gray-700 hover:text-emerald-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-emerald-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-emerald-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +1 Hour
                 </button>
                 <button
                   type="button"
                   onClick={() => setPresetTime(2)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-[10px] font-semibold text-gray-700 hover:text-emerald-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-emerald-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-emerald-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   +2 Hours
                 </button>
                 <button
                   type="button"
                   onClick={() => setTomorrowTime(11)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-[10px] font-semibold text-gray-700 hover:text-emerald-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-emerald-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-emerald-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   Tomorrow 11 AM
                 </button>
                 <button
                   type="button"
                   onClick={() => setTomorrowTime(16)}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-[10px] font-semibold text-gray-700 hover:text-emerald-800 border border-gray-200 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface-1)] hover:bg-emerald-100 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-emerald-800 border border-[var(--border-hairline)] transition cursor-pointer"
                 >
                   Tomorrow 4 PM
                 </button>
               </div>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-[var(--text-muted)]">
                 💡 A post-demo follow-up callback will be placed in your Agenda so you never miss calling back to close the deal.
               </p>
             </div>
@@ -1067,7 +1067,7 @@ function TaskOutcomeModal({
 
           {/* Notes / Remark */}
           <div>
-            <label className="font-semibold text-gray-700 block mb-1">
+            <label className="font-semibold text-[var(--text-secondary)] block mb-1">
               Discussion Notes & Reasons
             </label>
             <textarea
@@ -1083,24 +1083,24 @@ function TaskOutcomeModal({
                   ? "e.g. Walkthrough completed, showed WhatsApp catalog, client interested in 50k SMS pack..."
                   : "e.g. Pricing high, not needed at this moment..."
               }
-              className="w-full p-3 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+              className="w-full p-3 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] rounded-xl cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              className="px-5 py-2 text-xs font-bold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -1188,7 +1188,7 @@ function EditTaskScheduleModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full border border-gray-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-[var(--bg-surface-1)] rounded-2xl max-w-md w-full border border-[var(--border-hairline)] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
           <div>
             <h3 className="font-bold text-sm">Edit Scheduled Task (Level 2 &amp; 3)</h3>
@@ -1202,7 +1202,7 @@ function EditTaskScheduleModal({
         </div>
         <form onSubmit={handleSave} className="p-6 space-y-4 text-xs">
           <div>
-            <label className="font-semibold text-gray-700 block mb-1">Task Type</label>
+            <label className="font-semibold text-[var(--text-secondary)] block mb-1">Task Type</label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -1211,7 +1211,7 @@ function EditTaskScheduleModal({
                   "py-2 px-3 rounded-xl border font-semibold cursor-pointer",
                   taskType === "callback"
                     ? "bg-blue-50 border-blue-500 text-blue-800"
-                    : "bg-gray-50 border-gray-200 text-gray-600"
+                    : "bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
                 )}
               >
                 Callback
@@ -1223,7 +1223,7 @@ function EditTaskScheduleModal({
                   "py-2 px-3 rounded-xl border font-semibold cursor-pointer",
                   taskType === "product_demo"
                     ? "bg-purple-50 border-purple-500 text-purple-800"
-                    : "bg-gray-50 border-gray-200 text-gray-600"
+                    : "bg-[var(--bg-surface-2)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
                 )}
               >
                 Product Demo
@@ -1232,7 +1232,7 @@ function EditTaskScheduleModal({
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="font-semibold text-gray-700">Scheduled Date &amp; Time (12h AM/PM)</label>
+              <label className="font-semibold text-[var(--text-secondary)]">Scheduled Date &amp; Time (12h AM/PM)</label>
               {scheduledDatetime && (
                 <button
                   type="button"
@@ -1246,27 +1246,27 @@ function EditTaskScheduleModal({
             <DateTime12hInput value={scheduledDatetime} onChange={setScheduledDatetime} />
           </div>
           <div>
-            <label className="font-semibold text-gray-700 block mb-1">Notes / Remark</label>
+            <label className="font-semibold text-[var(--text-secondary)] block mb-1">Notes / Remark</label>
             <textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl text-xs text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+              className="w-full p-2.5 bg-[var(--bg-surface-2)] border border-gray-300 rounded-xl text-xs text-[var(--text-primary)] focus:bg-[var(--bg-surface-1)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
             />
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-4 py-2 font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+              className="px-4 py-2 font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] rounded-xl cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2 font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 font-bold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-xl cursor-pointer disabled:opacity-50"
             >
               {isSaving ? "Saving..." : "Save Schedule"}
             </button>
