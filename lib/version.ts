@@ -1,9 +1,10 @@
-export const APP_VERSION = "1.3.11";
-export const APP_BUILD = 25;
-export const APK_VERSION = "1.3.11";
-export const APK_BUILD = 25;
-export const APP_RELEASE_DATE = "2026-11-28";
+export const APP_VERSION = "1.3.12";
+export const APP_BUILD = 26;
+export const APK_VERSION = "1.3.12";
+export const APK_BUILD = 26;
+export const APP_RELEASE_DATE = "2026-12-01";
 export const APP_RELEASE_NOTES = [
+  "Optimized background polling intervals across Web CRM and Mobile APK (~60% fewer idle DB queries) and disabled aggressive tab-switch refetches",
   "Added Phone Logs scanner & batch/queue disposition in Lead Profile and Calls tab so historical carrier calls and talk time can be synced after adding an old lead",
   "Stopped prematurely blacklisting non-CRM phone call signatures before a lead exists in CRM",
   "Fixed RNR x1 leads staying inside the New tab and preserved newer lead status when syncing backdated historical calls",

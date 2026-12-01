@@ -65,7 +65,7 @@ export default function DialerPage() {
         dailyCallTarget: profileJson?.user?.dailyCallTarget ?? 60,
       };
     },
-    refetchInterval: 20000,
+    refetchInterval: 45_000,
   });
 
   const todayCallsCount = todayProgressData?.todayCalls ?? 0;

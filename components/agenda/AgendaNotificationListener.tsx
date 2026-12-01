@@ -266,9 +266,9 @@ export function AgendaNotificationListener() {
       }
     }
 
-    // Run immediately on mount, then every 20 seconds
+    // Run immediately on mount, then every 30 seconds
     checkReminders();
-    const interval = setInterval(checkReminders, 20_000);
+    const interval = setInterval(checkReminders, 30_000);
 
     return () => {
       isCancelled = true;

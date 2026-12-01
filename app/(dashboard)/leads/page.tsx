@@ -362,6 +362,7 @@ export default function LeadsDirectoryPage() {
       return res.json();
     },
     placeholderData: (prev) => prev,
+    refetchOnWindowFocus: false,
   });
 
   const leads = data?.leads || [];

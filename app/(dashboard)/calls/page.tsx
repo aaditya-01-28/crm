@@ -272,7 +272,8 @@ export default function CallLogsPage() {
       if (!res.ok) throw new Error("Failed to fetch call logs");
       return res.json();
     },
-    refetchInterval: 30000, // Live poll every 30s
+    refetchInterval: 60_000, // Poll every 60s
+    refetchOnWindowFocus: false,
   });
 
   const calls = data?.calls || [];

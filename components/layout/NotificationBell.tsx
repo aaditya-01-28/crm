@@ -82,7 +82,7 @@ export function NotificationBell() {
 
   useEffect(() => {
     fetchTasks();
-    const interval = setInterval(fetchTasks, 20_000);
+    const interval = setInterval(fetchTasks, 30_000);
     return () => clearInterval(interval);
   }, []);
 

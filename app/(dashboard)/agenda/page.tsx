@@ -77,7 +77,7 @@ export default function AgendaPage() {
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["agenda"],
     queryFn: fetchAgenda,
-    refetchInterval: 15_000, // Real-time 15s dynamic sync
+    refetchInterval: 45_000, // 45s background sync
   });
 
   const handleRefresh = async () => {

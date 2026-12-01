@@ -51,8 +51,9 @@ export default function DashboardPage() {
       }
       return res.json();
     },
-    staleTime: 10 * 1000,
-    refetchInterval: 15 * 1000, // Real-time 15s auto-refresh
+    staleTime: 30 * 1000,
+    refetchInterval: 60 * 1000, // 60s background refresh
+    refetchOnWindowFocus: false,
   });
 
   const handleRefresh = async () => {
