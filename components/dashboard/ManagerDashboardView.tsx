@@ -70,9 +70,13 @@ export function ManagerDashboardView({
       : period === "yesterday"
       ? "Yesterday"
       : period === "week"
-      ? "This Week"
+      ? "Last 7 Days"
+      : period === "30d"
+      ? "Last 30 Days"
       : period === "month"
       ? "This Month"
+      : period === "last_month"
+      ? "Last Month"
       : "Custom Range");
 
   return (

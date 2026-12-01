@@ -216,7 +216,7 @@ export default function CallLogsPage() {
       return { dateFrom: startOfPeriod.toISOString(), dateTo: endOfPeriod.toISOString() };
     }
     if (dateFilter === "30d") {
-      const { startOfPeriod, endOfPeriod } = getISTDateRange("month");
+      const { startOfPeriod, endOfPeriod } = getISTDateRange("30d");
       return { dateFrom: startOfPeriod.toISOString(), dateTo: endOfPeriod.toISOString() };
     }
     if (dateFilter === "custom") {

@@ -4,7 +4,7 @@ import React from "react";
 import { Calendar, User, RefreshCw, X, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type DashboardPeriod = "all" | "today" | "yesterday" | "week" | "month" | "custom";
+export type DashboardPeriod = "all" | "today" | "yesterday" | "week" | "30d" | "month" | "last_month" | "custom";
 
 interface TeamMember {
   id: string;
@@ -155,8 +155,10 @@ export function DashboardHeader({
             <option value="all">All Time (Lifetime CRM)</option>
             <option value="today">Today</option>
             <option value="yesterday">Yesterday</option>
-            <option value="week">This Week (Last 7 Days)</option>
-            <option value="month">This Month (Last 30 Days)</option>
+            <option value="week">Last 7 Days (7D)</option>
+            <option value="30d">Last 30 Days (30D)</option>
+            <option value="month">This Month (MTD)</option>
+            <option value="last_month">Last Month</option>
             <option value="custom">Custom Date Range</option>
           </select>
         </div>

@@ -318,6 +318,13 @@ export function getISTDateRange(
     const p7Day = p7Date.getUTCDate();
     startOfPeriod = createISTDate(p7Year, p7Month, p7Day, false);
     endOfPeriod = endOfToday;
+  } else if (period === "30d" || period === "last_30_days" || period === "last30Days") {
+    const p30Date = new Date(istNow.getTime() - 29 * 24 * 60 * 60 * 1000);
+    const p30Year = p30Date.getUTCFullYear();
+    const p30Month = p30Date.getUTCMonth() + 1;
+    const p30Day = p30Date.getUTCDate();
+    startOfPeriod = createISTDate(p30Year, p30Month, p30Day, false);
+    endOfPeriod = endOfToday;
   } else if (period === "month" || period === "this_month" || period === "thisMonth") {
     startOfPeriod = createISTDate(currentYear, currentMonth, 1, false);
     endOfPeriod = endOfToday;

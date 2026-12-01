@@ -9,7 +9,7 @@ import { buildCsvRow } from "@/lib/url-safety";
 import { useSession } from "@/components/layout/SessionProvider";
 import { can } from "@/lib/rbac";
 
-type ReportPeriod = "today" | "yesterday" | "week" | "month" | "custom";
+type ReportPeriod = "today" | "yesterday" | "week" | "30d" | "month" | "last_month" | "custom";
 
 type SortField =
   | "repName"
@@ -704,8 +704,10 @@ export default function ReportsPage() {
               >
                 <option value="today">Today</option>
                 <option value="yesterday">Yesterday</option>
-                <option value="week">This Week (7D)</option>
-                <option value="month">This Month (30D)</option>
+                <option value="week">Last 7 Days (7D)</option>
+                <option value="30d">Last 30 Days (30D)</option>
+                <option value="month">This Month (MTD)</option>
+                <option value="last_month">Last Month</option>
                 {period === "custom" && (
                   <option value="custom">Custom Range</option>
                 )}
