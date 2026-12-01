@@ -59,6 +59,7 @@ async function ensureCoreSchema(client: PoolClient) {
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS subscription_status VARCHAR(30) DEFAULT 'active';`);
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS max_users INTEGER DEFAULT 25;`);
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS max_leads INTEGER DEFAULT 50000;`);
+    await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS max_catalog_items INTEGER DEFAULT 25;`);
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS subscription_expires_at TIMESTAMPTZ;`);
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS brand_logo_url TEXT;`);
     await client.query(`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS brand_primary_color VARCHAR(20);`);
@@ -104,6 +105,23 @@ async function ensureCoreSchema(client: PoolClient) {
         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
       );
       CREATE INDEX IF NOT EXISTS idx_push_to_dial_rep_status ON push_to_dial_jobs (rep_id, status, created_at DESC);
+    `);
+
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS tenant_catalog_items (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        tenant_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+        item_type VARCHAR(20) NOT NULL DEFAULT 'service',
+        category VARCHAR(100) NOT NULL,
+        subcategory VARCHAR(100),
+        name VARCHAR(150) NOT NULL,
+        default_price NUMERIC(12, 2),
+        is_active BOOLEAN NOT NULL DEFAULT true,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ(6) DEFAULT NOW(),
+        updated_at TIMESTAMPTZ(6) DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_tenant_catalog_active ON tenant_catalog_items (tenant_id, is_active, item_type, category);
     `);
 
     // 3. Performance composite indexes for rapid polling and queries

@@ -111,6 +111,10 @@ export async function POST(request: NextRequest) {
       typeof maxUsers === "number" && maxUsers >= 1 ? Math.floor(maxUsers) : tierDef.defaultMaxUsers;
     const finalMaxLeads =
       typeof maxLeads === "number" && maxLeads >= 100 ? Math.floor(maxLeads) : tierDef.defaultMaxLeads;
+    const finalMaxCatalogItems =
+      typeof body.maxCatalogItems === "number" && body.maxCatalogItems >= 1
+        ? Math.floor(body.maxCatalogItems)
+        : tierDef.defaultMaxCatalogItems;
     const finalStatus =
       typeof subscriptionStatus === "string" && subscriptionStatus.trim()
         ? subscriptionStatus.trim().toLowerCase()
@@ -150,13 +154,14 @@ export async function POST(request: NextRequest) {
         const orgRes = await client.query(
           `INSERT INTO organizations (
              name, plan_tier, is_active, subscription_status,
-             max_users, max_leads, subscription_expires_at,
+             max_users, max_leads, max_catalog_items, subscription_expires_at,
              support_email, billing_notes, created_at
            )
-           VALUES ($1, $2, true, $3, $4, $5, $6, $7, $8, NOW())
+           VALUES ($1, $2, true, $3, $4, $5, $6, $7, $8, $9, NOW())
            RETURNING id, name, plan_tier as "planTier", is_active as "isActive",
                      subscription_status as "subscriptionStatus", max_users as "maxUsers",
-                     max_leads as "maxLeads", subscription_expires_at as "subscriptionExpiresAt",
+                     max_leads as "maxLeads", max_catalog_items as "maxCatalogItems",
+                     subscription_expires_at as "subscriptionExpiresAt",
                      created_at as "createdAt"`,
           [
             orgName.trim(),
@@ -164,6 +169,7 @@ export async function POST(request: NextRequest) {
             finalStatus,
             finalMaxUsers,
             finalMaxLeads,
+            finalMaxCatalogItems,
             finalExpiresAt,
             typeof supportEmail === "string" && supportEmail.trim() ? supportEmail.trim() : null,
             typeof billingNotes === "string" && billingNotes.trim() ? billingNotes.trim() : null,

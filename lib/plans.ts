@@ -6,6 +6,7 @@ export interface PlanDefinition {
   label: string;
   defaultMaxUsers: number;
   defaultMaxLeads: number;
+  defaultMaxCatalogItems: number;
   defaultTrialDays: number | null;
 }
 
@@ -15,6 +16,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanDefinition> = {
     label: "Internal (Unlimited)",
     defaultMaxUsers: 250,
     defaultMaxLeads: 1000000,
+    defaultMaxCatalogItems: 1000,
     defaultTrialDays: null,
   },
   trial: {
@@ -22,6 +24,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanDefinition> = {
     label: "14-Day Free Trial",
     defaultMaxUsers: 5,
     defaultMaxLeads: 2500,
+    defaultMaxCatalogItems: 10,
     defaultTrialDays: 14,
   },
   starter: {
@@ -29,6 +32,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanDefinition> = {
     label: "Starter",
     defaultMaxUsers: 10,
     defaultMaxLeads: 25000,
+    defaultMaxCatalogItems: 25,
     defaultTrialDays: null,
   },
   growth: {
@@ -36,6 +40,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanDefinition> = {
     label: "Growth",
     defaultMaxUsers: 30,
     defaultMaxLeads: 150000,
+    defaultMaxCatalogItems: 100,
     defaultTrialDays: null,
   },
   enterprise: {
@@ -43,6 +48,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanDefinition> = {
     label: "Enterprise",
     defaultMaxUsers: 150,
     defaultMaxLeads: 1000000,
+    defaultMaxCatalogItems: 500,
     defaultTrialDays: null,
   },
 };

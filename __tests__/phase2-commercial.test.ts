@@ -7,6 +7,7 @@ import { GET as platformTenantsGet, POST as platformTenantsPost } from "../app/a
 import { PATCH as platformTenantPatch, DELETE as platformTenantDelete } from "../app/api/platform/tenants/[id]/route";
 import { POST as teamPost } from "../app/api/team/route";
 import { PATCH as brandingPatch } from "../app/api/settings/branding/route";
+import { GET as catalogGet, POST as catalogPost } from "../app/api/settings/catalog/route";
 
 const TENANT_A = "11111111-1111-4111-8111-111111111111";
 const TENANT_B = "22222222-2222-4222-8222-222222222222";
@@ -287,5 +288,65 @@ describe("Phase 2 Commercial Multi-Tenancy, Plans & Branding", () => {
     );
     assert.equal(okDeleteRes.status, 200);
     assert.equal(recordedQueries.some((q) => q.sql.includes("DELETE FROM organizations WHERE id = $1")), true);
+  });
+
+  it("enforces RBAC and plan catalog cap on /api/settings/catalog", async () => {
+    const repToken = await makeToken(REP_ID);
+    const repForbidden = await catalogPost(
+      makeReq(
+        "http://localhost/api/settings/catalog",
+        "POST",
+        { itemType: "product", category: "SaaS", name: "CRM Pro" },
+        repToken
+      )
+    );
+    assert.equal(repForbidden.status, 403);
+
+    const adminToken = await makeToken(ADMIN_ID);
+    customHandler = (sql) => {
+      if (sql.includes('as "maxCatalogItems"') || sql.includes('AS "maxCatalogItems"')) {
+        return { rows: [{ maxCatalogItems: 10, activeCount: 10 }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    };
+    const capRes = await catalogPost(
+      makeReq(
+        "http://localhost/api/settings/catalog",
+        "POST",
+        { itemType: "product", category: "Real Estate", subcategory: "2BHK", name: "Skyline Villa" },
+        adminToken
+      )
+    );
+    assert.equal(capRes.status, 403);
+
+    customHandler = (sql) => {
+      if (sql.includes("FROM organizations WHERE id = $1 LIMIT 1")) {
+        return { rows: [{ planTier: "starter", maxCatalogItems: 25 }], rowCount: 1 };
+      }
+      if (sql.includes("FROM tenant_catalog_items")) {
+        return {
+          rows: [
+            {
+              id: "cat-1",
+              itemType: "product",
+              category: "Real Estate",
+              subcategory: "2BHK",
+              name: "Skyline Villa",
+              defaultPrice: 5000000,
+              isActive: true,
+              sortOrder: 0,
+            },
+          ],
+          rowCount: 1,
+        };
+      }
+      return { rows: [], rowCount: 0 };
+    };
+    const getRes = await catalogGet(makeReq("http://localhost/api/settings/catalog", "GET", undefined, repToken));
+    assert.equal(getRes.status, 200);
+    const body = await getRes.json();
+    assert.equal(body.items.length, 1);
+    assert.equal(body.items[0].category, "Real Estate");
+    assert.equal(body.items[0].subcategory, "2BHK");
   });
 });

@@ -30,7 +30,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { MultiServiceSelect } from "@/components/common/MultiServiceSelect";
-import { parseServices, formatCurrency, SERVICE_INTERESTS, calculateGST } from "@/lib/utils";
+import { parseServices, formatCurrency, calculateGST } from "@/lib/utils";
+import { useTenantCatalog } from "@/lib/use-tenant-catalog";
 
 interface Deal {
   id: string;
@@ -315,9 +316,11 @@ export function DealModal({
     deal?.lead?.customMetadata?.address || deal?.lead?.businessVertical || ""
   );
 
+  const { serviceNames: catalogServices, grouped: catalogGroups } = useTenantCatalog();
+
   // Multi-service State (Top-level customer interested services)
   const [selectedServices, setSelectedServices] = useState<string[]>(
-    deal?.serviceType ? parseServices(deal.serviceType) : ["WhatsApp API (Meta - Marketing)"]
+    deal?.serviceType ? parseServices(deal.serviceType) : []
   );
 
   // Dynamic Array of Deal Commercials & Pipeline Stages
@@ -643,10 +646,11 @@ export function DealModal({
     setAddress("");
     setCustomerHistory(null);
     setTouchedFields(new Set());
-    setSelectedServices(["WhatsApp API (Meta - Marketing)"]);
+    const defaultSvc = catalogServices[0] || "";
+    setSelectedServices(defaultSvc ? [defaultSvc] : []);
     setCommercials([
       {
-        serviceType: "WhatsApp API (Meta - Marketing)",
+        serviceType: defaultSvc,
         quantity: "0",
         quotedPrice: "0",
         stage: "quote_sent",
@@ -1467,6 +1471,14 @@ export function DealModal({
                           disabled={!canEdit}
                           className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium text-[var(--text-primary)] disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                         >
+                          <option value="" disabled>
+                            Select Product / Service...
+                          </option>
+                          {item.serviceType &&
+                            !selectedServices.includes(item.serviceType) &&
+                            !catalogServices.includes(item.serviceType) && (
+                              <option value={item.serviceType}>{item.serviceType}</option>
+                            )}
                           {selectedServices.length > 0 && (
                             <optgroup label="Selected Interested Services">
                               {selectedServices.map((svc) => (
@@ -1476,15 +1488,21 @@ export function DealModal({
                               ))}
                             </optgroup>
                           )}
-                          <optgroup label="All Available Services">
-                            {SERVICE_INTERESTS.filter((s) => !selectedServices.includes(s)).map(
-                              (svc) => (
-                                <option key={svc} value={svc}>
-                                  {svc}
-                                </option>
-                              )
-                            )}
-                          </optgroup>
+                          {catalogGroups.map((group) => {
+                            const remaining = group.items.filter(
+                              (s) => !selectedServices.includes(s.name)
+                            );
+                            if (remaining.length === 0) return null;
+                            return (
+                              <optgroup key={group.groupLabel} label={group.groupLabel}>
+                                {remaining.map((svc) => (
+                                  <option key={svc.id} value={svc.name}>
+                                    {svc.name}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            );
+                          })}
                         </select>
                       </div>
                     </div>

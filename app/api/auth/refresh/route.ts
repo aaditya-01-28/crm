@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken, signAccessToken, signRefreshToken, setAuthCookies, validateSessionRecord } from "@/lib/auth";
-import { queryUserById } from "@/lib/db";
+import { queryUserById, withClient } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { isPlatformOwnerEmail, isSubscriptionActive } from "@/lib/plans";
+import { getTenantCatalog } from "@/lib/catalog";
 
 export async function POST(request: NextRequest) {
   try {
@@ -104,6 +105,12 @@ export async function POST(request: NextRequest) {
     );
     const newRefreshToken = await signRefreshToken(newPayload);
 
+    let catalogItems: unknown[] = [];
+    await withClient(async (client) => {
+      const cat = await getTenantCatalog(client, user.tenantId, { planTier: user.planTier });
+      catalogItems = cat.items;
+    }).catch(() => {});
+
     const response = NextResponse.json({
       success: true,
       accessToken: newAccessToken,
@@ -114,7 +121,7 @@ export async function POST(request: NextRequest) {
         email: user.email,
         role: user.role,
         tenantName: user.tenant?.name || "Textora Engage",
-        tenant: user.tenant,
+        tenant: { ...user.tenant, catalog: catalogItems },
         isPlatformOwner: isPlatformOwnerEmail(user.email),
         avatarUrl: user.avatarUrl ?? null,
       },

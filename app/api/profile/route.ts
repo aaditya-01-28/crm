@@ -3,6 +3,7 @@ import { withClient } from "@/lib/db";
 import { requireActiveSession, signAccessToken, signRefreshToken, setAuthCookies } from "@/lib/auth";
 import { isAdmin } from "@/lib/rbac";
 import { sanitizeExternalUrl } from "@/lib/security";
+import { getTenantCatalog } from "@/lib/catalog";
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,6 +22,11 @@ export async function GET(request: NextRequest) {
                 COALESCE(u.daily_call_target, 60)::int as "dailyCallTarget",
                 u.is_active as "isActive", u.created_at as "createdAt",
                 o.id as "orgId", o.name as "orgName", o.plan_tier as "orgPlanTier",
+                COALESCE(o.max_users, 25)::int as "orgMaxUsers",
+                COALESCE(o.subscription_status, 'active') as "orgSubscriptionStatus",
+                o.brand_logo_url as "orgBrandLogoUrl",
+                o.brand_primary_color as "orgBrandPrimaryColor",
+                o.whatsapp_pitch_template as "orgWhatsappPitchTemplate",
                 (SELECT COUNT(*)::int FROM leads WHERE assigned_rep_id = u.id AND tenant_id = u.tenant_id) as "assignedLeadsCount",
                 (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "callLogsCount",
                 (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id AND (duration_seconds > 0 OR disposition ILIKE '%Connected%' OR disposition = 'Contacted')) as "connectedCallsCount",
@@ -37,6 +43,7 @@ export async function GET(request: NextRequest) {
       }
 
       const r = res.rows[0];
+      const catalogData = await getTenantCatalog(client, tenantId, { planTier: r.orgPlanTier });
       const user = {
         id: r.id,
         tenantId: r.tenantId,
@@ -53,6 +60,12 @@ export async function GET(request: NextRequest) {
           id: r.orgId,
           name: r.orgName,
           planTier: r.orgPlanTier,
+          subscriptionStatus: r.orgSubscriptionStatus,
+          maxUsers: r.orgMaxUsers,
+          brandLogoUrl: r.orgBrandLogoUrl || null,
+          brandPrimaryColor: r.orgBrandPrimaryColor || null,
+          whatsappPitchTemplate: r.orgWhatsappPitchTemplate || null,
+          catalog: catalogData.items,
         },
         _count: {
           assignedLeads: r.assignedLeadsCount,

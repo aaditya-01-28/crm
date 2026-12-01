@@ -23,7 +23,8 @@ import {
   Filter,
   AlertCircle,
 } from "lucide-react";
-import { formatCurrency, SERVICE_INTERESTS, getISTDateRange, getDealDisplayAmount, getDealEffectiveDate } from "@/lib/utils";
+import { formatCurrency, getISTDateRange, getDealDisplayAmount, getDealEffectiveDate } from "@/lib/utils";
+import { useTenantCatalog } from "@/lib/use-tenant-catalog";
 import { DealCard } from "@/components/pipeline/DealCard";
 import { DealModal } from "@/components/pipeline/DealModal";
 import { PaymentModal } from "@/components/payments/PaymentModal";
@@ -255,10 +256,11 @@ export default function PipelinePage() {
   }
 
   const deals = data?.deals || [];
+  const { serviceNames: catalogServices } = useTenantCatalog();
 
-  // All distinct service options: predefined SERVICE_INTERESTS + custom services from active deals
+  // All distinct service options: workspace catalog + custom services from active deals
   const allServiceOptions = useMemo(() => {
-    const set = new Set<string>(SERVICE_INTERESTS);
+    const set = new Set<string>(catalogServices);
     deals.forEach((d) => {
       if (d.serviceType) {
         d.serviceType
@@ -269,7 +271,7 @@ export default function PipelinePage() {
       }
     });
     return Array.from(set);
-  }, [deals]);
+  }, [deals, catalogServices]);
 
   // All distinct Rep options for Manager / Admin filtering
   const repOptions = useMemo(() => {

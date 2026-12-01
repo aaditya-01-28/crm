@@ -17,6 +17,7 @@ model Organization {
   subscriptionStatus    String    @default("active") @map("subscription_status") @db.VarChar(30)
   maxUsers              Int       @default(25) @map("max_users")
   maxLeads              Int       @default(50000) @map("max_leads")
+  maxCatalogItems       Int       @default(25) @map("max_catalog_items")
   subscriptionExpiresAt DateTime? @map("subscription_expires_at") @db.Timestamptz(6)
   brandLogoUrl          String?   @map("brand_logo_url") @db.Text
   brandPrimaryColor     String?   @map("brand_primary_color") @db.VarChar(20)
