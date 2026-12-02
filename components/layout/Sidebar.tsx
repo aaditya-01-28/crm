@@ -174,7 +174,7 @@ export default function Sidebar({ role }: SidebarProps) {
           className={cn(
             "w-[18px] h-[18px] shrink-0 transition-colors",
             active
-              ? "text-[var(--accent)]"
+              ? "text-[var(--sidebar-text)]"
               : "text-[var(--sidebar-subtle)] group-hover:text-[var(--sidebar-text)]"
           )}
         />
@@ -216,7 +216,7 @@ export default function Sidebar({ role }: SidebarProps) {
               className="flex items-center min-w-0"
             >
               <img
-                src={brandLogo || "/icon.png"}
+                src={brandLogo || "/logo.png"}
                 alt={brandName}
                 className="h-11 w-auto max-w-[196px] object-contain object-left"
               />
@@ -295,7 +295,7 @@ export default function Sidebar({ role }: SidebarProps) {
                   title={brandName}
                 >
                   <img
-                    src={brandLogo || "/icon.png"}
+                    src={brandLogo || "/logo.png"}
                     alt={brandName}
                     className="h-11 w-auto max-w-[186px] object-contain object-left"
                   />
