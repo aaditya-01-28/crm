@@ -502,8 +502,8 @@ export async function GET(request: NextRequest) {
       if (targetUserId) {
         const leadCountsRes = await client.query(
           `SELECT
-             COUNT(id)::int as "totalLeadsCount",
-             COUNT(CASE WHEN assigned_rep_id IS NULL THEN 1 END)::int as "unassignedLeadsCount",
+             COUNT(CASE WHEN assigned_rep_id = $2 THEN 1 END)::int as "totalLeadsCount",
+             0::int as "unassignedLeadsCount",
              COUNT(CASE WHEN assigned_rep_id = $2 AND (status = 'new' OR (status = 'rnr' AND rnr_count < 3)) THEN 1 END)::int as "queueRemainingCount"
            FROM leads
            WHERE tenant_id = $1`,

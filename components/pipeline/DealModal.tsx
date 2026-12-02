@@ -152,6 +152,7 @@ export interface CommercialItem {
   tds?: string;
   finalAmount?: string;
   gstinNumber?: string;
+  utrReference?: string;
   paymentScreenshotUrl?: string;
 
   // Closed Lost specific
@@ -252,6 +253,29 @@ export function DealModal({
     }>;
   } | null>(null);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(() => new Set());
+  const [uploadingReceiptIdx, setUploadingReceiptIdx] = useState<number | null>(null);
+
+  const handleReceiptUpload = async (idx: number, file: File) => {
+    setUploadingReceiptIdx(idx);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload/receipt", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.publicUrl) {
+        throw new Error(data.error || "Failed to upload payment screenshot");
+      }
+      updateCommercial(idx, "paymentScreenshotUrl", data.publicUrl);
+      toast.success("Payment screenshot uploaded ✅");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload payment screenshot");
+    } finally {
+      setUploadingReceiptIdx(null);
+    }
+  };
 
   const markFieldTouched = (field: string) => {
     setTouchedFields((prev) => {
@@ -472,6 +496,7 @@ export function DealModal({
         tds,
         finalAmount,
         gstinNumber: pay?.gstin || parsedDossier?.gstinNumber || "",
+        utrReference: parsedDossier?.utrReference || "",
         paymentScreenshotUrl:
           pay?.screenshotUrl || parsedDossier?.paymentScreenshotUrl || "",
       },
@@ -866,8 +891,12 @@ export function DealModal({
           toast.error(`Customer Email ID is required for Closed Won in Package #${i + 1}`);
           return;
         }
-        if (!c.paymentScreenshotUrl) {
-          toast.error(`Payment Screenshot or UTR Reference is required for Closed Won in Package #${i + 1}`);
+        if (!c.utrReference || !c.utrReference.trim()) {
+          toast.error(`UTR / Bank Reference is required for Closed Won in Package #${i + 1}`);
+          return;
+        }
+        if (!c.paymentScreenshotUrl || !c.paymentScreenshotUrl.trim()) {
+          toast.error(`Payment Screenshot upload is required for Closed Won in Package #${i + 1}`);
           return;
         }
       } else if (c.stage === "closed_lost") {
@@ -971,6 +1000,7 @@ export function DealModal({
               tds: firstC.tds,
               finalAmount: firstC.finalAmount,
               gstinNumber: firstC.gstinNumber,
+              utrReference: firstC.utrReference,
               paymentScreenshotUrl: firstC.paymentScreenshotUrl,
             } : undefined,
             additionalCommercials: commercials.slice(1).map((c) => ({
@@ -1027,6 +1057,7 @@ export function DealModal({
               finalAmount: c.finalAmount,
               paymentMode: c.paymentMode,
               gstinNumber: c.gstinNumber,
+              utrReference: c.utrReference,
               paymentScreenshotUrl: c.paymentScreenshotUrl,
             })),
           };
@@ -2111,7 +2142,6 @@ export function DealModal({
                             >
                               <option value="new_user">New User</option>
                               <option value="existing_user">Existing User (Top-up)</option>
-                              <option value="reseller">Reseller / White-label Partner</option>
                             </select>
                           </div>
 
@@ -2135,20 +2165,49 @@ export function DealModal({
                             </select>
                           </div>
 
-                          {/* 6. Product Name */}
+                          {/* 6. Product / Service Name (from Company Catalog) */}
                           <div>
                             <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
-                              Product Name <span className="text-rose-500">*</span>
+                              Product / Service <span className="text-rose-500">*</span>
                             </label>
-                            <input
-                              type="text"
-                              value={item.productName ?? (item.serviceType || "WhatsApp API")}
-                              onChange={(e) => updateCommercial(idx, "productName", e.target.value)}
-                              placeholder="e.g. WhatsApp API / Bulk SMS"
-                              required
-                              disabled={!canEdit}
-                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
-                            />
+                            {catalogServices.length > 0 ? (
+                              <select
+                                value={item.productName ?? (item.serviceType || catalogServices[0] || "")}
+                                onChange={(e) => updateCommercial(idx, "productName", e.target.value)}
+                                required
+                                disabled={!canEdit}
+                                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              >
+                                {item.productName && !catalogServices.includes(item.productName) && (
+                                  <option value={item.productName}>{item.productName}</option>
+                                )}
+                                {catalogGroups.length > 0
+                                  ? catalogGroups.map((grp) => (
+                                      <optgroup key={grp.groupLabel} label={grp.groupLabel}>
+                                        {grp.items.map((catItem) => (
+                                          <option key={catItem.id} value={catItem.name}>
+                                            {catItem.subcategory ? `${catItem.name} (${catItem.subcategory})` : catItem.name}
+                                          </option>
+                                        ))}
+                                      </optgroup>
+                                    ))
+                                  : catalogServices.map((svc) => (
+                                      <option key={svc} value={svc}>
+                                        {svc}
+                                      </option>
+                                    ))}
+                              </select>
+                            ) : (
+                              <input
+                                type="text"
+                                value={item.productName ?? (item.serviceType || "")}
+                                onChange={(e) => updateCommercial(idx, "productName", e.target.value)}
+                                placeholder="Enter company product or service"
+                                required
+                                disabled={!canEdit}
+                                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                              />
+                            )}
                           </div>
 
                           {/* 7. Credits to be Added */}
@@ -2371,20 +2430,98 @@ export function DealModal({
                             />
                           </div>
 
-                          {/* 19. Payment Screenshot */}
+                          {/* 19. UTR / Bank Reference (Required) */}
                           <div>
                             <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
-                              Payment Screenshot / UTR Reference <span className="text-rose-500">*</span>
+                              UTR / Bank Reference <span className="text-rose-500">*</span>
                             </label>
                             <input
                               type="text"
-                              value={item.paymentScreenshotUrl || ""}
-                              onChange={(e) => updateCommercial(idx, "paymentScreenshotUrl", e.target.value)}
-                              placeholder="Paste UTR / Bank Ref or upload image link"
+                              value={item.utrReference || ""}
+                              onChange={(e) => updateCommercial(idx, "utrReference", e.target.value)}
+                              placeholder="Enter UTR / Transaction ID / Bank Ref"
                               required
                               disabled={!canEdit}
                               className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-mono disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
                             />
+                          </div>
+
+                          {/* 20. Payment Screenshot Upload (Required) */}
+                          <div className="sm:col-span-2">
+                            <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
+                              Payment Screenshot <span className="text-rose-500">*</span>
+                            </label>
+                            {item.paymentScreenshotUrl && item.paymentScreenshotUrl !== "NA" ? (
+                              <div className="flex items-center justify-between gap-3 p-2.5 bg-[var(--bg-surface-1)] border border-emerald-200 rounded-xl">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <a
+                                    href={item.paymentScreenshotUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="w-12 h-12 rounded-lg border border-[var(--border-hairline)] overflow-hidden bg-[var(--bg-surface-2)] shrink-0 flex items-center justify-center"
+                                  >
+                                    <img
+                                      src={item.paymentScreenshotUrl}
+                                      alt="Payment screenshot"
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </a>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                                      Screenshot uploaded
+                                    </p>
+                                    <p className="text-[11px] text-[var(--text-muted)] truncate font-mono">
+                                      {item.paymentScreenshotUrl}
+                                    </p>
+                                  </div>
+                                </div>
+                                {canEdit && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCommercial(idx, "paymentScreenshotUrl", "")}
+                                    className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 text-[11px] font-semibold hover:bg-rose-100 transition shrink-0 cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              <label
+                                className={`flex flex-col items-center justify-center gap-1.5 border-2 border-dashed rounded-xl p-4 text-center transition ${
+                                  canEdit
+                                    ? "cursor-pointer border-[var(--border-hairline)] hover:border-[var(--accent)] hover:bg-[var(--bg-surface-1)]"
+                                    : "opacity-60 cursor-not-allowed border-[var(--border-hairline)]"
+                                }`}
+                              >
+                                <input
+                                  type="file"
+                                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                                  disabled={!canEdit || uploadingReceiptIdx === idx}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) handleReceiptUpload(idx, file);
+                                    e.target.value = "";
+                                  }}
+                                  className="hidden"
+                                />
+                                {uploadingReceiptIdx === idx ? (
+                                  <span className="text-xs font-semibold text-[var(--accent)]">
+                                    Uploading screenshot...
+                                  </span>
+                                ) : (
+                                  <>
+                                    <Upload className="w-5 h-5 text-[var(--accent)]" />
+                                    <span className="text-xs font-semibold text-[var(--text-primary)]">
+                                      Click to upload payment screenshot (JPG, PNG, WEBP, PDF)
+                                    </span>
+                                    <span className="text-[11px] text-[var(--text-muted)]">
+                                      Max 10 MB • Stored in MinIO object storage
+                                    </span>
+                                  </>
+                                )}
+                              </label>
+                            )}
                           </div>
                         </div>
 

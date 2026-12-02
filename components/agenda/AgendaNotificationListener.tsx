@@ -176,7 +176,7 @@ export function AgendaNotificationListener() {
                         triggerPushToDial(phone, task.leadId, task.lead?.contactName || undefined, task.lead?.companyName || undefined),
                     }
                   : {
-                      label: "Open Agenda",
+                      label: "Open Tasks",
                       onClick: () => {
                         window.location.href = "/agenda";
                       },
@@ -233,7 +233,7 @@ export function AgendaNotificationListener() {
                         triggerPushToDial(phone, task.leadId, task.lead?.contactName || undefined, task.lead?.companyName || undefined),
                     }
                   : {
-                      label: "Open Agenda",
+                      label: "Open Tasks",
                       onClick: () => {
                         window.location.href = "/agenda";
                       },

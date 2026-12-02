@@ -23,6 +23,7 @@ interface Payment {
   finalAmount: string;
   paymentMode: string;
   gstin: string | null;
+  utrReference?: string | null;
   screenshotUrl: string;
   opsApprovalStatus: string;
   creditsProvisioned: boolean;
@@ -358,6 +359,7 @@ function PaymentRow({
             <Detail label="Final Amount" value={formatCurrency(Number(payment.finalAmount))} bold />
             <Detail label="Mode" value={payment.paymentMode} />
             <Detail label="User Type" value={payment.userType.replace("_", " ")} />
+            {payment.utrReference && <Detail label="UTR / Ref" value={payment.utrReference} mono />}
             {payment.gstin && <Detail label="GSTIN" value={payment.gstin} mono />}
           </div>
 
@@ -581,6 +583,7 @@ function PaymentDetailsModal({
               <Detail label="TDS" value={formatCurrency(Number(payment.tdsAmount || 0))} />
               <Detail label="Final Amount" value={formatCurrency(Number(payment.finalAmount))} bold />
               <Detail label="Payment Mode" value={payment.paymentMode} />
+              <Detail label="UTR / Bank Ref" value={payment.utrReference || "—"} mono />
               <Detail label="GSTIN" value={payment.gstin || "NA"} mono />
               <Detail label="Credits Provisioned" value={payment.creditsProvisioned ? "Yes" : "No"} />
             </div>

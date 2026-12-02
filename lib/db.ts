@@ -87,6 +87,7 @@ async function ensureCoreSchema(client: PoolClient) {
     await client.query(`ALTER TABLE scheduled_tasks ADD COLUMN IF NOT EXISTS task_source TEXT DEFAULT 'dialer';`);
     await client.query(`ALTER TABLE deals ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;`);
     await client.query(`ALTER TABLE deals ADD COLUMN IF NOT EXISTS demo_done_at TIMESTAMPTZ;`);
+    await client.query(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS utr_reference VARCHAR(150);`);
     await client.query(`UPDATE deals SET demo_done_at = COALESCE(updated_at, created_at) WHERE stage = 'demo_done' AND demo_done_at IS NULL;`);
 
     await client.query(`

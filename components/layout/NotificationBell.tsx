@@ -163,7 +163,7 @@ export function NotificationBell() {
           <div className="px-4 py-3 bg-[var(--bg-surface-2)] border-b border-[var(--border-hairline)] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[var(--accent)]" />
-              <span className="font-semibold text-[var(--text-primary)] text-sm">Agenda &amp; reminders</span>
+              <span className="font-semibold text-[var(--text-primary)] text-sm">Tasks &amp; reminders</span>
               {pendingCount > 0 && (
                 <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--accent-soft)] text-[var(--accent)]">
                   {pendingCount} due
@@ -185,7 +185,7 @@ export function NotificationBell() {
                 onClick={() => setIsOpen(false)}
                 className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1"
               >
-                Full agenda
+                All tasks
                 <ExternalLink className="w-3 h-3" />
               </Link>
             </div>
@@ -196,7 +196,7 @@ export function NotificationBell() {
               <div className="p-6 text-center text-[var(--text-muted)] text-xs">
                 <CheckCircle2 className="w-7 h-7 mx-auto text-[var(--accent)] mb-2 opacity-80" />
                 <p className="font-medium text-[var(--text-primary)]">All caught up</p>
-                <p className="mt-0.5">No unread agenda reminders right now.</p>
+                <p className="mt-0.5">No unread task reminders right now.</p>
               </div>
             ) : (
               unreadTasks.map((task) => {

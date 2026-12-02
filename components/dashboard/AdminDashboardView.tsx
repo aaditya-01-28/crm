@@ -140,16 +140,18 @@ export function AdminDashboardView({
         />
 
         <KpiCard
-          label="Total Database Leads"
+          label={selectedRepId ? "Assigned Leads" : "Total Database Leads"}
           value={totalLeadsCount}
           subValue={
-            unassignedLeadsCount > 0
+            selectedRepId
+              ? "Leads assigned to selected rep"
+              : unassignedLeadsCount > 0
               ? `${unassignedLeadsCount} unassigned in pool`
               : "All leads assigned to reps"
           }
           icon={Database}
           color={unassignedLeadsCount > 0 ? "amber" : "indigo"}
-          badge={`Team Dials: ${totalCalls}`}
+          badge={selectedRepId ? `Rep Dials: ${totalCalls}` : `Team Dials: ${totalCalls}`}
         />
       </div>
 

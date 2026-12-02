@@ -433,6 +433,7 @@ export async function POST(request: NextRequest) {
             finalAmount: item.finalAmount || null,
             paymentMode: item.paymentMode || null,
             gstinNumber: item.gstinNumber || null,
+            utrReference: typeof item.utrReference === "string" && item.utrReference.trim() ? item.utrReference.trim().slice(0, 150) : null,
             paymentScreenshotUrl: sanitizeExternalUrl(item.paymentScreenshotUrl, { allowRelative: true }),
             notes: item.closingNotes || item.notes || null,
           };
@@ -578,13 +579,17 @@ export async function POST(request: NextRequest) {
           new Date();
         const safePayScreenshot =
           sanitizeExternalUrl(wonDetails.paymentScreenshotUrl || wonDetails.screenshotUrl, { allowRelative: true }) || "NA";
+        const utrRef =
+          typeof wonDetails.utrReference === "string" && wonDetails.utrReference.trim()
+            ? wonDetails.utrReference.trim().slice(0, 150)
+            : null;
         await client.query(
           `INSERT INTO payments (
              tenant_id, deal_id, lead_id, rep_id, user_type, panel_user_id,
              credits_to_add, original_amount, tax_amount, tds_amount, final_amount,
-             payment_mode, gstin, screenshot_url, ops_approval_status, credits_provisioned, created_at
+             payment_mode, gstin, utr_reference, screenshot_url, ops_approval_status, credits_provisioned, created_at
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'pending_verification', false, $15)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'pending_verification', false, $16)`,
           [
             tenantId,
             primaryDeal.id,
@@ -599,6 +604,7 @@ export async function POST(request: NextRequest) {
             Math.max(0, parseFloat(wonDetails.finalAmount || firstComm.quotedPrice) || 0),
             wonDetails.paymentMode || "Bank Transfer",
             wonDetails.gstinNumber || wonDetails.gstin || null,
+            utrRef,
             safePayScreenshot,
             paymentCreatedAt,
           ]
