@@ -83,6 +83,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
   const [remark, setRemark] = useState("");
   const [callbackDatetime, setCallbackDatetime] = useState("");
   const [demoDatetime, setDemoDatetime] = useState("");
+  const [activityTimestamp, setActivityTimestamp] = useState("");
   const [decisionMakerName, setDecisionMakerName] = useState("");
   const [meetingLink, setMeetingLink] = useState("");
   const [submittingLog, setSubmittingLog] = useState(false);
@@ -495,6 +496,8 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
           durationSeconds: 0,
           forceNewLog: true,
           isManualNote: true,
+          callTimestamp: activityTimestamp ? toUtcIsoString(activityTimestamp) : undefined,
+          historicalSync: Boolean(activityTimestamp),
           callbackDatetime: callbackDatetime ? toUtcIsoString(callbackDatetime) : undefined,
           demoDatetime: demoDatetime ? toUtcIsoString(demoDatetime) : undefined,
           decisionMakerName: decisionMakerName || undefined,
@@ -514,12 +517,16 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
       setDisposition("Connected");
       setCallbackDatetime("");
       setDemoDatetime("");
+      setActivityTimestamp("");
       setDecisionMakerName("");
       setMeetingLink("");
       setShowLogNote(false);
       queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
       queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
       queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["eod-reports"] });
       onLeadUpdated?.();
     } catch {
       toast.error("Failed to record interaction");
@@ -1623,6 +1630,27 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   )}
 
                   <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-medium text-[var(--text-secondary)]">
+                        Actual Activity Date &amp; Time <span className="text-[11px] font-normal text-[var(--text-muted)]">(Optional — leave blank for Now)</span>
+                      </label>
+                      {activityTimestamp && (
+                        <button
+                          type="button"
+                          onClick={() => setActivityTimestamp("")}
+                          className="text-[11px] text-rose-600 hover:underline font-medium"
+                        >
+                          Reset to Now
+                        </button>
+                      )}
+                    </div>
+                    <DateTime12hInput
+                      value={activityTimestamp}
+                      onChange={setActivityTimestamp}
+                    />
+                  </div>
+
+                  <div>
                     <label className="text-xs font-medium text-[var(--text-secondary)] block mb-1">
                       Discussion Notes / Remark <span className="text-red-500">*</span>
                     </label>
@@ -1853,10 +1881,10 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                 onChange={setEditLogScheduledTime}
                               />
                             </div>
-                            {item.sourceRefs.callLogIds.length > 0 && (
+                            {(item.sourceRefs.callLogIds.length > 0 || item.sourceRefs.stageHistoryIds.length > 0) && (
                               <div>
                                 <label className="text-[11px] font-semibold text-[var(--text-secondary)] block mb-1">
-                                  Call Logged Time (12h AM/PM)
+                                  Call / Activity Logged Time (12h AM/PM)
                                 </label>
                                 <DateTime12hInput
                                   value={editLogCallTime}
@@ -1899,7 +1927,9 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                     includeDisposition:
                                       item.sourceRefs.callLogIds.length > 0 ||
                                       item.sourceRefs.stageHistoryIds.length > 0,
-                                    includeCallTime: item.sourceRefs.callLogIds.length > 0,
+                                    includeCallTime:
+                                      item.sourceRefs.callLogIds.length > 0 ||
+                                      item.sourceRefs.stageHistoryIds.length > 0,
                                   })
                                 }
                                 disabled={savingEditLog}

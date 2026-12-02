@@ -2,15 +2,18 @@
 
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, CheckCircle2, XCircle, Clock, ExternalLink, User } from "lucide-react";
+import { CreditCard, CheckCircle2, XCircle, Clock, ExternalLink, User, Eye, X, Building2, Phone, FileText } from "lucide-react";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { useIsManagerOrAdmin, useSession } from "@/components/layout/SessionProvider";
 import { can } from "@/lib/rbac";
 import { sanitizeExternalUrl } from "@/lib/url-safety";
 import { toast } from "sonner";
+import { LeadDetailModal } from "@/components/leads/LeadDetailModal";
 
 interface Payment {
   id: string;
+  dealId?: string | null;
+  leadId?: string | null;
   panelUserId: string;
   creditsToAdd: number;
   originalAmount: string;
@@ -60,6 +63,8 @@ export default function PaymentsPage() {
   const canApproveReject = can(role, "payments:approve");
   const [activeTab, setActiveTab] = useState("pending_verification");
   const [repFilter, setRepFilter] = useState("all");
+  const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
+  const [openLeadId, setOpenLeadId] = useState<string | null>(null);
 
   // Fetch Team members for Manager & Admin rep filter
   const { data: teamData } = useQuery({
@@ -210,11 +215,41 @@ export default function PaymentsPage() {
               payment={payment}
               onApprove={(id) => approveMutation.mutate({ id, status: "approved" })}
               onReject={(id) => approveMutation.mutate({ id, status: "rejected" })}
+              onViewDetails={() => setSelectedPayment(payment)}
               isPending={approveMutation.isPending}
               canApproveReject={canApproveReject}
             />
           ))}
         </div>
+      )}
+
+      {selectedPayment && (
+        <PaymentDetailsModal
+          payment={selectedPayment}
+          canApproveReject={canApproveReject}
+          isPending={approveMutation.isPending}
+          onClose={() => setSelectedPayment(null)}
+          onOpenLead={(leadId) => {
+            setSelectedPayment(null);
+            setOpenLeadId(leadId);
+          }}
+          onApprove={(id) => {
+            approveMutation.mutate({ id, status: "approved" });
+            setSelectedPayment(null);
+          }}
+          onReject={(id) => {
+            approveMutation.mutate({ id, status: "rejected" });
+            setSelectedPayment(null);
+          }}
+        />
+      )}
+
+      {openLeadId && (
+        <LeadDetailModal
+          leadId={openLeadId}
+          onClose={() => setOpenLeadId(null)}
+          onLeadUpdated={() => queryClient.invalidateQueries({ queryKey: ["payments"], exact: false })}
+        />
       )}
     </div>
   );
@@ -224,12 +259,14 @@ function PaymentRow({
   payment,
   onApprove,
   onReject,
+  onViewDetails,
   isPending,
   canApproveReject,
 }: {
   payment: Payment;
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
+  onViewDetails: () => void;
   isPending: boolean;
   canApproveReject: boolean;
 }) {
@@ -268,9 +305,13 @@ function PaymentRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-semibold text-[var(--text-primary)] text-sm">
+              <button
+                type="button"
+                onClick={onViewDetails}
+                className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] text-sm text-left transition cursor-pointer"
+              >
                 {payment.lead.companyName || payment.lead.phoneNumber}
-              </p>
+              </button>
               <p className="text-xs text-[var(--text-muted)]">
                 {payment.rep.fullName} · {formatDateTime(payment.createdAt)}
               </p>
@@ -316,46 +357,57 @@ function PaymentRow({
         </div>
       </div>
 
-      {/* Action buttons for pending */}
-      {(payment.opsApprovalStatus === "pending_verification" || payment.opsApprovalStatus === "pending") && (
-        <div className="flex gap-2 mt-4 pt-4 border-t border-[var(--border-hairline)] justify-end items-center">
-          {safeScreenshotUrl && (
-            <a
-              href={safeScreenshotUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] px-3 py-1.5 rounded-lg hover:bg-[var(--bg-surface-2)] transition"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              View Receipt
-            </a>
-          )}
-          {canApproveReject ? (
-            <>
-              <button
-                onClick={() => onReject(payment.id)}
-                disabled={isPending}
-                className="flex items-center gap-1 text-xs text-red-600 border border-red-200 bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition disabled:opacity-50"
+      {/* Action buttons */}
+      <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[var(--border-hairline)] justify-end items-center">
+        <button
+          type="button"
+          onClick={onViewDetails}
+          className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1.5 rounded-lg hover:opacity-90 transition cursor-pointer mr-auto"
+        >
+          <Eye className="w-3.5 h-3.5" />
+          View Full Details
+        </button>
+
+        {(payment.opsApprovalStatus === "pending_verification" || payment.opsApprovalStatus === "pending") && (
+          <>
+            {safeScreenshotUrl && (
+              <a
+                href={safeScreenshotUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-xs text-[var(--text-secondary)] border border-[var(--border-hairline)] px-3 py-1.5 rounded-lg hover:bg-[var(--bg-surface-2)] transition"
               >
-                <XCircle className="w-3.5 h-3.5" />
-                Reject
-              </button>
-              <button
-                onClick={() => onApprove(payment.id)}
-                disabled={isPending}
-                className="flex items-center gap-1 text-xs text-green-700 border border-green-200 bg-green-50 px-3 py-1.5 rounded-lg hover:bg-green-100 transition disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Approve &amp; Add Credits
-              </button>
-            </>
-          ) : (
-            <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-              Read-Only • Pending Accounts / Admin Approval
-            </span>
-          )}
-        </div>
-      )}
+                <ExternalLink className="w-3.5 h-3.5" />
+                View Receipt
+              </a>
+            )}
+            {canApproveReject ? (
+              <>
+                <button
+                  onClick={() => onReject(payment.id)}
+                  disabled={isPending}
+                  className="flex items-center gap-1 text-xs text-red-600 border border-red-200 bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition disabled:opacity-50"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  Reject
+                </button>
+                <button
+                  onClick={() => onApprove(payment.id)}
+                  disabled={isPending}
+                  className="flex items-center gap-1 text-xs text-green-700 border border-green-200 bg-green-50 px-3 py-1.5 rounded-lg hover:bg-green-100 transition disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Approve &amp; Add Credits
+                </button>
+              </>
+            ) : (
+              <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+                Read-Only • Pending Accounts / Admin Approval
+              </span>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Full image lightbox */}
       {showImg && safeScreenshotUrl && (
@@ -394,6 +446,220 @@ function Detail({
       >
         {value}
       </span>
+    </div>
+  );
+}
+
+function PaymentDetailsModal({
+  payment,
+  canApproveReject,
+  isPending,
+  onClose,
+  onOpenLead,
+  onApprove,
+  onReject,
+}: {
+  payment: Payment;
+  canApproveReject: boolean;
+  isPending: boolean;
+  onClose: () => void;
+  onOpenLead: (leadId: string) => void;
+  onApprove: (id: string) => void;
+  onReject: (id: string) => void;
+}) {
+  const StatusConfig = STATUS_CONFIG[payment.opsApprovalStatus as keyof typeof STATUS_CONFIG];
+  const StatusIcon = StatusConfig?.icon || Clock;
+  const safeScreenshotUrl = sanitizeExternalUrl(payment.screenshotUrl, { allowRelative: true });
+  const isQueuePending =
+    payment.opsApprovalStatus === "pending_verification" || payment.opsApprovalStatus === "pending";
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {payment.lead.companyName || payment.lead.contactName || payment.lead.phoneNumber}
+              </h2>
+              <span
+                className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${StatusConfig?.color || "bg-[var(--bg-surface-2)] text-[var(--text-secondary)]"}`}
+              >
+                <StatusIcon className="w-3 h-3" />
+                {StatusConfig?.label || payment.opsApprovalStatus}
+              </span>
+            </div>
+            <p className="text-xs text-[var(--text-muted)] mt-1">
+              Request ID: <span className="font-mono">{payment.id}</span> · Submitted {formatDateTime(payment.createdAt)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-1)] transition cursor-pointer"
+            aria-label="Close payment details"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-6 overflow-y-auto space-y-5 text-xs">
+          {/* Client & Deal Section */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-4">
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[var(--accent)]" />
+                Client &amp; Lead Details
+              </div>
+              <Detail label="Company" value={payment.lead.companyName || "—"} />
+              <Detail label="Contact" value={payment.lead.contactName || "—"} />
+              <div className="flex items-center gap-1 text-[var(--text-secondary)]">
+                <Phone className="w-3 h-3 text-[var(--text-muted)]" />
+                <span className="font-mono font-medium">{payment.lead.phoneNumber || "—"}</span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-[var(--accent)]" />
+                Deal &amp; Ownership
+              </div>
+              <Detail label="Service / Product" value={payment.deal?.serviceType || "—"} />
+              <Detail
+                label="Quoted Deal Value"
+                value={payment.deal?.quotedPrice ? formatCurrency(Number(payment.deal.quotedPrice)) : "—"}
+              />
+              <Detail label="Submitted By" value={`${payment.rep.fullName} (${payment.rep.email || "—"})`} />
+              {payment.approver?.fullName && (
+                <Detail label="Reviewed By" value={payment.approver.fullName} />
+              )}
+            </div>
+          </div>
+
+          {/* Payment Financials */}
+          <div className="border border-[var(--border-hairline)] rounded-xl p-4 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              Payment Breakdown
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+              <Detail label="Panel User ID" value={payment.panelUserId} mono />
+              <Detail label="User Type" value={payment.userType.replace("_", " ")} />
+              <Detail label="Credits to Add" value={payment.creditsToAdd.toLocaleString("en-IN")} />
+              <Detail label="Base Amount" value={formatCurrency(Number(payment.originalAmount))} />
+              <Detail label="GST (18%)" value={formatCurrency(Number(payment.taxAmount))} />
+              <Detail label="TDS" value={formatCurrency(Number(payment.tdsAmount || 0))} />
+              <Detail label="Final Amount" value={formatCurrency(Number(payment.finalAmount))} bold />
+              <Detail label="Payment Mode" value={payment.paymentMode} />
+              <Detail label="GSTIN" value={payment.gstin || "NA"} mono />
+              <Detail label="Credits Provisioned" value={payment.creditsProvisioned ? "Yes" : "No"} />
+            </div>
+          </div>
+
+          {/* Split Attribution */}
+          {payment.splits && payment.splits.length >= 2 && (
+            <div className="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 flex flex-wrap items-center gap-2 text-[11px] text-indigo-900">
+              <span className="font-bold">Split Deal Attribution:</span>
+              {payment.splits.map((sp, i) => (
+                <span
+                  key={`${sp.repId}-${i}`}
+                  className="bg-[var(--bg-surface-1)] border border-indigo-200 px-2 py-0.5 rounded-md font-semibold"
+                >
+                  {sp.repName || "Rep"} ({sp.percentage}%):{" "}
+                  <span className="font-mono text-emerald-700">
+                    {formatCurrency((Number(payment.finalAmount || 0) * sp.percentage) / 100)}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Receipt Preview */}
+          <div className="border border-[var(--border-hairline)] rounded-xl p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Payment Receipt / Proof
+              </span>
+              {safeScreenshotUrl && (
+                <a
+                  href={safeScreenshotUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Open Original
+                </a>
+              )}
+            </div>
+            {safeScreenshotUrl ? (
+              <div className="rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex items-center justify-center max-h-72">
+                <img
+                  src={safeScreenshotUrl}
+                  alt="Payment receipt"
+                  className="max-h-72 w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--text-muted)] py-4 text-center">No receipt image uploaded</p>
+            )}
+          </div>
+        </div>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-3.5 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            {payment.leadId && (
+              <button
+                type="button"
+                onClick={() => onOpenLead(payment.leadId!)}
+                className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] border border-[var(--accent)]/30 bg-[var(--bg-surface-1)] px-3 py-1.5 rounded-lg hover:bg-[var(--accent-soft)] transition cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open Lead Dossier
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {isQueuePending && canApproveReject && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onReject(payment.id)}
+                  disabled={isPending}
+                  className="flex items-center gap-1 text-xs text-red-600 border border-red-200 bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition disabled:opacity-50"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onApprove(payment.id)}
+                  disabled={isPending}
+                  className="flex items-center gap-1 text-xs text-green-700 border border-green-200 bg-green-50 px-3 py-1.5 rounded-lg hover:bg-green-100 transition disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Approve &amp; Add Credits
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3.5 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

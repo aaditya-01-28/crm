@@ -117,10 +117,10 @@ export default function Sidebar({ role }: SidebarProps) {
   const brandLogo = sanitizeExternalUrl(tenant?.brandLogoUrl, { allowRelative: true });
   const brandTitleSize =
     brandName.length > 24
-      ? "text-[13px]"
+      ? "text-[14.5px]"
       : brandName.length > 16
-        ? "text-[14px]"
-        : "text-[15px]";
+        ? "text-[15.5px]"
+        : "text-[16.5px]";
 
   const { data: reqData } = useQuery<{ pendingCount: number }>({
     queryKey: ["password-requests-count"],
@@ -156,36 +156,36 @@ export default function Sidebar({ role }: SidebarProps) {
         onClick={onNavigate}
         title={collapsed ? item.label : undefined}
         className={cn(
-          "relative flex items-center rounded-lg text-[13.5px] font-medium transition-colors duration-150 group",
-          collapsed ? "justify-center h-9 w-full" : "gap-2.5 px-3 h-9",
+          "relative flex items-center rounded-lg text-[14.5px] font-medium transition-colors duration-150 group",
+          collapsed ? "justify-center h-10 w-full" : "gap-3 px-3.5 h-10",
           active
-            ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
-            : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+            ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-text)] font-semibold shadow-2xs"
+            : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"
         )}
       >
         {active && !collapsed && (
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[var(--accent)]"
+            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
           />
         )}
         <Icon
-          strokeWidth={1.75}
+          strokeWidth={1.85}
           className={cn(
-            "w-4 h-4 shrink-0 transition-colors",
+            "w-[18px] h-[18px] shrink-0 transition-colors",
             active
               ? "text-[var(--accent)]"
-              : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+              : "text-[var(--sidebar-subtle)] group-hover:text-[var(--sidebar-text)]"
           )}
         />
         {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
         {!collapsed && showTeamBadge && (
-          <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-500/15 text-amber-700 dark:text-amber-400">
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-400/20 text-amber-200">
             {reqData?.pendingCount}
           </span>
         )}
         {collapsed && showTeamBadge && (
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-[var(--bg-surface-1)]" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[var(--sidebar-bg)]" />
         )}
       </Link>
     );
@@ -204,11 +204,11 @@ export default function Sidebar({ role }: SidebarProps) {
       {/* Mobile Drawer */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 bg-[var(--bg-surface-1)] text-[var(--text-primary)] flex flex-col border-r border-[var(--border-hairline)] transition-transform duration-200 ease-out md:hidden",
+          "fixed inset-y-0 left-0 z-50 w-72 bg-[var(--sidebar-bg)] text-[var(--sidebar-text)] flex flex-col border-r border-[var(--sidebar-border)] transition-transform duration-200 ease-out md:hidden",
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex flex-col gap-2">
+        <div className="px-4 py-4 border-b border-[var(--sidebar-border)] flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <Link
               href="/dashboard"
@@ -218,13 +218,13 @@ export default function Sidebar({ role }: SidebarProps) {
               <img
                 src={brandLogo || "/icon.png"}
                 alt={brandName}
-                className="h-9 w-auto max-w-[175px] object-contain object-left"
+                className="h-11 w-auto max-w-[196px] object-contain object-left"
               />
             </Link>
 
             <button
               onClick={closeMobile}
-              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition shrink-0"
+              className="p-1.5 rounded-lg text-[var(--sidebar-muted)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] transition shrink-0"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -232,20 +232,20 @@ export default function Sidebar({ role }: SidebarProps) {
           </div>
 
           <div className="flex flex-col">
-            <span className={cn("font-semibold tracking-tight leading-snug break-words text-[var(--text-primary)]", brandTitleSize)}>
+            <span className={cn("font-semibold tracking-tight leading-snug break-words text-[var(--sidebar-text)]", brandTitleSize)}>
               {brandName}
             </span>
-            <span className="text-xs font-medium text-[var(--text-muted)] leading-tight mt-0.5">
+            <span className="text-[12.5px] font-medium text-[var(--sidebar-subtle)] leading-tight mt-0.5">
               Sales CRM
             </span>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-3 py-3.5 space-y-1 overflow-y-auto">
           {visibleItems.map((item) => renderNavLink(item, false, closeMobile))}
         </nav>
 
-        <div className="px-4 py-3 border-t border-[var(--border-hairline)] text-xs text-[var(--text-muted)] flex items-center justify-between">
+        <div className="px-4 py-3 border-t border-[var(--sidebar-border)] text-xs text-[var(--sidebar-subtle)] flex items-center justify-between">
           <span>Textora Engage</span>
           <span className="font-mono text-[11px]">v{APP_VERSION}</span>
         </div>
@@ -254,32 +254,32 @@ export default function Sidebar({ role }: SidebarProps) {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden md:flex flex-col shrink-0 bg-[var(--bg-surface-1)] text-[var(--text-primary)] border-r border-[var(--border-hairline)] select-none transition-[width] duration-200 ease-out",
-          isCollapsed ? "w-16" : "w-60"
+          "hidden md:flex flex-col shrink-0 bg-[var(--sidebar-bg)] text-[var(--sidebar-text)] border-r border-[var(--sidebar-border)] select-none transition-[width] duration-200 ease-out",
+          isCollapsed ? "w-[72px]" : "w-64"
         )}
       >
         <div
           className={cn(
-            "border-b border-[var(--border-hairline)]",
-            isCollapsed ? "py-3 px-2 flex flex-col items-center justify-center gap-2" : "px-4 py-3.5 flex flex-col gap-2"
+            "border-b border-[var(--sidebar-border)]",
+            isCollapsed ? "py-3.5 px-2 flex flex-col items-center justify-center gap-2" : "px-4 py-4 flex flex-col gap-2.5"
           )}
         >
           {isCollapsed ? (
             <>
               <Link
                 href="/dashboard"
-                className="w-10 h-10 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center hover:border-[var(--accent)] transition-colors"
+                className="w-11 h-11 rounded-lg bg-[var(--sidebar-hover)] border border-[var(--sidebar-border)] flex items-center justify-center hover:border-[var(--accent)] transition-colors"
                 title={`${brandName} — Dashboard`}
               >
                 <img
                   src={brandLogo || "/icon.png"}
                   alt={brandName}
-                  className="w-7 h-7 object-contain rounded"
+                  className="w-8 h-8 object-contain rounded"
                 />
               </Link>
               <button
                 onClick={toggleCollapse}
-                className="p-1.5 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
+                className="p-1.5 rounded-lg flex items-center justify-center text-[var(--sidebar-muted)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] transition cursor-pointer"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
@@ -291,19 +291,19 @@ export default function Sidebar({ role }: SidebarProps) {
               <div className="flex items-center justify-between gap-2">
                 <Link
                   href="/dashboard"
-                  className="flex items-center min-w-0 hover:opacity-85 transition"
+                  className="flex items-center min-w-0 hover:opacity-90 transition"
                   title={brandName}
                 >
                   <img
                     src={brandLogo || "/icon.png"}
                     alt={brandName}
-                    className="h-9 w-auto max-w-[165px] object-contain object-left"
+                    className="h-11 w-auto max-w-[186px] object-contain object-left"
                   />
                 </Link>
 
                 <button
                   onClick={toggleCollapse}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer shrink-0"
+                  className="p-1.5 rounded-lg text-[var(--sidebar-muted)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] transition cursor-pointer shrink-0"
                   title="Collapse sidebar"
                   aria-label="Collapse sidebar"
                 >
@@ -312,10 +312,10 @@ export default function Sidebar({ role }: SidebarProps) {
               </div>
 
               <div className="flex flex-col">
-                <span className={cn("font-semibold tracking-tight leading-snug break-words text-[var(--text-primary)]", brandTitleSize)}>
+                <span className={cn("font-semibold tracking-tight leading-snug break-words text-[var(--sidebar-text)]", brandTitleSize)}>
                   {brandName}
                 </span>
-                <span className="text-xs font-medium text-[var(--text-muted)] leading-tight mt-0.5">
+                <span className="text-[12.5px] font-medium text-[var(--sidebar-subtle)] leading-tight mt-0.5">
                   Sales CRM
                 </span>
               </div>
@@ -323,13 +323,13 @@ export default function Sidebar({ role }: SidebarProps) {
           )}
         </div>
 
-        <nav className={cn("flex-1 py-3 space-y-0.5 overflow-y-auto", isCollapsed ? "px-2" : "px-3")}>
+        <nav className={cn("flex-1 py-3.5 space-y-1 overflow-y-auto", isCollapsed ? "px-2" : "px-3")}>
           {visibleItems.map((item) => renderNavLink(item, isCollapsed))}
         </nav>
 
         <div
           className={cn(
-            "border-t border-[var(--border-hairline)] text-[var(--text-muted)]",
+            "border-t border-[var(--sidebar-border)] text-[var(--sidebar-subtle)]",
             isCollapsed
               ? "py-3 px-2 flex flex-col items-center gap-1"
               : "px-4 py-3 flex items-center justify-between text-xs"
@@ -342,8 +342,8 @@ export default function Sidebar({ role }: SidebarProps) {
           ) : (
             <>
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="text-xs text-[var(--text-secondary)]">Connected</span>
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                <span className="text-xs font-medium text-[var(--sidebar-muted)]">Connected</span>
               </div>
               <span className="font-mono text-[11px]">v{APP_VERSION}</span>
             </>

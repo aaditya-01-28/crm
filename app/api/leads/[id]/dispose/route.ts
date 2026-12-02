@@ -362,7 +362,7 @@ export async function PATCH(
         await client.query(
           `INSERT INTO lead_stage_history (tenant_id, lead_id, rep_id, stage_name, stage_type, notes, metadata, created_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-          [tenantId, id, repId, stageName, stageType, remark || null, stageMeta, historicalSync ? finalTimestamp : new Date()]
+          [tenantId, id, repId, stageName, stageType, remark || null, stageMeta, callTimestamp ? finalTimestamp : new Date()]
         ).catch(() => {});
       }
 
@@ -486,8 +486,8 @@ export async function PATCH(
       // Complete pending product_demo tasks if demo done
       if (!preserveNewerLeadState && newStatus === "demo_done") {
         await client.query(
-          "UPDATE scheduled_tasks SET status = 'completed', updated_at = NOW() WHERE lead_id = $1 AND tenant_id = $2 AND task_type = 'product_demo' AND status = 'pending'",
-          [id, tenantId]
+          "UPDATE scheduled_tasks SET status = 'completed', updated_at = $3::timestamptz WHERE lead_id = $1 AND tenant_id = $2 AND task_type = 'product_demo' AND status = 'pending'",
+          [id, tenantId, callTimestamp ? finalTimestamp : new Date()]
         );
       }
 
@@ -613,20 +613,22 @@ export async function PATCH(
           [id, tenantId]
         );
 
+        const dealEffectiveAt = callTimestamp ? finalTimestamp : new Date();
         if (dealCheck.rows.length > 0) {
           await client.query(
             `UPDATE deals
              SET stage = $1,
                  rep_id = COALESCE(rep_id, $2),
                  closing_notes = CASE WHEN $1 = 'demo_scheduled' THEN $3 ELSE closing_notes END,
-                 updated_at = NOW()
+                 demo_done_at = CASE WHEN $1 = 'demo_done' THEN COALESCE(demo_done_at, $6::timestamptz) ELSE demo_done_at END,
+                 updated_at = $6::timestamptz
              WHERE id = $4 AND tenant_id = $5`,
-            [targetStage, lead.assigned_rep_id || repId, closingNotesContent, dealCheck.rows[0].id, tenantId]
+            [targetStage, lead.assigned_rep_id || repId, closingNotesContent, dealCheck.rows[0].id, tenantId, dealEffectiveAt]
           );
         } else {
           await client.query(
-            `INSERT INTO deals (tenant_id, lead_id, rep_id, service_type, quantity, quoted_price, stage, closing_notes, created_at, updated_at)
-             VALUES ($1, $2, $3, $4, 0, 0, $5, $6, NOW(), NOW())`,
+            `INSERT INTO deals (tenant_id, lead_id, rep_id, service_type, quantity, quoted_price, stage, closing_notes, demo_done_at, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, 0, 0, $5, $6, CASE WHEN $5 = 'demo_done' THEN $7::timestamptz ELSE NULL END, $7::timestamptz, $7::timestamptz)`,
             [
               tenantId,
               id,
@@ -634,6 +636,7 @@ export async function PATCH(
               lead.service_type || "WhatsApp API",
               targetStage,
               closingNotesContent,
+              dealEffectiveAt,
             ]
           );
         }

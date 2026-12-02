@@ -128,6 +128,7 @@ interface Deal {
   createdAt?: string;
   updatedAt?: string;
   closedAt?: string | null;
+  demoDoneAt?: string | null;
   splits?: Array<{
     repId: string;
     repName?: string;

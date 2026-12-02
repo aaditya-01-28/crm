@@ -64,6 +64,7 @@ interface DealCardProps {
     quotedPrice: string;
     closingNotes?: string | null;
     closedAt?: string | null;
+    demoDoneAt?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
     expectedClosingDate: string | null;
@@ -150,6 +151,7 @@ export function DealCard({
     }
     if (stage === "demo_done") {
       const raw =
+        deal.demoDoneAt ||
         (deal.demoTask?.status === "completed" ? deal.demoTask?.completedAt : null) ||
         deal.updatedAt ||
         deal.createdAt;

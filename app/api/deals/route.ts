@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       const dealsRes = await client.query(
         `SELECT d.id, d.tenant_id as "tenantId", d.lead_id as "leadId", d.rep_id as "repId",
                 d.service_type as "serviceType", d.quantity, d.quoted_price as "quotedPrice",
-                d.expected_closing_date as "expectedClosingDate", d.closed_at as "closedAt", d.stage, d.closing_notes as "closingNotes",
+                d.expected_closing_date as "expectedClosingDate", d.closed_at as "closedAt", d.demo_done_at as "demoDoneAt", d.stage, d.closing_notes as "closingNotes",
                 d.created_at as "createdAt", d.updated_at as "updatedAt",
                 l.phone_number as "lead_phoneNumber", l.contact_name as "lead_contactName",
                 l.company_name as "lead_companyName", l.business_vertical as "lead_businessVertical",
@@ -165,6 +165,7 @@ export async function GET(request: NextRequest) {
           quotedPrice: r.quotedPrice,
           expectedClosingDate: r.expectedClosingDate,
           closedAt: r.closedAt,
+          demoDoneAt: r.demoDoneAt,
           stage: normalizedStage,
           closingNotes: r.closingNotes,
           createdAt: r.createdAt,

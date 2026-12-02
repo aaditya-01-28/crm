@@ -461,6 +461,7 @@ export function getDealEffectiveDate(deal: {
   stage?: string | null;
   closingNotes?: string | null;
   closedAt?: string | null;
+  demoDoneAt?: string | null;
   expectedClosingDate?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -478,6 +479,11 @@ export function getDealEffectiveDate(deal: {
       parseDealDateToTimestamp(deal.createdAt) ||
       parseDealDateToTimestamp(deal.updatedAt)
     );
+  }
+
+  if (deal.stage === "demo_done" && deal.demoDoneAt) {
+    const dd = parseDealDateToTimestamp(deal.demoDoneAt);
+    if (dd) return dd;
   }
 
   if (deal.stage === "quote_sent") {

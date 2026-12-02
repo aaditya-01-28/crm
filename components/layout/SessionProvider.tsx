@@ -52,6 +52,14 @@ function shadeHex(r: number, g: number, b: number, factor: number): string {
     .join("")}`;
 }
 
+function mixHex(r1: number, g1: number, b1: number, r2: number, g2: number, b2: number, weight: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  const r = clamp(r1 * weight + r2 * (1 - weight));
+  const g = clamp(g1 * weight + g2 * (1 - weight));
+  const b = clamp(b1 * weight + b2 * (1 - weight));
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export function SessionProvider({
   role,
   userId,
@@ -81,6 +89,8 @@ export function SessionProvider({
       root.style.removeProperty("--accent-hover");
       root.style.removeProperty("--accent-soft");
       root.style.removeProperty("--accent-fg");
+      root.style.removeProperty("--sidebar-bg");
+      root.style.removeProperty("--sidebar-active-bg");
       return;
     }
 
@@ -90,6 +100,9 @@ export function SessionProvider({
     root.style.setProperty("--accent-hover", shadeHex(r, g, b, 0.86));
     root.style.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.11)`);
     root.style.setProperty("--accent-fg", luminance > 0.62 ? "#0f172a" : "#ffffff");
+    // Deep Brand-Tinted sidebar surface: mixes 24% of accent color into deep slate #0b1120
+    root.style.setProperty("--sidebar-bg", mixHex(r, g, b, 11, 17, 32, 0.24));
+    root.style.setProperty("--sidebar-active-bg", `rgba(${r}, ${g}, ${b}, 0.24)`);
   }, [rawColor]);
 
   return (

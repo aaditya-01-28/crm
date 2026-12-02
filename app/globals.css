@@ -16,6 +16,13 @@
   --accent-hover: #047857;
   --accent-soft: rgba(5, 150, 105, 0.1);
   --accent-fg: #ffffff;
+  --sidebar-bg: #0b2522;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active-bg: rgba(16, 185, 129, 0.22);
+  --sidebar-text: #f8fafc;
+  --sidebar-muted: #cbd5e1;
+  --sidebar-subtle: #94a3b8;
   --status-success: #059669;
   --status-warning: #d97706;
   --status-danger: #dc2626;

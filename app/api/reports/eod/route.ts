@@ -164,8 +164,8 @@ export async function GET(request: NextRequest) {
                JOIN effective_deal_shares eds ON eds.deal_id = d.id
                WHERE d.tenant_id = $1 AND eds.rep_id = ANY($2::uuid[])
                  AND d.stage = 'demo_done'
-                 AND COALESCE(d.updated_at, d.created_at) >= $3
-                 AND COALESCE(d.updated_at, d.created_at) <= $4
+                 AND COALESCE(d.demo_done_at, d.updated_at, d.created_at) >= $3
+                 AND COALESCE(d.demo_done_at, d.updated_at, d.created_at) <= $4
              ) done_demos
              GROUP BY rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]

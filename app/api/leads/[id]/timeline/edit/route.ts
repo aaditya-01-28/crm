@@ -155,6 +155,7 @@ export async function PATCH(
       // 2. Update lead_stage_history if stageHistoryIds provided
       let stageTaskIdsFromMeta: string[] = [];
       let stageRefCreatedAt: Date | null = null;
+      let hasDemoDoneEdit = dispMeta?.leadStatus === "demo_done";
       if (stageHistoryIds.length > 0) {
         const stagesRes = await client.query(
           `SELECT id, stage_name, stage_type, metadata, created_at
@@ -165,6 +166,9 @@ export async function PATCH(
 
         for (const st of stagesRes.rows) {
           stageRefCreatedAt = stageRefCreatedAt || st.created_at;
+          if (/demo done|demo completed/i.test(String(st.stage_name || ""))) {
+            hasDemoDoneEdit = true;
+          }
           const prevMeta = (typeof st.metadata === "object" && st.metadata !== null) ? { ...st.metadata } : {};
           if (typeof prevMeta.taskId === "string" && prevMeta.taskId) {
             stageTaskIdsFromMeta.push(prevMeta.taskId);
@@ -194,7 +198,8 @@ export async function PATCH(
              SET stage_name = COALESCE($1, stage_name),
                  stage_type = COALESCE($2, stage_type),
                  notes = CASE WHEN $3::boolean THEN $4 ELSE notes END,
-                 metadata = $5::jsonb
+                 metadata = $5::jsonb,
+                 created_at = COALESCE($9::timestamptz, created_at)
              WHERE id = $6 AND lead_id = $7 AND tenant_id = $8`,
             [
               dispMeta ? dispMeta.stageName : null,
@@ -205,6 +210,7 @@ export async function PATCH(
               st.id,
               leadId,
               session.tenantId,
+              parsedCallTimestamp,
             ]
           );
         }
@@ -225,7 +231,7 @@ export async function PATCH(
                notes = CASE WHEN $3::boolean THEN $4 ELSE notes END,
                meeting_link = CASE WHEN $5::boolean THEN $6 ELSE meeting_link END,
                task_type = COALESCE($7, task_type),
-               updated_at = NOW()
+               updated_at = COALESCE($11::timestamptz, updated_at)
            WHERE id = ANY($8::uuid[]) AND lead_id = $9 AND tenant_id = $10`,
           [
             hasScheduledTime,
@@ -238,6 +244,7 @@ export async function PATCH(
             effectiveTaskIds,
             leadId,
             session.tenantId,
+            parsedCallTimestamp,
           ]
         );
       } else if (hasScheduledTime) {
@@ -260,9 +267,9 @@ export async function PATCH(
             `UPDATE scheduled_tasks
              SET scheduled_time = $1::timestamptz,
                  notes = CASE WHEN $2::boolean THEN COALESCE($3, notes) ELSE notes END,
-                 updated_at = NOW()
+                 updated_at = COALESCE($6::timestamptz, updated_at)
              WHERE id = $4 AND tenant_id = $5`,
-            [parsedScheduledTime, hasRemark, remark, candidateTaskRes.rows[0].id, session.tenantId]
+            [parsedScheduledTime, hasRemark, remark, candidateTaskRes.rows[0].id, session.tenantId, parsedCallTimestamp]
           );
         } else if (parsedScheduledTime) {
           // No scheduled task existed yet (e.g. RNR time was fixed into a valid callback time) -> create pending callback
@@ -279,6 +286,23 @@ export async function PATCH(
             ]
           );
         }
+      }
+
+      // 3b. Sync Demo Done timestamp on deals & completed product_demo tasks when callTimestamp is backdated/edited
+      if (parsedCallTimestamp && hasDemoDoneEdit) {
+        await client.query(
+          `UPDATE deals
+           SET demo_done_at = $1::timestamptz,
+               updated_at = $1::timestamptz
+           WHERE lead_id = $2 AND tenant_id = $3 AND stage = 'demo_done'`,
+          [parsedCallTimestamp, leadId, session.tenantId]
+        );
+        await client.query(
+          `UPDATE scheduled_tasks
+           SET updated_at = $1::timestamptz
+           WHERE lead_id = $2 AND tenant_id = $3 AND task_type = 'product_demo' AND status = 'completed'`,
+          [parsedCallTimestamp, leadId, session.tenantId]
+        );
       }
 
       // If only scheduled_tasks was edited, keep companion recent stage history dates in sync too
