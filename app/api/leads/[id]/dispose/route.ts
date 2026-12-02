@@ -292,7 +292,7 @@ export async function PATCH(
            WHERE id = $7::uuid AND tenant_id = $8::uuid`,
           [disposition, durationSeconds, remark || null, safeRecordingUrl, logSource, isExplicitInterested, targetCallId, tenantId]
         );
-      } else {
+      } else if (!(isManualNote && Number(durationSeconds) <= 0)) {
         await client.query(
           `INSERT INTO call_logs (tenant_id, lead_id, rep_id, disposition, duration_seconds, remark, recording_url, log_source, is_interested, call_timestamp)
            VALUES ($1::uuid, $2::uuid, $3::uuid, $4::varchar, $5::int, $6::text, $7::text, $8::text, $9::boolean, $10::timestamptz)`,

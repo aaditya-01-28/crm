@@ -9,6 +9,7 @@ import { POST as resetPasswordPost } from "../app/api/auth/reset-password/route"
 import { POST as updatePasswordPost } from "../app/api/auth/update-password/route";
 import { POST as callsPost } from "../app/api/calls/route";
 import { PATCH as leadPatch, DELETE as leadDelete } from "../app/api/leads/[id]/route";
+import { PATCH as leadDisposePatch } from "../app/api/leads/[id]/dispose/route";
 import { POST as bulkAssignPost } from "../app/api/leads/bulk-assign/route";
 import { PATCH as paymentApprovePatch } from "../app/api/payments/[id]/approve/route";
 import { PATCH as dealPatch } from "../app/api/deals/[id]/route";
@@ -492,6 +493,34 @@ describe("API Route Security & Multi-Tenancy Regression Suite", () => {
       });
       const res = await recordingPost(req);
       assert.equal(res.status, 400);
+    });
+
+    it("does not insert into call_logs when logging a 0s manual comment/note on dispose", async () => {
+      const repToken = await makeToken(USER_REP_A);
+      customQueryHandler = (sql) => {
+        if (sql.includes("SELECT id, status, rnr_count, assigned_rep_id, service_type FROM leads")) {
+          return { rows: [{ id: LEAD_A, status: "new", rnr_count: 0, assigned_rep_id: USER_REP_A, service_type: null }], rowCount: 1 };
+        }
+        return { rows: [], rowCount: 0 };
+      };
+
+      const res = await leadDisposePatch(
+        makeJsonReq(
+          `http://localhost/api/leads/${LEAD_A}/dispose`,
+          "PATCH",
+          {
+            disposition: "Callback",
+            remark: "Updated customer comment only",
+            durationSeconds: 0,
+            isManualNote: true,
+          },
+          repToken
+        ),
+        { params: Promise.resolve({ id: LEAD_A }) }
+      );
+      assert.equal(res.status, 200);
+      const insertedCallLog = recordedQueries.some((q) => q.sql.includes("INSERT INTO call_logs"));
+      assert.equal(insertedCallLog, false);
     });
   });
 });

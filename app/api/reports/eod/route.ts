@@ -3,7 +3,7 @@ import { withClient } from "@/lib/db";
 import { requireActiveSession } from "@/lib/auth";
 import { can, isSalesRep } from "@/lib/rbac";
 import { isValidUuid } from "@/lib/security";
-import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealQuoteDateSql, dealTotalInclGstSql } from "@/lib/utils";
+import { formatDuration, getISTDateRange, connectedCallSql, interestedCallSql, dealCloseDateSql, dealQuoteDateSql, dealTotalInclGstSql } from "@/lib/utils";
 import { ensureDealSplitsTable, effectiveDealSharesCte } from "@/lib/deal-splits";
 
 export async function GET(request: NextRequest) {
@@ -98,8 +98,7 @@ export async function GET(request: NextRequest) {
             `SELECT rep_id,
                     COUNT(id)::int as total_calls,
                     COUNT(CASE 
-                      WHEN disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid')
-                       AND (duration_seconds > 0 OR disposition IN ('Connected', 'Interested', 'Contacted', 'Answered', 'Callback', 'Callback Requested', 'Demo Scheduled', 'Demo Done', 'Demo Completed', 'Already Using Our Service', 'Already Purchased or Using Other Company Service', 'Not Interested', 'Future Requirement'))
+                      WHEN ${connectedCallSql()}
                       THEN 1 
                     END)::int as connected_calls,
                     COUNT(CASE 
@@ -110,7 +109,7 @@ export async function GET(request: NextRequest) {
              FROM call_logs
              WHERE tenant_id = $1 AND rep_id = ANY($2::uuid[])
                AND call_timestamp >= $3 AND call_timestamp <= $4
-               AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'
+               AND COALESCE(log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')
              GROUP BY rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),
@@ -120,7 +119,7 @@ export async function GET(request: NextRequest) {
              LEFT JOIN leads l ON cl.lead_id = l.id
              WHERE cl.tenant_id = $1 AND cl.rep_id = ANY($2::uuid[])
                AND cl.call_timestamp >= $3 AND cl.call_timestamp <= $4
-               AND COALESCE(cl.log_source, 'dialer_web') <> 'sheet_import'
+               AND COALESCE(cl.log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')
              GROUP BY cl.rep_id`,
             [tenantId, repIds, startOfDay, endOfDay]
           ),

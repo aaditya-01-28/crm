@@ -28,8 +28,8 @@ export async function GET(request: NextRequest) {
                 o.brand_primary_color as "orgBrandPrimaryColor",
                 o.whatsapp_pitch_template as "orgWhatsappPitchTemplate",
                 (SELECT COUNT(*)::int FROM leads WHERE assigned_rep_id = u.id AND tenant_id = u.tenant_id) as "assignedLeadsCount",
-                (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "callLogsCount",
-                (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id AND (duration_seconds > 0 OR disposition ILIKE '%Connected%' OR disposition = 'Contacted')) as "connectedCallsCount",
+                (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id AND COALESCE(log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')) as "callLogsCount",
+                (SELECT COUNT(*)::int FROM call_logs WHERE rep_id = u.id AND tenant_id = u.tenant_id AND duration_seconds > 0 AND disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid')) as "connectedCallsCount",
                 (SELECT COUNT(*)::int FROM deals WHERE rep_id = u.id AND tenant_id = u.tenant_id) as "dealsCount"
          FROM users u
          JOIN organizations o ON u.tenant_id = o.id

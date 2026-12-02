@@ -3,7 +3,7 @@ import { withClient } from "@/lib/db";
 import { requireActiveSession } from "@/lib/auth";
 import { isSalesRep } from "@/lib/rbac";
 import { escapeLikePattern, isValidUuid, sanitizeExternalUrl } from "@/lib/security";
-import { getISTDateRange } from "@/lib/utils";
+import { connectedCallSql, getISTDateRange } from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   const session = await requireActiveSession(request);
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     return await withClient(async (client) => {
       const conditions: string[] = [
         "c.tenant_id = $1",
-        "COALESCE(c.log_source, 'dialer_web') <> 'sheet_import'",
+        "COALESCE(c.log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')",
       ];
       const params: any[] = [tenantId];
 
@@ -54,9 +54,7 @@ export async function GET(request: NextRequest) {
         if (disposition === "Interested" || disposition === "interested") {
           conditions.push(`(c.is_interested = true OR c.disposition = 'Interested')`);
         } else if (disposition === "Connected" || disposition === "connected") {
-          conditions.push(
-            `(c.disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid') AND (c.duration_seconds > 0 OR c.disposition IN ('Connected', 'Interested', 'Contacted', 'Answered', 'Callback', 'Callback Requested', 'Demo Scheduled', 'Demo Done', 'Demo Completed', 'Already Using Our Service', 'Already Purchased or Using Other Company Service', 'Not Interested', 'Future Requirement')))`
-          );
+          conditions.push(connectedCallSql("c"));
         } else if (
           disposition === "RNR" ||
           disposition === "Ringing No Response" ||
@@ -135,7 +133,7 @@ export async function GET(request: NextRequest) {
                  )::int as rnr_attempt
           FROM call_logs
           WHERE tenant_id = $1
-            AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'
+            AND COALESCE(log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')
             AND (
               disposition IN ('RNR', 'Ringing No Response', 'Ring No Response')
               OR disposition ILIKE '%Ringing%'
@@ -172,8 +170,7 @@ export async function GET(request: NextRequest) {
          SELECT COUNT(c.id)::int as total,
                 COALESCE(SUM(c.duration_seconds), 0)::int as "totalDuration",
                 COUNT(CASE 
-                  WHEN c.disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid')
-                   AND (c.duration_seconds > 0 OR c.disposition IN ('Connected', 'Interested', 'Contacted', 'Answered', 'Callback', 'Callback Requested', 'Demo Scheduled', 'Demo Done', 'Demo Completed', 'Already Using Our Service', 'Already Purchased or Using Other Company Service', 'Not Interested', 'Future Requirement'))
+                  WHEN ${connectedCallSql("c")}
                   THEN 1 
                 END)::int as "connectedCount",
                 COUNT(CASE 

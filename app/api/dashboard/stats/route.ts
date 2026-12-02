@@ -3,7 +3,7 @@ import { withClient } from "@/lib/db";
 import { normalizeRole, isManagerOrAdmin, isSalesRep } from "@/lib/rbac";
 import { requireActiveSession } from "@/lib/auth";
 import { isValidUuid } from "@/lib/security";
-import { formatDuration, getISTDateRange, interestedCallSql, dealCloseDateSql, dealTotalInclGstSql } from "@/lib/utils";
+import { formatDuration, getISTDateRange, connectedCallSql, interestedCallSql, dealCloseDateSql, dealTotalInclGstSql } from "@/lib/utils";
 import { ensureDealSplitsTable, effectiveDealSharesCte } from "@/lib/deal-splits";
 
 export async function GET(request: NextRequest) {
@@ -126,10 +126,10 @@ export async function GET(request: NextRequest) {
       );
       const teamUsers = teamRes.rows;
 
-      // 2. Fetch call stats in period (exclude non-call sheet_import rows)
+      // 2. Fetch call stats in period (exclude non-call sheet_import & manual_note rows)
       const callWhereClause = targetUserId
-        ? "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND rep_id = $4 AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'"
-        : "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'";
+        ? "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND rep_id = $4 AND COALESCE(log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')"
+        : "tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3 AND COALESCE(log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')";
       const callParams = targetUserId
         ? [tenantId, startOfPeriod, endOfPeriod, targetUserId]
         : [tenantId, startOfPeriod, endOfPeriod];
@@ -146,8 +146,7 @@ export async function GET(request: NextRequest) {
         `SELECT COUNT(id)::int as "totalCalls",
                 COUNT(DISTINCT lead_id)::int as "uniqueDials",
                 COUNT(CASE 
-                  WHEN disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid')
-                   AND (duration_seconds > 0 OR disposition IN ('Connected', 'Interested', 'Contacted', 'Answered', 'Callback', 'Callback Requested', 'Demo Scheduled', 'Demo Done', 'Demo Completed', 'Already Using Our Service', 'Already Purchased or Using Other Company Service', 'Not Interested', 'Future Requirement'))
+                  WHEN ${connectedCallSql()}
                   THEN 1 
                 END)::int as "connectedCalls",
                 COUNT(CASE 
@@ -568,7 +567,7 @@ export async function GET(request: NextRequest) {
          JOIN leads l ON c.lead_id = l.id
          JOIN users u ON c.rep_id = u.id
          WHERE ${targetUserId ? "c.tenant_id = $1 AND c.call_timestamp >= $2 AND c.call_timestamp <= $3 AND c.rep_id = $4" : "c.tenant_id = $1 AND c.call_timestamp >= $2 AND c.call_timestamp <= $3"}
-           AND COALESCE(c.log_source, 'dialer_web') <> 'sheet_import'
+           AND COALESCE(c.log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')
          ORDER BY c.call_timestamp DESC
          LIMIT 8`,
         callParams
@@ -630,7 +629,7 @@ export async function GET(request: NextRequest) {
            LEFT JOIN (
              SELECT rep_id,
                     COUNT(id) as total_calls,
-                    COUNT(CASE WHEN duration_seconds > 0 OR disposition ILIKE '%Connected%' OR disposition = 'Contacted' OR disposition = 'Interested' THEN 1 END) as connected_calls,
+                    COUNT(CASE WHEN ${connectedCallSql()} THEN 1 END) as connected_calls,
                     COUNT(CASE 
                       WHEN ${interestedCallSql()}
                       THEN 1 
@@ -639,7 +638,7 @@ export async function GET(request: NextRequest) {
                     COALESCE(SUM(duration_seconds), 0) as talk_time_secs
              FROM call_logs
              WHERE tenant_id = $1 AND call_timestamp >= $2 AND call_timestamp <= $3
-               AND COALESCE(log_source, 'dialer_web') <> 'sheet_import'
+               AND COALESCE(log_source, 'dialer_web') NOT IN ('sheet_import', 'manual_note')
              GROUP BY rep_id
            ) cl ON u.id = cl.rep_id
            LEFT JOIN (

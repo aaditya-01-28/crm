@@ -512,3 +512,12 @@ export function dealQuoteDateSql(alias = "d"): string {
   return `COALESCE(CASE WHEN ${p}closing_notes ~ '^\\s*\\{' AND COALESCE(${p}closing_notes::jsonb->>'quoteSentDate', '') ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN ((${p}closing_notes::jsonb->>'quoteSentDate') || ' 12:00:00+05:30')::timestamptz ELSE NULL END, ${p}created_at)`;
 }
 
+/**
+ * SQL predicate identifying a genuinely connected call: requires positive talk time (`duration_seconds > 0`)
+ * and excludes non-connected outcomes (RNR / Invalid), so 0s note/status updates are never counted as Connected.
+ */
+export function connectedCallSql(alias = ""): string {
+  const p = alias ? `${alias}.` : "";
+  return `(${p}duration_seconds > 0 AND ${p}disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid'))`;
+}
+

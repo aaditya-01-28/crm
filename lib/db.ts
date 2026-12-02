@@ -145,6 +145,16 @@ async function ensureCoreSchema(client: PoolClient) {
     await client.query(`CREATE INDEX IF NOT EXISTS idx_leads_tenant_status ON leads (tenant_id, status);`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_scheduled_tasks_rep_time ON scheduled_tasks (tenant_id, rep_id, status, scheduled_time);`);
 
+    // 4. Non-destructive one-time cleanup: re-tag historical 0s manual dossier notes so they don't inflate call counts
+    await client.query(`
+      UPDATE call_logs
+      SET log_source = 'manual_note'
+      WHERE duration_seconds = 0
+        AND COALESCE(log_source, 'dialer_web') = 'dialer_web'
+        AND recording_url IS NULL
+        AND disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid', 'Switched Off');
+    `);
+
     global._dbSchemaInitialized = true;
   } catch (err: any) {
     console.warn("[DB_INIT] Non-fatal schema migration warning:", err?.message);
