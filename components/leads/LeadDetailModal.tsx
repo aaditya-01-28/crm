@@ -1911,7 +1911,11 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                                         disposition: item.badge,
                                         remark: item.notes,
                                         scheduledTime: item.scheduledTime,
-                                        callTime: item.sourceRefs.callLogIds.length > 0 ? item.timestamp : null,
+                                        callTime:
+                                          item.sourceRefs.callLogIds.length > 0 ||
+                                          item.sourceRefs.stageHistoryIds.length > 0
+                                            ? item.timestamp
+                                            : null,
                                       })
                                 }
                                 title="Edit log / scheduled time (Level 2 & 3)"

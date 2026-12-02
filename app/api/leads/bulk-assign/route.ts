@@ -36,6 +36,20 @@ export async function POST(request: NextRequest) {
     return await withClient(async (client) => {
       await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`).catch(() => {});
       await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`).catch(() => {});
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS history_hidden_before TIMESTAMPTZ;`).catch(() => {});
+
+      const actorName = session.fullName || "Manager";
+      const prevLeadsRes = await client.query(
+        `SELECT l.id, l.assigned_rep_id as "oldRepId", u.full_name as "oldRepName"
+         FROM leads l
+         LEFT JOIN users u ON l.assigned_rep_id = u.id AND u.tenant_id = l.tenant_id
+         WHERE l.id = ANY($1::uuid[]) AND l.tenant_id = $2`,
+        [leadIds, tenantId]
+      );
+      const prevLeadMap = new Map<string, { oldRepId: string | null; oldRepName: string | null }>();
+      for (const r of prevLeadsRes.rows as Array<{ id: string; oldRepId: string | null; oldRepName: string | null }>) {
+        prevLeadMap.set(r.id, { oldRepId: r.oldRepId, oldRepName: r.oldRepName });
+      }
 
       // Mode 1: Round Robin Distribution
       if (mode === "round_robin") {
@@ -96,6 +110,47 @@ export async function POST(request: NextRequest) {
         );
 
         const assignedCount = updateRes.rowCount || 0;
+        const repNamesRes = await client.query(
+          `SELECT id, full_name as "fullName" FROM users WHERE id = ANY($1::uuid[]) AND tenant_id = $2`,
+          [targetRepIds, tenantId]
+        ).catch(() => ({ rows: [] }));
+        const repNameById = new Map<string, string>();
+        for (const u of repNamesRes.rows as Array<{ id: string; fullName: string }>) {
+          repNameById.set(u.id, u.fullName);
+        }
+        for (let i = 0; i < leadIds.length; i++) {
+          const lid = leadIds[i];
+          const toRepId = repAssignments[i];
+          const prev = prevLeadMap.get(lid);
+          if (!prev) continue;
+          const toRepName = repNameById.get(toRepId) || "Representative";
+          const isReassign = Boolean(prev.oldRepId && prev.oldRepId !== toRepId);
+          const stageName = isReassign ? "Lead Reassigned" : "Lead Assigned";
+          const noteText = isReassign
+            ? `Reassigned from ${prev.oldRepName || "Previous Rep"} to ${toRepName} by ${actorName}`
+            : `Assigned to ${toRepName} by ${actorName}`;
+          await client.query(
+            `INSERT INTO lead_stage_history (tenant_id, lead_id, rep_id, stage_name, stage_type, notes, metadata, created_at)
+             VALUES ($1, $2, $3, $4, 'reassignment', $5, $6::jsonb, NOW())`,
+            [
+              tenantId,
+              lid,
+              toRepId,
+              stageName,
+              noteText,
+              JSON.stringify({
+                reassignment: isReassign,
+                fromRepId: prev.oldRepId,
+                fromRepName: prev.oldRepName || "Unassigned",
+                toRepId,
+                toRepName,
+                actorId: assignerId,
+                actorName,
+              }),
+            ]
+          ).catch(() => {});
+        }
+
         return NextResponse.json({
           success: true,
           count: assignedCount,
@@ -109,6 +164,32 @@ export async function POST(request: NextRequest) {
           "UPDATE leads SET assigned_rep_id = NULL, assigned_by_id = NULL, assigned_at = NULL, updated_at = NOW() WHERE id = ANY($1::uuid[]) AND tenant_id = $2 RETURNING id",
           [leadIds, tenantId]
         );
+
+        for (const r of updateRes.rows as Array<{ id: string }>) {
+          const prev = prevLeadMap.get(r.id);
+          const noteText = prev?.oldRepName
+            ? `Unassigned from ${prev.oldRepName} by ${actorName}`
+            : `Unassigned by ${actorName}`;
+          await client.query(
+            `INSERT INTO lead_stage_history (tenant_id, lead_id, rep_id, stage_name, stage_type, notes, metadata, created_at)
+             VALUES ($1, $2, $3, 'Lead Unassigned', 'reassignment', $4, $5::jsonb, NOW())`,
+            [
+              tenantId,
+              r.id,
+              assignerId,
+              noteText,
+              JSON.stringify({
+                reassignment: true,
+                fromRepId: prev?.oldRepId || null,
+                fromRepName: prev?.oldRepName || "Unassigned",
+                toRepId: null,
+                toRepName: "Unassigned",
+                actorId: assignerId,
+                actorName,
+              }),
+            ]
+          ).catch(() => {});
+        }
 
         return NextResponse.json({
           success: true,
@@ -165,6 +246,35 @@ export async function POST(request: NextRequest) {
         );
 
         const totalCount = updateRes.rowCount || 0;
+
+        for (const r of updateRes.rows as Array<{ id: string }>) {
+          const prev = prevLeadMap.get(r.id);
+          const isReassign = Boolean(prev?.oldRepId && prev.oldRepId !== cleanRepId);
+          const stageName = isReassign ? "Lead Reassigned" : "Lead Assigned";
+          const noteText = isReassign
+            ? `Reassigned from ${prev?.oldRepName || "Previous Rep"} to ${rep.fullName} by ${actorName}`
+            : `Assigned to ${rep.fullName} by ${actorName}`;
+          await client.query(
+            `INSERT INTO lead_stage_history (tenant_id, lead_id, rep_id, stage_name, stage_type, notes, metadata, created_at)
+             VALUES ($1, $2, $3, $4, 'reassignment', $5, $6::jsonb, NOW())`,
+            [
+              tenantId,
+              r.id,
+              cleanRepId,
+              stageName,
+              noteText,
+              JSON.stringify({
+                reassignment: isReassign,
+                fromRepId: prev?.oldRepId || null,
+                fromRepName: prev?.oldRepName || "Unassigned",
+                toRepId: cleanRepId,
+                toRepName: rep.fullName,
+                actorId: assignerId,
+                actorName,
+              }),
+            ]
+          ).catch(() => {});
+        }
 
         return NextResponse.json({
           success: true,

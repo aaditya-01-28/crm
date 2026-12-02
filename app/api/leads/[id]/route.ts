@@ -136,7 +136,7 @@ export async function GET(
                 u.full_name as "repFullName"
          FROM lead_stage_history h
          LEFT JOIN users u ON h.rep_id = u.id AND u.tenant_id = h.tenant_id
-         WHERE h.lead_id = $1 AND h.tenant_id = $2 ${isLevel1 ? "AND (h.rep_id = $3 OR h.stage_type = 'transfer') AND ($4::timestamptz IS NULL OR h.created_at >= $4::timestamptz)" : ""}
+         WHERE h.lead_id = $1 AND h.tenant_id = $2 ${isLevel1 ? "AND (h.rep_id = $3 OR h.stage_type = 'transfer') AND h.stage_type <> 'reassignment' AND ($4::timestamptz IS NULL OR h.created_at >= $4::timestamptz)" : ""}
          ORDER BY h.created_at DESC`,
         isLevel1 ? [id, tenantId, repId, historyCutoff] : [id, tenantId]
       ).catch(() => ({ rows: [] }));
