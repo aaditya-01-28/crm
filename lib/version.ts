@@ -1,9 +1,11 @@
-export const APP_VERSION = "1.3.13";
-export const APP_BUILD = 27;
-export const APK_VERSION = "1.3.13";
-export const APK_BUILD = 27;
-export const APP_RELEASE_DATE = "2026-12-01";
+export const APP_VERSION = "1.3.14";
+export const APP_BUILD = 28;
+export const APK_VERSION = "1.3.14";
+export const APK_BUILD = 28;
+export const APP_RELEASE_DATE = "2026-12-02";
 export const APP_RELEASE_NOTES = [
+  "Added Level 2/3 My Leads & My Calls scope switcher plus Dial Next in Mobile Dialer, and renamed Agenda tab to Task across Web & APK",
+  "Added Deep Brand-Tinted sidebar, backdated activity & Demo Done date sync, Payment Full Details modal, and fixed 0s connected call counts",
   "Added Skipped Calls Sync queue in Mobile Calls tab so skipped auto-popup calls can be disposed later without losing talk time",
   "Added Missing Only filter toggle in global Phone Logs scanner and improved APK update download progress display",
   "Optimized background polling intervals across Web CRM and Mobile APK (~60% fewer idle DB queries) and disabled aggressive tab-switch refetches",
