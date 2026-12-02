@@ -54,7 +54,7 @@ const NAV_ITEMS = [
   },
   {
     href: "/agenda",
-    label: "Agenda",
+    label: "Task",
     icon: CalendarClock,
     roles: ["super_admin", "sales_manager", "sales_rep"],
   },
