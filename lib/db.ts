@@ -84,6 +84,7 @@ async function ensureCoreSchema(client: PoolClient) {
     await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`);
     await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`);
     await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS is_interested BOOLEAN DEFAULT false;`);
+    await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS history_hidden_before TIMESTAMPTZ;`);
     await client.query(`ALTER TABLE scheduled_tasks ADD COLUMN IF NOT EXISTS task_source TEXT DEFAULT 'dialer';`);
     await client.query(`ALTER TABLE deals ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;`);
     await client.query(`ALTER TABLE deals ADD COLUMN IF NOT EXISTS demo_done_at TIMESTAMPTZ;`);

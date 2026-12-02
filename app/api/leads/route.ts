@@ -130,19 +130,22 @@ export async function GET(request: NextRequest) {
       const conditions: string[] = [...baseConditions];
       const params: any[] = [...baseParams];
 
-      const RNR_COUNT_EXPR = `COALESCE((SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id AND disposition IN ('RNR', 'Ringing No Response', 'Ring No Response')), l.rnr_count, 0)`;
+      const isRep = isSalesRep(role);
+      const RNR_COUNT_EXPR = isRep
+        ? `COALESCE((SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id AND rep_id = l.assigned_rep_id AND (l.history_hidden_before IS NULL OR call_timestamp >= l.history_hidden_before) AND disposition IN ('RNR', 'Ringing No Response', 'Ring No Response')), l.rnr_count, 0)`
+        : `COALESCE((SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id AND disposition IN ('RNR', 'Ringing No Response', 'Ring No Response')), l.rnr_count, 0)`;
       const DEMO_SCHEDULED_LEAD_SQL = `(
         l.status = 'demo_scheduled'
-        OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled')
+        OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled' ${isRep ? "AND (l.history_hidden_before IS NULL OR d.created_at >= l.history_hidden_before)" : ""})
       )`;
       const DEMO_DONE_LEAD_SQL = `(
         (
           l.status = 'demo_done'
-          OR EXISTS (SELECT 1 FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.task_type = 'product_demo' AND st.status = 'completed')
-          OR EXISTS (SELECT 1 FROM call_logs cl WHERE cl.lead_id = l.id AND cl.disposition IN ('Demo Done', 'Demo Completed'))
-          OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_done')
+          OR EXISTS (SELECT 1 FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.task_type = 'product_demo' AND st.status = 'completed' ${isRep ? "AND st.rep_id = l.assigned_rep_id AND (l.history_hidden_before IS NULL OR st.updated_at >= l.history_hidden_before)" : ""})
+          OR EXISTS (SELECT 1 FROM call_logs cl WHERE cl.lead_id = l.id AND cl.disposition IN ('Demo Done', 'Demo Completed') ${isRep ? "AND cl.rep_id = l.assigned_rep_id AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)" : ""})
+          OR EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_done' ${isRep ? "AND d.rep_id = l.assigned_rep_id AND (l.history_hidden_before IS NULL OR d.created_at >= l.history_hidden_before)" : ""})
         )
-        AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled')
+        AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled' ${isRep ? "AND d.rep_id = l.assigned_rep_id AND (l.history_hidden_before IS NULL OR d.created_at >= l.history_hidden_before)" : ""})
       )`;
 
       if (status && status !== "all") {
@@ -235,12 +238,12 @@ export async function GET(request: NextRequest) {
                  )
                  FROM call_logs cl
                  LEFT JOIN users ru ON cl.rep_id = ru.id AND ru.tenant_id = l.tenant_id
-                 WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2" : ""}
+                 WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2 AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)" : ""}
                  ORDER BY cl.call_timestamp DESC LIMIT 1
                 ) as "latestCallLog",
-                (SELECT COUNT(*)::int FROM call_logs cl WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2" : ""}) as "callLogsCount",
-                (SELECT COUNT(*)::int FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND st.rep_id = $2" : ""}) as "tasksCount",
-                (SELECT COUNT(*)::int FROM deals d WHERE d.lead_id = l.id AND d.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND d.rep_id = $2" : ""}) as "dealsCount"
+                (SELECT COUNT(*)::int FROM call_logs cl WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2 AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)" : ""}) as "callLogsCount",
+                (SELECT COUNT(*)::int FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND st.rep_id = $2 AND (l.history_hidden_before IS NULL OR st.created_at >= l.history_hidden_before)" : ""}) as "tasksCount",
+                (SELECT COUNT(*)::int FROM deals d WHERE d.lead_id = l.id AND d.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND d.rep_id = $2 AND (l.history_hidden_before IS NULL OR d.created_at >= l.history_hidden_before)" : ""}) as "dealsCount"
          FROM leads l
          LEFT JOIN users ar ON l.assigned_rep_id = ar.id AND ar.tenant_id = l.tenant_id
          LEFT JOIN users far ON l.first_assigned_rep_id = far.id AND far.tenant_id = l.tenant_id

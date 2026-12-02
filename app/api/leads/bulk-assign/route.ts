@@ -73,13 +73,21 @@ export async function POST(request: NextRequest) {
                first_assigned_by_id = COALESCE(l.first_assigned_by_id, $4),
                first_assigned_at = COALESCE(l.first_assigned_at, NOW()),
                assigned_at = NOW(),
+               history_hidden_before = CASE
+                 WHEN l.assigned_rep_id IS DISTINCT FROM v.rep_id THEN NOW()
+                 ELSE l.history_hidden_before
+               END,
                status = CASE
-                 WHEN l.assigned_rep_id IS DISTINCT FROM v.rep_id AND l.status IN ('new', 'uncontacted', 'rnr') THEN 'new'
+                 WHEN l.assigned_rep_id IS DISTINCT FROM v.rep_id THEN 'new'
                  ELSE l.status
                END,
                rnr_count = CASE
-                 WHEN l.assigned_rep_id IS DISTINCT FROM v.rep_id AND l.status IN ('new', 'uncontacted', 'rnr') THEN 0
+                 WHEN l.assigned_rep_id IS DISTINCT FROM v.rep_id THEN 0
                  ELSE l.rnr_count
+               END,
+               is_interested = CASE
+                 WHEN l.assigned_rep_id IS DISTINCT FROM v.rep_id THEN false
+                 ELSE l.is_interested
                END,
                updated_at = NOW()
            FROM unnest($1::uuid[], $2::uuid[]) AS v(lead_id, rep_id)
@@ -134,13 +142,21 @@ export async function POST(request: NextRequest) {
                first_assigned_by_id = COALESCE(first_assigned_by_id, $4),
                first_assigned_at = COALESCE(first_assigned_at, NOW()),
                assigned_at = NOW(),
+               history_hidden_before = CASE
+                 WHEN assigned_rep_id IS DISTINCT FROM $1 THEN NOW()
+                 ELSE history_hidden_before
+               END,
                status = CASE
-                 WHEN assigned_rep_id IS DISTINCT FROM $1 AND status IN ('new', 'uncontacted', 'rnr') THEN 'new'
+                 WHEN assigned_rep_id IS DISTINCT FROM $1 THEN 'new'
                  ELSE status
                END,
                rnr_count = CASE
-                 WHEN assigned_rep_id IS DISTINCT FROM $1 AND status IN ('new', 'uncontacted', 'rnr') THEN 0
+                 WHEN assigned_rep_id IS DISTINCT FROM $1 THEN 0
                  ELSE rnr_count
+               END,
+               is_interested = CASE
+                 WHEN assigned_rep_id IS DISTINCT FROM $1 THEN false
+                 ELSE is_interested
                END,
                updated_at = NOW()
            WHERE id = ANY($2::uuid[]) AND tenant_id = $3

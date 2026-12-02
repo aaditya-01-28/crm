@@ -81,6 +81,7 @@ export async function POST(request: NextRequest) {
                first_assigned_by_id = COALESCE(first_assigned_by_id, $2),
                first_assigned_at = COALESCE(first_assigned_at, NOW()),
                assigned_at = NOW(),
+               history_hidden_before = NULL,
                updated_at = NOW()
            WHERE id = ANY($3::uuid[]) AND tenant_id = $4`,
           [targetRepId, actorId, validLeadIds, tenantId]

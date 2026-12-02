@@ -27,16 +27,18 @@ export async function GET(
     return await withClient(async (client) => {
       await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_by_id UUID;`).catch(() => {});
       await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS first_assigned_by_id UUID;`).catch(() => {});
+      await client.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS history_hidden_before TIMESTAMPTZ;`).catch(() => {});
 
       const leadRes = await client.query(
         `SELECT l.id, l.tenant_id as "tenantId", l.assigned_rep_id as "assignedRepId",
                 COALESCE(l.assigned_at, l.first_assigned_at, (CASE WHEN l.assigned_rep_id IS NOT NULL THEN l.created_at ELSE NULL END)) as "assignedAt",
+                l.history_hidden_before as "historyHiddenBefore",
                 l.first_assigned_rep_id as "firstAssignedRepId", l.first_assigned_at as "firstAssignedAt",
                 l.phone_number as "phoneNumber", l.contact_name as "contactName",
                 l.company_name as "companyName", l.website_url as "websiteUrl",
                 l.business_vertical as "businessVertical", l.service_type as "serviceType",
                 l.source, l.status,
-                COALESCE((SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id AND tenant_id = l.tenant_id AND disposition = 'RNR'), l.rnr_count, 0) as "rnrCount",
+                COALESCE((SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id AND tenant_id = l.tenant_id AND disposition IN ('RNR', 'Ringing No Response', 'Ring No Response') ${isLevel1 ? "AND rep_id = $3 AND (l.history_hidden_before IS NULL OR call_timestamp >= l.history_hidden_before)" : ""}), l.rnr_count, 0) as "rnrCount",
                 l.custom_metadata as "customMetadata",
                 l.created_at as "createdAt", l.updated_at as "updatedAt",
                 ar.id as "arId", ar.full_name as "arFullName", ar.email as "arEmail",
@@ -57,8 +59,9 @@ export async function GET(
       }
 
       const l = leadRes.rows[0];
+      const historyCutoff = isLevel1 ? (l.historyHiddenBefore || null) : null;
 
-      // Call logs: Level 1 sees only their own calls; Level 2 & 3 see all calls within tenant
+      // Call logs: Level 1 sees only their own calls after any reassignment cutoff; Level 2 & 3 see all calls within tenant
       const callLogsRes = await client.query(
         `SELECT c.id, c.tenant_id as "tenantId", c.lead_id as "leadId", c.rep_id as "repId",
                 c.disposition, c.duration_seconds as "durationSeconds", c.remark,
@@ -68,9 +71,9 @@ export async function GET(
                 u.full_name as "repFullName", u.email as "repEmail"
          FROM call_logs c
          LEFT JOIN users u ON c.rep_id = u.id AND u.tenant_id = c.tenant_id
-         WHERE c.lead_id = $1 AND c.tenant_id = $2 ${isLevel1 ? "AND c.rep_id = $3" : ""}
+         WHERE c.lead_id = $1 AND c.tenant_id = $2 ${isLevel1 ? "AND c.rep_id = $3 AND ($4::timestamptz IS NULL OR c.call_timestamp >= $4::timestamptz)" : ""}
          ORDER BY c.call_timestamp DESC`,
-        isLevel1 ? [id, tenantId, repId] : [id, tenantId]
+        isLevel1 ? [id, tenantId, repId, historyCutoff] : [id, tenantId]
       );
 
       const callLogs = callLogsRes.rows.map((c) => ({
@@ -87,7 +90,7 @@ export async function GET(
         rep: { fullName: c.repFullName, email: c.repEmail },
       }));
 
-      // Tasks: Level 1 sees only their own tasks; Level 2 & 3 see all tasks within tenant
+      // Tasks: Level 1 sees only their own tasks after any reassignment cutoff; Level 2 & 3 see all tasks within tenant
       const tasksRes = await client.query(
         `SELECT t.id, t.tenant_id as "tenantId", t.lead_id as "leadId", t.rep_id as "repId",
                 t.task_type as "taskType", t.scheduled_time as "scheduledTime", t.status,
@@ -96,9 +99,9 @@ export async function GET(
                 u.full_name as "repFullName"
          FROM scheduled_tasks t
          LEFT JOIN users u ON t.rep_id = u.id AND u.tenant_id = t.tenant_id
-         WHERE t.lead_id = $1 AND t.tenant_id = $2 ${isLevel1 ? "AND t.rep_id = $3" : ""}
+         WHERE t.lead_id = $1 AND t.tenant_id = $2 ${isLevel1 ? "AND t.rep_id = $3 AND ($4::timestamptz IS NULL OR t.created_at >= $4::timestamptz)" : ""}
          ORDER BY t.scheduled_time DESC`,
-        isLevel1 ? [id, tenantId, repId] : [id, tenantId]
+        isLevel1 ? [id, tenantId, repId, historyCutoff] : [id, tenantId]
       );
 
       const tasks = tasksRes.rows.map((t) => ({
@@ -106,7 +109,7 @@ export async function GET(
         rep: { fullName: t.repFullName },
       }));
 
-      // Deals: Level 1 sees only their own deals; Level 2 & 3 see all deals within tenant
+      // Deals: Level 1 sees only their own deals after any reassignment cutoff; Level 2 & 3 see all deals within tenant
       const dealsRes = await client.query(
         `SELECT d.id, d.tenant_id as "tenantId", d.lead_id as "leadId", d.rep_id as "repId",
                 d.service_type as "serviceType", d.quantity, d.quoted_price as "quotedPrice",
@@ -115,9 +118,9 @@ export async function GET(
                 u.full_name as "repFullName"
          FROM deals d
          LEFT JOIN users u ON d.rep_id = u.id AND u.tenant_id = d.tenant_id
-         WHERE d.lead_id = $1 AND d.tenant_id = $2 ${isLevel1 ? "AND d.rep_id = $3" : ""}
+         WHERE d.lead_id = $1 AND d.tenant_id = $2 ${isLevel1 ? "AND d.rep_id = $3 AND ($4::timestamptz IS NULL OR d.created_at >= $4::timestamptz)" : ""}
          ORDER BY d.created_at DESC`,
-        isLevel1 ? [id, tenantId, repId] : [id, tenantId]
+        isLevel1 ? [id, tenantId, repId, historyCutoff] : [id, tenantId]
       );
 
       const deals = dealsRes.rows.map((d) => ({
@@ -133,9 +136,9 @@ export async function GET(
                 u.full_name as "repFullName"
          FROM lead_stage_history h
          LEFT JOIN users u ON h.rep_id = u.id AND u.tenant_id = h.tenant_id
-         WHERE h.lead_id = $1 AND h.tenant_id = $2
+         WHERE h.lead_id = $1 AND h.tenant_id = $2 ${isLevel1 ? "AND (h.rep_id = $3 OR h.stage_type = 'transfer') AND ($4::timestamptz IS NULL OR h.created_at >= $4::timestamptz)" : ""}
          ORDER BY h.created_at DESC`,
-        [id, tenantId]
+        isLevel1 ? [id, tenantId, repId, historyCutoff] : [id, tenantId]
       ).catch(() => ({ rows: [] }));
 
       const stageHistory = stageHistoryRes.rows.map((h: any) => ({

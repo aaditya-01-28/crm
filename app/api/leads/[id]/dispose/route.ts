@@ -68,7 +68,10 @@ export async function PATCH(
     return await withClient(async (client) => {
       // Validate lead belongs to tenant and caller has access
       const leadRes = await client.query(
-        "SELECT id, status, rnr_count, assigned_rep_id, service_type FROM leads WHERE id = $1 AND tenant_id = $2",
+        `SELECT id, status, rnr_count, assigned_rep_id, service_type,
+                COALESCE(is_interested, false) as "isInterested",
+                history_hidden_before as "historyHiddenBefore"
+         FROM leads WHERE id = $1 AND tenant_id = $2`,
         [id, tenantId]
       );
 
@@ -394,7 +397,12 @@ export async function PATCH(
           [id, tenantId]
         );
       } else {
-        const shouldClearInterested = ["rnr", "not_interested", "invalid", "already_using", "lost"].includes(newStatus);
+        const wasInterested = lead.status === "interested" || Boolean(lead.isInterested);
+        const nonTerminalFollowUp = ["rnr", "connected", "callback", "demo_scheduled", "future_requirement"].includes(newStatus);
+        // Once a lead is marked Interested, follow-up calls/RNR/callbacks/demos log in activity & tasks without downgrading lead status
+        const effectiveLeadStatus = wasInterested && nonTerminalFollowUp ? "interested" : newStatus;
+        const shouldClearInterested = ["not_interested", "invalid", "already_using", "already_purchased", "lost"].includes(newStatus)
+          || (!wasInterested && newStatus === "rnr");
         await client.query(
           `UPDATE leads
            SET status = $1::varchar,
@@ -403,10 +411,17 @@ export async function PATCH(
                  WHEN $4::boolean THEN false
                  ELSE COALESCE(is_interested, false)
                END,
-               rnr_count = (SELECT COUNT(*)::int FROM call_logs WHERE lead_id = $2::uuid AND tenant_id = $5::uuid AND disposition = 'RNR'),
+               rnr_count = (
+                 SELECT COUNT(*)::int
+                 FROM call_logs
+                 WHERE lead_id = $2::uuid
+                   AND tenant_id = $5::uuid
+                   AND disposition IN ('RNR', 'Ringing No Response', 'Ring No Response')
+                   AND ($6::timestamptz IS NULL OR call_timestamp >= $6::timestamptz)
+               ),
                updated_at = NOW()
            WHERE id = $2::uuid AND tenant_id = $5::uuid`,
-          [newStatus, id, isExplicitInterested, shouldClearInterested, tenantId]
+          [effectiveLeadStatus, id, isExplicitInterested, shouldClearInterested, tenantId, lead.historyHiddenBefore || null]
         );
       }
 

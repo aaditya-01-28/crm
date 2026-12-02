@@ -499,8 +499,8 @@ describe("API Route Security & Multi-Tenancy Regression Suite", () => {
     it("does not insert into call_logs when logging a 0s manual comment/note on dispose", async () => {
       const repToken = await makeToken(USER_REP_A);
       customQueryHandler = (sql) => {
-        if (sql.includes("SELECT id, status, rnr_count, assigned_rep_id, service_type FROM leads")) {
-          return { rows: [{ id: LEAD_A, status: "new", rnr_count: 0, assigned_rep_id: USER_REP_A, service_type: null }], rowCount: 1 };
+        if (sql.includes("COALESCE(is_interested, false)") && sql.includes("FROM leads")) {
+          return { rows: [{ id: LEAD_A, status: "new", rnr_count: 0, assigned_rep_id: USER_REP_A, service_type: null, isInterested: false, historyHiddenBefore: null }], rowCount: 1 };
         }
         return { rows: [], rowCount: 0 };
       };
@@ -562,6 +562,37 @@ describe("API Route Security & Multi-Tenancy Regression Suite", () => {
       assert.ok(recordedQueries.some((q) => q.sql.includes("UPDATE scheduled_tasks") && q.sql.includes("status = 'pending'")));
       assert.ok(recordedQueries.some((q) => q.sql.includes("UPDATE deals") && q.sql.includes("NOT IN ('closed_won'")));
       assert.ok(recordedQueries.some((q) => q.sql.includes("INSERT INTO lead_stage_history") && q.sql.includes("Lead Transferred")));
+    });
+
+    it("preserves lead status='interested' when logging follow-up RNR/Callback dispositions", async () => {
+      const repToken = await makeToken(USER_REP_A);
+      customQueryHandler = (sql) => {
+        if (sql.includes("COALESCE(is_interested, false)") && sql.includes("FROM leads")) {
+          return {
+            rows: [{ id: LEAD_A, status: "interested", rnr_count: 0, assigned_rep_id: USER_REP_A, service_type: null, isInterested: true, historyHiddenBefore: null }],
+            rowCount: 1,
+          };
+        }
+        return { rows: [], rowCount: 0 };
+      };
+
+      const res = await leadDisposePatch(
+        makeJsonReq(
+          `http://localhost/api/leads/${LEAD_A}/dispose`,
+          "PATCH",
+          {
+            disposition: "RNR",
+            remark: "Follow-up rang, no answer",
+            durationSeconds: 0,
+          },
+          repToken
+        ),
+        { params: Promise.resolve({ id: LEAD_A }) }
+      );
+      assert.equal(res.status, 200);
+      const leadUpdate = recordedQueries.find((q) => q.sql.includes("UPDATE leads") && q.sql.includes("SET status = $1::varchar"));
+      assert.ok(leadUpdate);
+      assert.equal(leadUpdate!.params[0], "interested");
     });
   });
 });
