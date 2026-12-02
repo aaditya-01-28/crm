@@ -26,6 +26,7 @@ import {
   Trash2,
   Smartphone,
   ExternalLink,
+  ArrowRightLeft,
 } from "lucide-react";
 import {
   buildTelLink,
@@ -95,7 +96,65 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Transfer lead state (Level 2 & Level 3 — keeps full history)
+  const [showTransferBox, setShowTransferBox] = useState(false);
+  const [transferTargetRepId, setTransferTargetRepId] = useState("");
+  const [transferReason, setTransferReason] = useState("");
+  const [isTransferring, setIsTransferring] = useState(false);
+
   const canEditLogs = isManagerOrAdmin(role);
+
+  const { data: teamListData } = useQuery<{
+    users?: Array<{ id: string; fullName: string; role: string; language?: string | null; isActive?: boolean }>;
+  }>({
+    queryKey: ["team-transfer-list"],
+    queryFn: async () => {
+      const res = await fetch("/api/team");
+      if (!res.ok) return { users: [] };
+      return res.json();
+    },
+    enabled: canEditLogs && showTransferBox,
+  });
+
+  const transferReps = (teamListData?.users || []).filter(
+    (u) => u.isActive !== false && ["sales_rep", "sales_manager", "super_admin"].includes(u.role)
+  );
+
+  async function handleTransferLead(e: React.FormEvent) {
+    e.preventDefault();
+    if (!transferTargetRepId) {
+      toast.error("Please select a team member to transfer to.");
+      return;
+    }
+    setIsTransferring(true);
+    try {
+      const res = await fetch("/api/leads/transfer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadIds: [leadId],
+          targetRepId: transferTargetRepId,
+          reason: transferReason.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to transfer lead");
+      toast.success(data.message || "Lead transferred with full history ✅");
+      setShowTransferBox(false);
+      setTransferTargetRepId("");
+      setTransferReason("");
+      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      onLeadUpdated?.();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to transfer lead");
+    } finally {
+      setIsTransferring(false);
+    }
+  }
 
   const isoToLocalInput = (iso: string | null | undefined) => {
     if (!iso) return "";
@@ -956,6 +1015,17 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                   <span>Delete Lead</span>
                 </button>
               )}
+              {canEditLogs && (
+                <button
+                  type="button"
+                  onClick={() => setShowTransferBox((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-xs text-amber-200 hover:text-white bg-amber-950/60 hover:bg-amber-900/80 px-2.5 py-1.5 rounded-lg border border-amber-700/60 transition cursor-pointer"
+                  title="Transfer Lead to another rep with full history (Level 2 & 3)"
+                >
+                  <ArrowRightLeft className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{showTransferBox ? "Cancel Transfer" : "Transfer"}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsEditingInfo(!isEditingInfo)}
@@ -1096,6 +1166,73 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
 
         {/* Scrollable Content Below Header (Edit Info Form, Status Bar, Tabs & History) */}
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        {canEditLogs && showTransferBox && (
+          <form
+            onSubmit={handleTransferLead}
+            className="bg-amber-50/95 border-b border-amber-200 p-4 space-y-2.5 shrink-0"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                <ArrowRightLeft className="w-3.5 h-3.5 text-amber-700" />
+                Transfer Lead With Full History (Level 2 &amp; 3)
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowTransferBox(false)}
+                className="text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select
+                value={transferTargetRepId}
+                onChange={(e) => setTransferTargetRepId(e.target.value)}
+                required
+                className="text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-amber-300 rounded-lg outline-none focus:ring-2 focus:ring-amber-500 text-[var(--text-primary)]"
+              >
+                <option value="">Select target representative...</option>
+                {transferReps.map((rep) => {
+                  const langMeta = getLanguageMeta(rep.language);
+                  const roleLabel =
+                    rep.role === "super_admin"
+                      ? "Admin"
+                      : rep.role === "sales_manager"
+                      ? "Manager"
+                      : "Rep";
+                  return (
+                    <option key={rep.id} value={rep.id}>
+                      {rep.fullName} ({roleLabel}) {langMeta ? `• ${langMeta.flag} ${langMeta.label}` : ""}
+                    </option>
+                  );
+                })}
+              </select>
+              <input
+                type="text"
+                value={transferReason}
+                onChange={(e) => setTransferReason(e.target.value)}
+                placeholder="Reason (e.g. Customer speaks Tamil)"
+                className="text-xs px-3 py-2 bg-[var(--bg-surface-1)] border border-amber-300 rounded-lg outline-none focus:ring-2 focus:ring-amber-500 text-[var(--text-primary)]"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowTransferBox(false)}
+                className="px-3 py-1.5 text-xs text-[var(--text-secondary)] font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isTransferring || !transferTargetRepId}
+                className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {isTransferring ? "Transferring..." : "Confirm Transfer"}
+              </button>
+            </div>
+          </form>
+        )}
         {/* Inline Edit Form if isEditingInfo is true */}
         {isEditingInfo && (
           <form

@@ -24,6 +24,7 @@ import {
   RefreshCw,
   Check,
   FileCheck,
+  ClipboardPaste,
 } from "lucide-react";
 import { toast } from "sonner";
 import { normalizePhone } from "@/lib/utils";
@@ -333,6 +334,8 @@ function parseRawMatrix(
 }
 
 export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
+  const [inputMode, setInputMode] = useState<"file" | "paste">("file");
+  const [pastedText, setPastedText] = useState("");
   const [extractedLeads, setExtractedLeads] = useState<ExtractedLead[]>([]);
   const [fileName, setFileName] = useState("");
   const [importing, setImporting] = useState(false);
@@ -467,6 +470,62 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
           : `${cnt} existing CRM lead(s) will be updated`
       );
     }
+  }
+
+  function handleParsePastedText(raw: string) {
+    setPastedText(raw);
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setExtractedLeads([]);
+      setFileName("");
+      setExistingMatches({});
+      return;
+    }
+
+    const seen = new Set<string>();
+    const parsed: ExtractedLead[] = [];
+
+    for (const line of trimmed.split(/\r?\n/)) {
+      const cleanLine = line.trim();
+      if (!cleanLine) continue;
+
+      // Check if line looks like structured "phone, name, company..." (contains letters)
+      if (/[a-zA-Z]/.test(cleanLine)) {
+        const parts = cleanLine.split(/[,;\t|]+/).map((p) => p.trim());
+        const phone = normalizePhone(parts[0] || "");
+        if (phone && phone.replace(/\D/g, "").length >= 10 && !seen.has(phone)) {
+          seen.add(phone);
+          parsed.push({
+            phone,
+            name: parts[1] || "",
+            company: parts[2] || "",
+            vertical: parts[3] || "Uncategorized",
+            service: parts[4] || "",
+          });
+          continue;
+        }
+      }
+
+      // Otherwise extract all phone-like tokens separated by spaces, commas, semicolons, etc.
+      const tokens = cleanLine.split(/[\s,;|/]+/).filter(Boolean);
+      for (const tok of tokens) {
+        const phone = normalizePhone(tok);
+        if (phone && phone.replace(/\D/g, "").length >= 10 && !seen.has(phone)) {
+          seen.add(phone);
+          parsed.push({
+            phone,
+            name: "",
+            company: "",
+            vertical: "Uncategorized",
+            service: "",
+          });
+        }
+      }
+    }
+
+    setExtractedLeads(parsed);
+    setFileName(parsed.length > 0 ? `Pasted List (${parsed.length})` : "");
+    setSheetType("cold");
   }
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
@@ -1017,6 +1076,91 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
           {/* ============================================================== */}
           {!importing && !result && (
             <>
+              {/* Input Mode Switcher: File Upload vs Copy & Paste */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputMode("file");
+                    if (fileName.startsWith("Pasted List")) {
+                      setExtractedLeads([]);
+                      setFileName("");
+                      setExistingMatches({});
+                    }
+                  }}
+                  className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    inputMode === "file"
+                      ? "bg-[var(--bg-surface-1)] text-[var(--text-primary)] shadow-xs border border-[var(--border-hairline)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>Upload CSV / Excel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputMode("paste");
+                    if (pastedText.trim()) {
+                      handleParsePastedText(pastedText);
+                    } else {
+                      setExtractedLeads([]);
+                      setFileName("");
+                      setExistingMatches({});
+                    }
+                  }}
+                  className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    inputMode === "paste"
+                      ? "bg-[var(--bg-surface-1)] text-[var(--text-primary)] shadow-xs border border-[var(--border-hairline)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <ClipboardPaste className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>Copy &amp; Paste Numbers</span>
+                </button>
+              </div>
+
+              {inputMode === "paste" ? (
+                <div className="space-y-3">
+                  <div className="bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl p-3 flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
+                    <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                    <p className="leading-relaxed text-[11px]">
+                      <strong>Quick Paste:</strong> Paste 1, 2, or more phone numbers (one per line, or separated by commas/spaces). You can also paste <code className="font-mono bg-[var(--bg-surface-1)] px-1 rounded">Phone, Name, Company</code> on each line.
+                    </p>
+                  </div>
+                  <div>
+                    <textarea
+                      rows={5}
+                      value={pastedText}
+                      onChange={(e) => handleParsePastedText(e.target.value)}
+                      placeholder={"9876543210\n9123456789, Rahul Sharma, Apex Diagnostics"}
+                      className="w-full p-3 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl text-xs font-mono text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)] resize-y"
+                    />
+                    <div className="flex items-center justify-between mt-1.5 text-[11px]">
+                      <span className="text-[var(--text-muted)]">
+                        {extractedLeads.length > 0 ? (
+                          <strong className="text-emerald-700">
+                            {extractedLeads.length} valid number{extractedLeads.length > 1 ? "s" : ""} ready to import
+                          </strong>
+                        ) : (
+                          "Paste at least one 10-digit phone number"
+                        )}
+                      </span>
+                      {extractedLeads.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => checkDuplicatesInCrm(extractedLeads)}
+                          disabled={checkingDuplicates}
+                          className="text-[var(--accent)] hover:underline font-semibold cursor-pointer"
+                        >
+                          {checkingDuplicates ? "Checking duplicates..." : "Check CRM Duplicates"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
               {/* Sample CSV Download Callout Banner */}
               <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5">
@@ -1079,6 +1223,8 @@ export function CSVImporter({ onClose, onImported }: CSVImporterProps) {
                   </>
                 )}
               </div>
+                </>
+              )}
 
               {/* Google Sheet Type / Stage Selector */}
               {extractedLeads.length > 0 && (

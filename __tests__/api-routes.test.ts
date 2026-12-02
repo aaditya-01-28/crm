@@ -11,6 +11,7 @@ import { POST as callsPost } from "../app/api/calls/route";
 import { PATCH as leadPatch, DELETE as leadDelete } from "../app/api/leads/[id]/route";
 import { PATCH as leadDisposePatch } from "../app/api/leads/[id]/dispose/route";
 import { POST as bulkAssignPost } from "../app/api/leads/bulk-assign/route";
+import { POST as transferPost } from "../app/api/leads/transfer/route";
 import { PATCH as paymentApprovePatch } from "../app/api/payments/[id]/approve/route";
 import { PATCH as dealPatch } from "../app/api/deals/[id]/route";
 import { GET as eodReportGet } from "../app/api/reports/eod/route";
@@ -521,6 +522,46 @@ describe("API Route Security & Multi-Tenancy Regression Suite", () => {
       assert.equal(res.status, 200);
       const insertedCallLog = recordedQueries.some((q) => q.sql.includes("INSERT INTO call_logs"));
       assert.equal(insertedCallLog, false);
+    });
+
+    it("restricts POST /api/leads/transfer to Level 2/3 and transfers lead with tasks, deals, and audit history intact", async () => {
+      const repToken = await makeToken(USER_REP_A);
+      const blockedRes = await transferPost(
+        makeJsonReq(
+          "http://localhost/api/leads/transfer",
+          "POST",
+          { leadIds: [LEAD_A], targetRepId: USER_MANAGER_A },
+          repToken
+        )
+      );
+      assert.equal(blockedRes.status, 403);
+
+      const mgrToken = await makeToken(USER_MANAGER_A);
+      customQueryHandler = (sql) => {
+        if (sql.includes("FROM users") && sql.includes("is_active = true")) {
+          return { rows: [{ id: USER_REP_A, fullName: "Rep A" }], rowCount: 1 };
+        }
+        if (sql.includes("FROM leads l") && sql.includes("LEFT JOIN users u")) {
+          return {
+            rows: [{ id: LEAD_A, oldRepId: USER_MANAGER_A, oldRepName: "Manager A", status: "demo_done" }],
+            rowCount: 1,
+          };
+        }
+        return { rows: [], rowCount: 1 };
+      };
+
+      const okRes = await transferPost(
+        makeJsonReq(
+          "http://localhost/api/leads/transfer",
+          "POST",
+          { leadIds: [LEAD_A], targetRepId: USER_REP_A, reason: "Language match: Tamil" },
+          mgrToken
+        )
+      );
+      assert.equal(okRes.status, 200);
+      assert.ok(recordedQueries.some((q) => q.sql.includes("UPDATE scheduled_tasks") && q.sql.includes("status = 'pending'")));
+      assert.ok(recordedQueries.some((q) => q.sql.includes("UPDATE deals") && q.sql.includes("NOT IN ('closed_won'")));
+      assert.ok(recordedQueries.some((q) => q.sql.includes("INSERT INTO lead_stage_history") && q.sql.includes("Lead Transferred")));
     });
   });
 });

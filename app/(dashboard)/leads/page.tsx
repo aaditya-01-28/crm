@@ -22,6 +22,7 @@ import {
   Languages,
   Trash2,
   ArrowUpDown,
+  ArrowRightLeft,
 } from "lucide-react";
 import {
   buildTelLink,
@@ -158,6 +159,10 @@ export default function LeadsDirectoryPage() {
   const [deletingLead, setDeletingLead] = useState<LeadRecord | null>(null);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferTargetRepId, setTransferTargetRepId] = useState("");
+  const [transferReason, setTransferReason] = useState("");
+  const [transferringBulk, setTransferringBulk] = useState(false);
 
   const handleSingleDelete = async () => {
     if (!deletingLead) return;
@@ -472,6 +477,44 @@ export default function LeadsDirectoryPage() {
       toast.error(message);
     } finally {
       setAssigningBulk(false);
+    }
+  }
+
+  async function handleBulkTransfer(e: React.FormEvent) {
+    e.preventDefault();
+    if (selectedLeadIds.length === 0) return;
+    if (!transferTargetRepId) {
+      toast.error("Please select a team member to transfer to.");
+      return;
+    }
+    setTransferringBulk(true);
+    try {
+      const res = await fetch("/api/leads/transfer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadIds: selectedLeadIds,
+          targetRepId: transferTargetRepId,
+          reason: transferReason.trim() || undefined,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Failed to transfer leads");
+      toast.success(result.message || "Leads transferred with full history ✅");
+      setShowTransferModal(false);
+      setTransferTargetRepId("");
+      setTransferReason("");
+      setSelectedLeadIds([]);
+      queryClient.invalidateQueries({ queryKey: ["leads-directory"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      refetch();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to transfer leads";
+      toast.error(message);
+    } finally {
+      setTransferringBulk(false);
     }
   }
 
@@ -1489,6 +1532,21 @@ export default function LeadsDirectoryPage() {
             >
               {assigningBulk ? "Assigning..." : "Assign"}
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTransferTargetRepId(bulkTargetRepId || "");
+                setTransferReason("");
+                setShowTransferModal(true);
+              }}
+              disabled={assigningBulk || transferringBulk}
+              className="px-3.5 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 shadow-sm cursor-pointer"
+              title="Transfer selected leads to another rep while keeping all call history, status, tasks, and open deals"
+            >
+              <ArrowRightLeft className="w-3.5 h-3.5" />
+              <span>Transfer</span>
+            </button>
           </div>
 
           <div className="h-4 w-px bg-slate-700 hidden sm:block" />
@@ -1535,6 +1593,96 @@ export default function LeadsDirectoryPage() {
           >
             Clear
           </button>
+        </div>
+      )}
+
+      {/* Transfer Lead Modal (Level 2 & Level 3 — Keeps Full History) */}
+      {canAssign && showTransferModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowTransferModal(false)}
+        >
+          <form
+            onSubmit={handleBulkTransfer}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ArrowRightLeft className="w-4 h-4 text-amber-600" />
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  Transfer {selectedLeadIds.length} Lead{selectedLeadIds.length > 1 ? "s" : ""} (Keep Full History)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTransferModal(false)}
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-3.5 text-xs">
+              <p className="text-[var(--text-secondary)] bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+                Transfers ownership with <strong>all call logs, stage history, status, pending tasks, and open deals intact</strong> (unlike Reassign, nothing is reset).
+              </p>
+              <div>
+                <label className="block font-semibold text-[var(--text-secondary)] mb-1">
+                  Transfer To Team Member *
+                </label>
+                <select
+                  value={transferTargetRepId}
+                  onChange={(e) => setTransferTargetRepId(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                >
+                  <option value="">Select target representative...</option>
+                  {assignableReps.map((rep) => {
+                    const repLangMeta = getLanguageMeta(rep.language);
+                    const roleLabel =
+                      rep.role === "super_admin"
+                        ? "Admin"
+                        : rep.role === "sales_manager"
+                        ? "Manager"
+                        : "Rep";
+                    return (
+                      <option key={rep.id} value={rep.id}>
+                        {rep.fullName} ({roleLabel}) {repLangMeta ? `• ${repLangMeta.flag} ${repLangMeta.label}` : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-[var(--text-secondary)] mb-1">
+                  Transfer Reason <span className="font-normal text-[var(--text-muted)]">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={transferReason}
+                  onChange={(e) => setTransferReason(e.target.value)}
+                  placeholder="e.g. Customer speaks Tamil — transferring to Tamil rep"
+                  className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                />
+              </div>
+            </div>
+            <div className="px-5 py-3.5 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowTransferModal(false)}
+                className="px-3.5 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={transferringBulk || !transferTargetRepId}
+                className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {transferringBulk ? "Transferring..." : "Confirm Transfer"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
