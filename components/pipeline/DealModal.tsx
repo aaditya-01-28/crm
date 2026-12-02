@@ -2142,6 +2142,7 @@ export function DealModal({
                             >
                               <option value="new_user">New User</option>
                               <option value="existing_user">Existing User (Top-up)</option>
+                              <option value="reseller">Reseller / White-label Partner</option>
                             </select>
                           </div>
 
@@ -2165,49 +2166,20 @@ export function DealModal({
                             </select>
                           </div>
 
-                          {/* 6. Product / Service Name (from Company Catalog) */}
+                          {/* 6. Product Name */}
                           <div>
                             <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
-                              Product / Service <span className="text-rose-500">*</span>
+                              Product Name <span className="text-rose-500">*</span>
                             </label>
-                            {catalogServices.length > 0 ? (
-                              <select
-                                value={item.productName ?? (item.serviceType || catalogServices[0] || "")}
-                                onChange={(e) => updateCommercial(idx, "productName", e.target.value)}
-                                required
-                                disabled={!canEdit}
-                                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
-                              >
-                                {item.productName && !catalogServices.includes(item.productName) && (
-                                  <option value={item.productName}>{item.productName}</option>
-                                )}
-                                {catalogGroups.length > 0
-                                  ? catalogGroups.map((grp) => (
-                                      <optgroup key={grp.groupLabel} label={grp.groupLabel}>
-                                        {grp.items.map((catItem) => (
-                                          <option key={catItem.id} value={catItem.name}>
-                                            {catItem.subcategory ? `${catItem.name} (${catItem.subcategory})` : catItem.name}
-                                          </option>
-                                        ))}
-                                      </optgroup>
-                                    ))
-                                  : catalogServices.map((svc) => (
-                                      <option key={svc} value={svc}>
-                                        {svc}
-                                      </option>
-                                    ))}
-                              </select>
-                            ) : (
-                              <input
-                                type="text"
-                                value={item.productName ?? (item.serviceType || "")}
-                                onChange={(e) => updateCommercial(idx, "productName", e.target.value)}
-                                placeholder="Enter company product or service"
-                                required
-                                disabled={!canEdit}
-                                className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
-                              />
-                            )}
+                            <input
+                              type="text"
+                              value={item.productName ?? (item.serviceType || "WhatsApp API")}
+                              onChange={(e) => updateCommercial(idx, "productName", e.target.value)}
+                              placeholder="e.g. WhatsApp API / Bulk SMS"
+                              required
+                              disabled={!canEdit}
+                              className="w-full px-3 py-2 bg-[var(--bg-surface-1)] border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-[var(--accent)] font-medium disabled:bg-[var(--bg-surface-2)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed"
+                            />
                           </div>
 
                           {/* 7. Credits to be Added */}
