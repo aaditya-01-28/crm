@@ -697,8 +697,8 @@ export default function PipelinePage() {
                       </span>
                     </div>
 
-                    <div className="mt-1.5 text-[11px] text-[var(--text-muted)] flex items-center justify-between">
-                      <span className="font-semibold text-[var(--text-primary)]">
+                    <div className="mt-1.5 text-[11px] text-[var(--text-muted)] flex items-center justify-between gap-2">
+                      <span className="text-[15px] font-extrabold text-[var(--text-primary)] tracking-tight tabular-nums">
                         {formatCurrency(stats.total)}
                       </span>
                       <span>

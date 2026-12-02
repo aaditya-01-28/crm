@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   const filterRepId = searchParams.get("repId");
   const sortBy = searchParams.get("sortBy") || "updated_desc";
   const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-  const limit = Math.min(10000, Math.max(1, parseInt(searchParams.get("limit") || "25")));
+  const limit = Math.min(10000, Math.max(1, parseInt(searchParams.get("limit") || "10")));
   const queue = searchParams.get("queue") === "true";
   const allIds = searchParams.get("allIds") === "true";
 

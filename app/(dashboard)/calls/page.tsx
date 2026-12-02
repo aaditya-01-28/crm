@@ -261,7 +261,7 @@ export default function CallLogsPage() {
     queryFn: async () => {
       const params = new URLSearchParams();
       params.set("page", page.toString());
-      params.set("limit", "50");
+      params.set("limit", "10");
       if (effectiveRep && effectiveRep !== "all") params.set("repId", effectiveRep);
       if (selectedDisposition !== "all") params.set("disposition", selectedDisposition);
       if (search.trim()) params.set("search", search.trim());
@@ -287,7 +287,7 @@ export default function CallLogsPage() {
     totalDurationSeconds: 0,
     avgDurationSeconds: 0,
   };
-  const pagination = data?.pagination || { page: 1, limit: 50, total: 0, totalPages: 1 };
+  const pagination = data?.pagination || { page: 1, limit: 10, total: 0, totalPages: 1 };
 
   async function handlePushToDial(phoneNumber: string, leadId?: string, contactName?: string | null, companyName?: string | null) {
     if (!phoneNumber) return;
@@ -1039,20 +1039,20 @@ export default function CallLogsPage() {
         {pagination.totalPages > 1 && (
           <div className="p-4 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>
-              Page {pagination.page} of {pagination.totalPages}
+              Showing page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong> ({pagination.total} total calls)
             </span>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-3 py-1.5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] disabled:opacity-50 font-medium flex items-center gap-1"
+                className="px-3 py-1.5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] disabled:opacity-50 font-medium flex items-center gap-1 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" /> Previous
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
                 disabled={page >= pagination.totalPages}
-                className="px-3 py-1.5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] disabled:opacity-50 font-medium flex items-center gap-1"
+                className="px-3 py-1.5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] disabled:opacity-50 font-medium flex items-center gap-1 cursor-pointer"
               >
                 Next <ChevronRight className="w-3.5 h-3.5" />
               </button>

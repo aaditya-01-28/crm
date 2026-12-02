@@ -9,6 +9,7 @@ import { can } from "@/lib/rbac";
 import { sanitizeExternalUrl } from "@/lib/url-safety";
 import { toast } from "sonner";
 import { LeadDetailModal } from "@/components/leads/LeadDetailModal";
+import { PaginationBar } from "@/components/common/PaginationBar";
 
 interface Payment {
   id: string;
@@ -63,6 +64,7 @@ export default function PaymentsPage() {
   const canApproveReject = can(role, "payments:approve");
   const [activeTab, setActiveTab] = useState("pending_verification");
   const [repFilter, setRepFilter] = useState("all");
+  const [page, setPage] = useState(1);
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
   const [openLeadId, setOpenLeadId] = useState<string | null>(null);
 
@@ -128,6 +130,10 @@ export default function PaymentsPage() {
   });
 
   const payments = data?.payments || [];
+  const PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(payments.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedPayments = payments.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const tabs = [
     { key: "pending_verification", label: "Pending", count: payments.length },
@@ -155,7 +161,10 @@ export default function PaymentsPage() {
           {tabs.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => {
+                setActiveTab(tab.key);
+                setPage(1);
+              }}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
                 activeTab === tab.key
                   ? "bg-[var(--bg-surface-1)] text-[var(--text-primary)] shadow-sm"
@@ -180,7 +189,10 @@ export default function PaymentsPage() {
             </div>
             <select
               value={repFilter}
-              onChange={(e) => setRepFilter(e.target.value)}
+              onChange={(e) => {
+                setRepFilter(e.target.value);
+                setPage(1);
+              }}
               className="w-full pl-8 pr-7 py-2 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] focus:outline-none focus:ring-1.5 focus:ring-[var(--accent)] shadow-2xs transition cursor-pointer appearance-none"
             >
               <option value="all">All Team Members</option>
@@ -208,19 +220,30 @@ export default function PaymentsPage() {
           <p className="font-medium">No payments in this queue</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {payments.map((payment) => (
-            <PaymentRow
-              key={payment.id}
-              payment={payment}
-              onApprove={(id) => approveMutation.mutate({ id, status: "approved" })}
-              onReject={(id) => approveMutation.mutate({ id, status: "rejected" })}
-              onViewDetails={() => setSelectedPayment(payment)}
-              isPending={approveMutation.isPending}
-              canApproveReject={canApproveReject}
+        <>
+          <div className="space-y-4">
+            {paginatedPayments.map((payment) => (
+              <PaymentRow
+                key={payment.id}
+                payment={payment}
+                onApprove={(id) => approveMutation.mutate({ id, status: "approved" })}
+                onReject={(id) => approveMutation.mutate({ id, status: "rejected" })}
+                onViewDetails={() => setSelectedPayment(payment)}
+                isPending={approveMutation.isPending}
+                canApproveReject={canApproveReject}
+              />
+            ))}
+          </div>
+          <div className="mt-4 bg-[var(--bg-surface-1)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+            <PaginationBar
+              page={safePage}
+              totalPages={totalPages}
+              total={payments.length}
+              itemLabel="payments"
+              onPageChange={setPage}
             />
-          ))}
-        </div>
+          </div>
+        </>
       )}
 
       {selectedPayment && (

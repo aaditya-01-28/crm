@@ -343,7 +343,7 @@ export default function LeadsDirectoryPage() {
     queryFn: async () => {
       const params = new URLSearchParams({
         page: page.toString(),
-        limit: "25",
+        limit: "10",
         status: activeStatus,
         sortBy,
         ...(vertical !== "All Verticals" ? { vertical } : {}),

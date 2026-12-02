@@ -332,7 +332,7 @@ export function DealCard({
             )}
             <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-[var(--border-hairline)]">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[var(--text-primary)]">
+                <p className="text-[15px] font-extrabold text-[var(--text-primary)] tracking-tight tabular-nums">
                   {formatCurrency(displayAmount)}
                 </p>
                 {scopedSplit && (

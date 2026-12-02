@@ -28,6 +28,7 @@ import {
 import { toast } from "sonner";
 import { formatDateTime, formatLanguageLabels } from "@/lib/utils";
 import { useSession, useIsAdmin, useIsManagerOrAdmin } from "@/components/layout/SessionProvider";
+import { PaginationBar } from "@/components/common/PaginationBar";
 
 interface TeamUser {
   id: string;
@@ -165,6 +166,11 @@ export default function TeamPage() {
   });
 
   const users = data?.users || [];
+  const [teamPage, setTeamPage] = useState(1);
+  const TEAM_PAGE_SIZE = 10;
+  const teamTotalPages = Math.max(1, Math.ceil(users.length / TEAM_PAGE_SIZE));
+  const safeTeamPage = Math.min(teamPage, teamTotalPages);
+  const paginatedUsers = users.slice((safeTeamPage - 1) * TEAM_PAGE_SIZE, safeTeamPage * TEAM_PAGE_SIZE);
   const passwordRequests = requestsData?.requests || [];
   const pendingRequestsCount = requestsData?.pendingCount || 0;
 
@@ -489,8 +495,9 @@ export default function TeamPage() {
           <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {users.map((u) => {
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {paginatedUsers.map((u) => {
             const isSelf = u.id === currentUserId;
             const spokenLangs = formatLanguageLabels(u.language);
             const userPendingRequest = passwordRequests.find(
@@ -733,6 +740,16 @@ export default function TeamPage() {
             );
           })}
         </div>
+        <div className="mt-4 bg-[var(--bg-surface-1)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+          <PaginationBar
+            page={safeTeamPage}
+            totalPages={teamTotalPages}
+            total={users.length}
+            itemLabel="team members"
+            onPageChange={setTeamPage}
+          />
+        </div>
+        </>
       )}
 
       {/* MODAL 1: Password Reset Modal (Level 3 Super Admin Control) */}
