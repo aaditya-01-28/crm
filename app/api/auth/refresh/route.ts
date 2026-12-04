@@ -8,7 +8,7 @@ import { getTenantCatalog } from "@/lib/catalog";
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
-    const rate = checkRateLimit(`refresh:${ip}`, 60, 15 * 60 * 1000);
+    const rate = checkRateLimit(`refresh:${ip}`, 300, 15 * 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json(
         { error: "Too many token refresh attempts. Please wait a moment." },

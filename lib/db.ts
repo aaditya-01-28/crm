@@ -15,6 +15,10 @@ function getPool(): Pool {
     }
 
     const isLocal = connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
+    const isExternalPooler =
+      connectionString.includes("supabase.com") ||
+      connectionString.includes("neon.tech") ||
+      connectionString.includes("pooler.");
     const disableSsl =
       connectionString.includes("sslmode=disable") ||
       connectionString.includes("ssl=false") ||
@@ -45,12 +49,18 @@ function getPool(): Pool {
           suffix ? prefix : ""
         ).replace(/[?&]$/, "");
 
+    const poolMax = process.env.DB_POOL_MAX
+      ? Number(process.env.DB_POOL_MAX)
+      : isExternalPooler
+      ? 3
+      : 20;
+
     global._pgPool = new Pool({
       connectionString: cleanConnectionString,
       ssl,
-      max: isLocal ? 20 : 3, // Keep per-lambda pool small so serverless concurrency never exhausts Supabase pool_size
-      idleTimeoutMillis: isLocal ? 30000 : 5000, // Release idle connections quickly in serverless
-      connectionTimeoutMillis: 8000,
+      max: poolMax,
+      idleTimeoutMillis: isExternalPooler ? 5000 : 30000,
+      connectionTimeoutMillis: 10000,
     });
   }
   return global._pgPool;

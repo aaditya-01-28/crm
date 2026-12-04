@@ -1,9 +1,11 @@
-export const APP_VERSION = "1.3.14";
-export const APP_BUILD = 28;
-export const APK_VERSION = "1.3.14";
-export const APK_BUILD = 28;
-export const APP_RELEASE_DATE = "2026-12-02";
+export const APP_VERSION = "1.3.15";
+export const APP_BUILD = 29;
+export const APK_VERSION = "1.3.15";
+export const APK_BUILD = 29;
+export const APP_RELEASE_DATE = "2026-12-04";
 export const APP_RELEASE_NOTES = [
+  "Fixed Docker PostgreSQL connection pool exhaustion (pool max 3 -> 20) and relaxed shared office Wi-Fi token refresh rate limits",
+  "Prevented Mobile APK from auto-logging out on transient server/network errors during silent token refresh",
   "Added Level 2/3 My Leads & My Calls scope switcher plus Dial Next in Mobile Dialer, and renamed Agenda tab to Task across Web & APK",
   "Added Deep Brand-Tinted sidebar, backdated activity & Demo Done date sync, Payment Full Details modal, and fixed 0s connected call counts",
   "Added Skipped Calls Sync queue in Mobile Calls tab so skipped auto-popup calls can be disposed later without losing talk time",
