@@ -231,37 +231,32 @@ export async function GET(request: NextRequest) {
                 ar.id as "arId", ar.full_name as "arFullName",
                 far.id as "farId", far.full_name as "farFullName",
                 (SELECT json_build_object(
-                   'disposition', latest.disposition,
-                   'remark', latest.remark,
-                   'durationSeconds', latest.duration_seconds,
-                   'callTimestamp', latest.ts,
-                   'rep', json_build_object('fullName', latest.rep_name)
+                   'disposition', cl.disposition,
+                   'remark', cl.remark,
+                   'durationSeconds', cl.duration_seconds,
+                   'callTimestamp', cl.call_timestamp,
+                   'rep', json_build_object('fullName', ru.full_name)
                  )
-                 FROM (
-                   SELECT cl.disposition::text as disposition,
-                          cl.remark::text as remark,
-                          cl.duration_seconds::int as duration_seconds,
-                          cl.call_timestamp as ts,
-                          ru.full_name as rep_name,
-                          1 as priority
-                   FROM call_logs cl
-                   LEFT JOIN users ru ON cl.rep_id = ru.id AND ru.tenant_id = l.tenant_id
-                   WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2 AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)" : ""}
-                   UNION ALL
-                   SELECT h.stage_name::text as disposition,
-                          h.notes::text as remark,
-                          0::int as duration_seconds,
-                          h.created_at as ts,
-                          hu.full_name as rep_name,
-                          2 as priority
-                   FROM lead_stage_history h
-                   LEFT JOIN users hu ON h.rep_id = hu.id AND hu.tenant_id = l.tenant_id
-                   WHERE h.lead_id = l.id AND h.tenant_id = l.tenant_id
-                     ${isSalesRep(role) ? "AND (h.rep_id = $2 OR h.stage_type = 'transfer') AND h.stage_type <> 'reassignment' AND (l.history_hidden_before IS NULL OR h.created_at >= l.history_hidden_before)" : ""}
-                 ) latest
-                 ORDER BY latest.ts DESC, latest.priority ASC
+                 FROM call_logs cl
+                 LEFT JOIN users ru ON cl.rep_id = ru.id AND ru.tenant_id = l.tenant_id
+                 WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2 AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)" : ""}
+                 ORDER BY cl.call_timestamp DESC
                  LIMIT 1
                 ) as "latestCallLog",
+                (SELECT json_build_object(
+                   'disposition', h.stage_name,
+                   'remark', h.notes,
+                   'durationSeconds', 0,
+                   'callTimestamp', h.created_at,
+                   'rep', json_build_object('fullName', hu.full_name)
+                 )
+                 FROM lead_stage_history h
+                 LEFT JOIN users hu ON h.rep_id = hu.id AND hu.tenant_id = l.tenant_id
+                 WHERE h.lead_id = l.id AND h.tenant_id = l.tenant_id
+                   ${isSalesRep(role) ? "AND (h.rep_id = $2 OR h.stage_type = 'transfer') AND h.stage_type <> 'reassignment' AND (l.history_hidden_before IS NULL OR h.created_at >= l.history_hidden_before)" : ""}
+                 ORDER BY h.created_at DESC
+                 LIMIT 1
+                ) as "latestStageLog",
                 (SELECT COUNT(*)::int FROM call_logs cl WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND cl.rep_id = $2 AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)" : ""}) as "callLogsCount",
                 (SELECT COUNT(*)::int FROM scheduled_tasks st WHERE st.lead_id = l.id AND st.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND st.rep_id = $2 AND (l.history_hidden_before IS NULL OR st.created_at >= l.history_hidden_before)" : ""}) as "tasksCount",
                 (SELECT COUNT(*)::int FROM deals d WHERE d.lead_id = l.id AND d.tenant_id = l.tenant_id ${isSalesRep(role) ? "AND d.rep_id = $2 AND (l.history_hidden_before IS NULL OR d.created_at >= l.history_hidden_before)" : ""}) as "dealsCount"
@@ -390,6 +385,14 @@ export async function GET(request: NextRequest) {
           (l.status === "new" || l.status === "uncontacted") && Number(l.rnrCount || 0) > 0
             ? "rnr"
             : l.status;
+        const callTs = l.latestCallLog?.callTimestamp
+          ? new Date(l.latestCallLog.callTimestamp).getTime()
+          : -1;
+        const stageTs = l.latestStageLog?.callTimestamp
+          ? new Date(l.latestStageLog.callTimestamp).getTime()
+          : -1;
+        const latestInteraction =
+          l.latestStageLog && stageTs > callTs ? l.latestStageLog : l.latestCallLog;
         return {
         id: l.id,
         tenantId: l.tenantId,
@@ -413,7 +416,7 @@ export async function GET(request: NextRequest) {
         assignedRep: l.arId ? { id: l.arId, fullName: l.arFullName } : null,
         firstAssignedRep:
           !isSalesRep(role) && l.farId ? { id: l.farId, fullName: l.farFullName } : null,
-        callLogs: l.latestCallLog ? [l.latestCallLog] : [],
+        callLogs: latestInteraction ? [latestInteraction] : [],
         _count: {
           callLogs: l.callLogsCount,
           tasks: l.tasksCount,
