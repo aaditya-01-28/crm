@@ -169,6 +169,30 @@ async function ensureCoreSchema(client: PoolClient) {
         AND disposition NOT IN ('RNR', 'Ringing No Response', 'Ring No Response', 'Invalid', 'Switched Off');
     `);
 
+    // 5. Restore non-disqualified leads that were previously marked Interested back to status='interested'
+    await client.query(`
+      UPDATE leads l
+      SET status = 'interested',
+          is_interested = true,
+          updated_at = NOW()
+      WHERE l.status IN ('rnr', 'callback', 'demo_scheduled', 'future_requirement', 'connected')
+        AND (
+          COALESCE(l.is_interested, false) = true
+          OR EXISTS (
+            SELECT 1 FROM call_logs cl
+            WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id
+              AND (cl.is_interested = true OR cl.disposition = 'Interested')
+              AND (l.history_hidden_before IS NULL OR cl.call_timestamp >= l.history_hidden_before)
+          )
+          OR EXISTS (
+            SELECT 1 FROM lead_stage_history h
+            WHERE h.lead_id = l.id AND h.tenant_id = l.tenant_id
+              AND (h.stage_name = 'Interested' OR COALESCE((h.metadata->>'isInterested')::boolean, false) = true)
+              AND (l.history_hidden_before IS NULL OR h.created_at >= l.history_hidden_before)
+          )
+        );
+    `);
+
     global._dbSchemaInitialized = true;
   } catch (err: any) {
     console.warn("[DB_INIT] Non-fatal schema migration warning:", err?.message);

@@ -511,11 +511,13 @@ export async function POST(request: NextRequest) {
         // or explicitly marks Demo Scheduled / Demo Done (respecting historical backdated calls).
         const leadMetaRes = await client.query(
           `SELECT l.status,
+                  COALESCE(l.is_interested, false) as "isInterested",
                   (SELECT MAX(cl.call_timestamp) FROM call_logs cl WHERE cl.lead_id = l.id AND cl.tenant_id = l.tenant_id AND cl.id <> $3) as "latestOtherCall"
            FROM leads l WHERE l.id = $1 AND l.tenant_id = $2`,
           [targetLeadId, tenantId, finalLog.id]
         );
         const curLeadStatus = String(leadMetaRes.rows[0]?.status || "").toLowerCase();
+        const curLeadInterested = curLeadStatus === "interested" || Boolean(leadMetaRes.rows[0]?.isInterested);
         const latestOtherCallTs = leadMetaRes.rows[0]?.latestOtherCall
           ? new Date(leadMetaRes.rows[0].latestOtherCall).getTime()
           : 0;
@@ -566,10 +568,12 @@ export async function POST(request: NextRequest) {
             );
           }
 
-          await client.query(
-            "UPDATE leads SET status = 'demo_done', updated_at = NOW() WHERE id = $1 AND tenant_id = $2",
-            [targetLeadId, tenantId]
-          );
+          if (!curLeadInterested) {
+            await client.query(
+              "UPDATE leads SET status = 'demo_done', updated_at = NOW() WHERE id = $1 AND tenant_id = $2",
+              [targetLeadId, tenantId]
+            );
+          }
 
           const dealCheck = await client.query(
             "SELECT id FROM deals WHERE lead_id = $1 AND tenant_id = $2 LIMIT 1",
@@ -588,10 +592,12 @@ export async function POST(request: NextRequest) {
             );
           }
         } else if (!isOlderThanLatest && disposition === "Demo Scheduled") {
-          await client.query(
-            "UPDATE leads SET status = 'demo_scheduled', updated_at = NOW() WHERE id = $1 AND tenant_id = $2",
-            [targetLeadId, tenantId]
-          );
+          if (!curLeadInterested) {
+            await client.query(
+              "UPDATE leads SET status = 'demo_scheduled', updated_at = NOW() WHERE id = $1 AND tenant_id = $2",
+              [targetLeadId, tenantId]
+            );
+          }
           const dealCheck = await client.query(
             "SELECT id FROM deals WHERE lead_id = $1 AND tenant_id = $2 LIMIT 1",
             [targetLeadId, tenantId]

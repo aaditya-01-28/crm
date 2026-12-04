@@ -593,6 +593,46 @@ describe("API Route Security & Multi-Tenancy Regression Suite", () => {
       const leadUpdate = recordedQueries.find((q) => q.sql.includes("UPDATE leads") && q.sql.includes("SET status = $1::varchar"));
       assert.ok(leadUpdate);
       assert.equal(leadUpdate!.params[0], "interested");
+
+      recordedQueries.length = 0;
+      const demoDoneRes = await leadDisposePatch(
+        makeJsonReq(
+          `http://localhost/api/leads/${LEAD_A}/dispose`,
+          "PATCH",
+          {
+            disposition: "Demo Done",
+            remark: "Completed product walkthrough",
+            durationSeconds: 0,
+            isManualNote: true,
+          },
+          repToken
+        ),
+        { params: Promise.resolve({ id: LEAD_A }) }
+      );
+      assert.equal(demoDoneRes.status, 200);
+      const demoDoneUpdate = recordedQueries.find((q) => q.sql.includes("UPDATE leads") && q.sql.includes("SET status = $1::varchar"));
+      assert.ok(demoDoneUpdate);
+      assert.equal(demoDoneUpdate!.params[0], "interested");
+
+      recordedQueries.length = 0;
+      const notIntRes = await leadDisposePatch(
+        makeJsonReq(
+          `http://localhost/api/leads/${LEAD_A}/dispose`,
+          "PATCH",
+          {
+            disposition: "Not Interested",
+            remark: "Customer declined",
+            durationSeconds: 0,
+            isManualNote: true,
+          },
+          repToken
+        ),
+        { params: Promise.resolve({ id: LEAD_A }) }
+      );
+      assert.equal(notIntRes.status, 200);
+      const notIntUpdate = recordedQueries.find((q) => q.sql.includes("UPDATE leads") && q.sql.includes("SET status = $1::varchar"));
+      assert.ok(notIntUpdate);
+      assert.equal(notIntUpdate!.params[0], "not_interested");
     });
   });
 });

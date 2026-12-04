@@ -398,11 +398,16 @@ export async function PATCH(
         );
       } else {
         const wasInterested = lead.status === "interested" || Boolean(lead.isInterested);
-        const nonTerminalFollowUp = ["rnr", "connected", "callback", "demo_scheduled", "future_requirement"].includes(newStatus);
-        // Once a lead is marked Interested, follow-up calls/RNR/callbacks/demos log in activity & tasks without downgrading lead status
-        const effectiveLeadStatus = wasInterested && nonTerminalFollowUp ? "interested" : newStatus;
-        const shouldClearInterested = ["not_interested", "invalid", "already_using", "already_purchased", "lost"].includes(newStatus)
-          || (!wasInterested && newStatus === "rnr");
+        const terminalDispositionStatuses = ["not_interested", "lost", "won", "invalid", "already_using", "already_purchased"];
+        // Once a lead is marked Interested, only explicit terminal/disqualification outcomes change its status;
+        // RNR, Callback, Demo Scheduled, Demo Done, Future Requirement, and Connected log in activity/tasks while keeping status='interested'.
+        const effectiveLeadStatus =
+          wasInterested && !terminalDispositionStatuses.includes(newStatus)
+            ? "interested"
+            : newStatus;
+        const shouldClearInterested =
+          ["not_interested", "invalid", "already_using", "already_purchased", "lost"].includes(newStatus) ||
+          (!wasInterested && newStatus === "rnr");
         await client.query(
           `UPDATE leads
            SET status = $1::varchar,

@@ -148,9 +148,10 @@ export async function GET(request: NextRequest) {
         AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.lead_id = l.id AND d.stage = 'demo_scheduled' ${isRep ? "AND d.rep_id = l.assigned_rep_id AND (l.history_hidden_before IS NULL OR d.created_at >= l.history_hidden_before)" : ""})
       )`;
 
+      const IS_INTERESTED_SQL = `(l.status = 'interested' OR COALESCE(l.is_interested, false) = true)`;
       if (status && status !== "all") {
         if (status === "interested") {
-          conditions.push(`(l.status = 'interested' OR l.is_interested = true)`);
+          conditions.push(IS_INTERESTED_SQL);
         } else if (status === "demo_scheduled") {
           conditions.push(DEMO_SCHEDULED_LEAD_SQL);
         } else if (status === "demo_done") {
@@ -158,15 +159,15 @@ export async function GET(request: NextRequest) {
         } else if (status === "new") {
           conditions.push(`(l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} = 0)`);
         } else if (status === "rnr") {
-          conditions.push(`(l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0))`);
+          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND NOT ${IS_INTERESTED_SQL})`);
         } else if (status === "rnr_1") {
-          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND ${RNR_COUNT_EXPR} = 1)`);
+          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND NOT ${IS_INTERESTED_SQL} AND ${RNR_COUNT_EXPR} = 1)`);
         } else if (status === "rnr_2") {
-          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND ${RNR_COUNT_EXPR} = 2)`);
+          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND NOT ${IS_INTERESTED_SQL} AND ${RNR_COUNT_EXPR} = 2)`);
         } else if (status === "rnr_3") {
-          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND ${RNR_COUNT_EXPR} = 3)`);
+          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND NOT ${IS_INTERESTED_SQL} AND ${RNR_COUNT_EXPR} = 3)`);
         } else if (status === "rnr_4") {
-          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND ${RNR_COUNT_EXPR} >= 4)`);
+          conditions.push(`((l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND NOT ${IS_INTERESTED_SQL} AND ${RNR_COUNT_EXPR} >= 4)`);
         } else {
           conditions.push(`l.status = $${params.push(status)}`);
         }
@@ -323,13 +324,15 @@ export async function GET(request: NextRequest) {
            COUNT(*) FILTER (WHERE ${RNR_COUNT_EXPR} = 3)::int as rnr_3,
            COUNT(*) FILTER (WHERE ${RNR_COUNT_EXPR} >= 4)::int as rnr_4
          FROM leads l
-         WHERE ${statusWhereClause} AND (l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0))`,
+         WHERE ${statusWhereClause}
+           AND (l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0))
+           AND NOT ${IS_INTERESTED_SQL}`,
         statusBaseParams
       );
       const effectiveNewRnrRes = await client.query(
         `SELECT
            COUNT(*) FILTER (WHERE l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} = 0)::int as pure_new,
-           COUNT(*) FILTER (WHERE l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0))::int as effective_rnr
+           COUNT(*) FILTER (WHERE (l.status = 'rnr' OR (l.status IN ('new', 'uncontacted') AND ${RNR_COUNT_EXPR} > 0)) AND NOT ${IS_INTERESTED_SQL})::int as effective_rnr
          FROM leads l
          WHERE ${statusWhereClause}`,
         statusBaseParams
