@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { PaginationBar } from "@/components/common/PaginationBar";
 import {
   PhoneCall,
   Phone,
@@ -195,6 +196,7 @@ export default function CallLogsPage() {
   const [selectedDisposition, setSelectedDisposition] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [recordedOnly, setRecordedOnly] = useState(false);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [showAndroidModal, setShowAndroidModal] = useState(false);
@@ -252,6 +254,7 @@ export default function CallLogsPage() {
     queryKey: [
       "call-logs",
       page,
+      pageSize,
       effectiveRep,
       selectedDisposition,
       search,
@@ -261,7 +264,7 @@ export default function CallLogsPage() {
     queryFn: async () => {
       const params = new URLSearchParams();
       params.set("page", page.toString());
-      params.set("limit", "10");
+      params.set("limit", pageSize.toString());
       if (effectiveRep && effectiveRep !== "all") params.set("repId", effectiveRep);
       if (selectedDisposition !== "all") params.set("disposition", selectedDisposition);
       if (search.trim()) params.set("search", search.trim());
@@ -1036,29 +1039,19 @@ export default function CallLogsPage() {
         )}
 
         {/* Pagination footer */}
-        {pagination.totalPages > 1 && (
-          <div className="p-4 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-2)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>
-              Showing page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong> ({pagination.total} total calls)
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                className="px-3 py-1.5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] disabled:opacity-50 font-medium flex items-center gap-1 cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" /> Previous
-              </button>
-              <button
-                onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                disabled={page >= pagination.totalPages}
-                className="px-3 py-1.5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg hover:bg-[var(--bg-surface-2)] disabled:opacity-50 font-medium flex items-center gap-1 cursor-pointer"
-              >
-                Next <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+        <PaginationBar
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          total={pagination.total}
+          itemLabel="calls"
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+          className="bg-[var(--bg-surface-2)]"
+        />
       </div>
 
       {/* Lead Dossier Modal */}

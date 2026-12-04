@@ -157,6 +157,36 @@ export async function GET(
       const meta = (l.customMetadata as Record<string, unknown>) || {};
       const preferredLanguage = (meta.preferredLanguage as string) || null;
 
+      let resolvedFirstAssignedBy: { id: string; fullName: string; email: string | null } | null = null;
+      if (canViewOrigin) {
+        if (l.fabId) {
+          resolvedFirstAssignedBy = { id: l.fabId, fullName: l.fabFullName, email: l.fabEmail };
+        } else if (l.abId) {
+          resolvedFirstAssignedBy = { id: l.abId, fullName: l.abFullName, email: l.abEmail };
+        } else {
+          const earliestAssignLog = [...stageHistory]
+            .reverse()
+            .find(
+              (h: any) =>
+                h.repId &&
+                h.rep?.fullName &&
+                (h.stageType === "assignment" || h.stageType === "transfer" || h.stageType === "reassignment")
+            );
+          if (earliestAssignLog) {
+            resolvedFirstAssignedBy = {
+              id: earliestAssignLog.repId,
+              fullName: earliestAssignLog.rep.fullName,
+              email: null,
+            };
+          } else if (
+            (l.source === "Manual Rep Entry" || l.source === "Pipeline Manual Entry") &&
+            l.farId
+          ) {
+            resolvedFirstAssignedBy = { id: l.farId, fullName: l.farFullName, email: l.farEmail };
+          }
+        }
+      }
+
       return NextResponse.json({
         lead: {
           id: l.id,
@@ -180,8 +210,7 @@ export async function GET(
           assignedRep: l.arId ? { id: l.arId, fullName: l.arFullName, email: l.arEmail } : null,
           firstAssignedRep:
             canViewOrigin && l.farId ? { id: l.farId, fullName: l.farFullName, email: l.farEmail } : null,
-          firstAssignedBy:
-            canViewOrigin && l.fabId ? { id: l.fabId, fullName: l.fabFullName, email: l.fabEmail } : null,
+          firstAssignedBy: resolvedFirstAssignedBy,
           assignedBy:
             canViewOrigin && l.abId ? { id: l.abId, fullName: l.abFullName, email: l.abEmail } : null,
           callLogs,

@@ -167,10 +167,10 @@ export default function TeamPage() {
 
   const users = data?.users || [];
   const [teamPage, setTeamPage] = useState(1);
-  const TEAM_PAGE_SIZE = 10;
-  const teamTotalPages = Math.max(1, Math.ceil(users.length / TEAM_PAGE_SIZE));
+  const [teamPageSize, setTeamPageSize] = useState(10);
+  const teamTotalPages = Math.max(1, Math.ceil(users.length / teamPageSize));
   const safeTeamPage = Math.min(teamPage, teamTotalPages);
-  const paginatedUsers = users.slice((safeTeamPage - 1) * TEAM_PAGE_SIZE, safeTeamPage * TEAM_PAGE_SIZE);
+  const paginatedUsers = users.slice((safeTeamPage - 1) * teamPageSize, safeTeamPage * teamPageSize);
   const passwordRequests = requestsData?.requests || [];
   const pendingRequestsCount = requestsData?.pendingCount || 0;
 
@@ -747,6 +747,11 @@ export default function TeamPage() {
             total={users.length}
             itemLabel="team members"
             onPageChange={setTeamPage}
+            pageSize={teamPageSize}
+            onPageSizeChange={(nextSize) => {
+              setTeamPageSize(nextSize);
+              setTeamPage(1);
+            }}
           />
         </div>
         </>

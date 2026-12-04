@@ -323,11 +323,11 @@ export async function POST(request: NextRequest) {
             };
             const newLeadRes = await client.query(
               `INSERT INTO leads (
-                 tenant_id, assigned_rep_id, first_assigned_rep_id, first_assigned_at,
+                 tenant_id, assigned_rep_id, assigned_by_id, first_assigned_rep_id, first_assigned_by_id, first_assigned_at,
                  phone_number, contact_name, company_name, service_type,
                  source, status, custom_metadata, created_at, updated_at
                )
-               VALUES ($1, $2, $2, NOW(), $3, $4, $5, $6, 'Pipeline Manual Entry', 'deal_created', $7::jsonb, NOW(), NOW())
+               VALUES ($1, $2, $2, $2, $2, NOW(), $3, $4, $5, $6, 'Pipeline Manual Entry', 'deal_created', $7::jsonb, NOW(), NOW())
                RETURNING id`,
               [
                 tenantId,

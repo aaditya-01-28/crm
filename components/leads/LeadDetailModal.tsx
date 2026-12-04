@@ -1565,7 +1565,7 @@ export function LeadDetailModal({ leadId, onClose, onLeadUpdated }: LeadDetailMo
                         Assigned by:{" "}
                         <strong className="text-slate-800 font-semibold">
                           {lead.firstAssignedBy?.fullName ||
-                            (lead.firstAssignedRep ? "Admin / System Import" : "—")}
+                            (lead.firstAssignedRep ? "Not recorded (Legacy)" : "—")}
                         </strong>
                         {lead.assignedBy?.fullName &&
                           lead.firstAssignedBy?.fullName &&

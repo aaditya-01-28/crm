@@ -8,6 +8,9 @@ interface PaginationBarProps {
   total: number;
   itemLabel?: string;
   onPageChange: (nextPage: number) => void;
+  pageSize?: number;
+  pageSizeOptions?: number[];
+  onPageSizeChange?: (nextSize: number) => void;
   className?: string;
 }
 
@@ -17,16 +20,38 @@ export function PaginationBar({
   total,
   itemLabel = "items",
   onPageChange,
+  pageSize,
+  pageSizeOptions = [10, 25, 50, 100],
+  onPageSizeChange,
   className = "",
 }: PaginationBarProps) {
-  if (totalPages <= 1) return null;
+  if (total === 0 || (totalPages <= 1 && !onPageSizeChange)) return null;
 
   return (
     <div
-      className={`px-5 py-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--text-muted)] ${className}`}
+      className={`px-5 py-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)] ${className}`}
     >
-      <div>
-        Showing page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total {itemLabel})
+      <div className="flex items-center gap-3">
+        <span>
+          Showing page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total {itemLabel})
+        </span>
+        {onPageSizeChange && pageSize !== undefined && (
+          <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+            <span>Show</span>
+            <select
+              aria-label={`Rows per page for ${itemLabel}`}
+              value={pageSize}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              className="px-2 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] text-[var(--text-primary)] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer"
+            >
+              {pageSizeOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <div className="flex items-center gap-1.5">
         <button

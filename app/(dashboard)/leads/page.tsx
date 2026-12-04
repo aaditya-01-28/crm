@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { PaginationBar } from "@/components/common/PaginationBar";
 import {
   Contact,
   Search,
@@ -146,6 +147,7 @@ export default function LeadsDirectoryPage() {
   const [vertical, setVertical] = useState("All Verticals");
   const [sortBy, setSortBy] = useState<"updated_desc" | "newest" | "oldest" | "updated_asc">("updated_desc");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [showImporter, setShowImporter] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -344,11 +346,11 @@ export default function LeadsDirectoryPage() {
   }
 
   const { data, isLoading, isFetching, refetch } = useQuery<LeadsResponse>({
-    queryKey: ["leads-directory", activeStatus, vertical, search, selectedRepFilter, sortBy, page],
+    queryKey: ["leads-directory", activeStatus, vertical, search, selectedRepFilter, sortBy, page, pageSize],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: page.toString(),
-        limit: "10",
+        limit: pageSize.toString(),
         status: activeStatus,
         sortBy,
         ...(vertical !== "All Verticals" ? { vertical } : {}),
@@ -1216,29 +1218,18 @@ export default function LeadsDirectoryPage() {
         )}
 
         {/* Pagination Bar */}
-        {totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <div>
-              Showing page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total leads)
-            </div>
-            <div className="flex gap-1.5">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-                className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
+        <PaginationBar
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          itemLabel="leads"
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       </div>
 
       {/* Lead Detail Slide-over / Modal */}

@@ -131,10 +131,10 @@ export default function PaymentsPage() {
   });
 
   const payments = data?.payments || [];
-  const PAGE_SIZE = 10;
-  const totalPages = Math.max(1, Math.ceil(payments.length / PAGE_SIZE));
+  const [pageSize, setPageSize] = useState(10);
+  const totalPages = Math.max(1, Math.ceil(payments.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const paginatedPayments = payments.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const paginatedPayments = payments.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const tabs = [
     { key: "pending_verification", label: "Pending", count: payments.length },
@@ -242,6 +242,11 @@ export default function PaymentsPage() {
               total={payments.length}
               itemLabel="payments"
               onPageChange={setPage}
+              pageSize={pageSize}
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
             />
           </div>
         </>
