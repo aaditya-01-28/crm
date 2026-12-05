@@ -59,7 +59,10 @@ export async function PATCH(
           { status: 400 }
         );
       }
+      safeMeetingLink = safeMeetingLink.slice(0, 255);
     }
+
+    const safeDisposition = String(disposition).trim().slice(0, 50);
 
     const safeRecordingUrl = recordingUrl
       ? sanitizeExternalUrl(recordingUrl, { allowRelative: true })
@@ -228,6 +231,25 @@ export async function PATCH(
       const finalTimestamp = parsedTimestamp && !isNaN(parsedTimestamp.getTime()) ? parsedTimestamp : new Date();
       const isAutoLoggedSkip = typeof remark === "string" && /auto-logged/i.test(remark);
 
+      await client.query("BEGIN");
+      try {
+
+      if (!targetCallId && !forceNewLog && !isManualNote && callTimestamp) {
+        const retryDupCheck = await client.query(
+          `SELECT id FROM call_logs
+           WHERE lead_id = $1::uuid AND rep_id = $2::uuid AND tenant_id = $3::uuid
+             AND call_timestamp >= ($4::timestamptz - INTERVAL '10 seconds')
+             AND call_timestamp <= ($4::timestamptz + INTERVAL '10 seconds')
+             AND ABS(duration_seconds - $5::int) <= 2
+           ORDER BY call_timestamp DESC
+           LIMIT 1`,
+          [id, repId, tenantId, finalTimestamp, Number(durationSeconds) || 0]
+        );
+        if (retryDupCheck.rows.length > 0) {
+          targetCallId = retryDupCheck.rows[0].id;
+        }
+      }
+
       if (!targetCallId && !forceNewLog && !isManualNote) {
         const candidateLogs = await client.query(
           `SELECT id, duration_seconds, remark, log_source, call_timestamp
@@ -293,13 +315,13 @@ export async function PATCH(
                log_source = $5::text,
                is_interested = $6::boolean
            WHERE id = $7::uuid AND tenant_id = $8::uuid`,
-          [disposition, durationSeconds, remark || null, safeRecordingUrl, logSource, isExplicitInterested, targetCallId, tenantId]
+          [safeDisposition, durationSeconds, remark || null, safeRecordingUrl, logSource, isExplicitInterested, targetCallId, tenantId]
         );
       } else if (!(isManualNote && Number(durationSeconds) <= 0)) {
         await client.query(
           `INSERT INTO call_logs (tenant_id, lead_id, rep_id, disposition, duration_seconds, remark, recording_url, log_source, is_interested, call_timestamp)
            VALUES ($1::uuid, $2::uuid, $3::uuid, $4::varchar, $5::int, $6::text, $7::text, $8::text, $9::boolean, $10::timestamptz)`,
-          [tenantId, id, repId, disposition, durationSeconds, remark || null, safeRecordingUrl, logSource, isExplicitInterested, finalTimestamp]
+          [tenantId, id, repId, safeDisposition, durationSeconds, remark || null, safeRecordingUrl, logSource, isExplicitInterested, finalTimestamp]
         );
       }
 
@@ -653,13 +675,19 @@ export async function PATCH(
               tenantId,
               id,
               lead.assigned_rep_id || repId,
-              lead.service_type || "WhatsApp API",
+              String(lead.service_type || "WhatsApp API").trim().slice(0, 100) || "WhatsApp API",
               targetStage,
               closingNotesContent,
               dealEffectiveAt,
             ]
           );
         }
+      }
+
+      await client.query("COMMIT");
+      } catch (txError) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw txError;
       }
 
       // Auto-resolve any active push-to-dial job for this rep & lead so the Web Dialer timer stops immediately
@@ -673,42 +701,52 @@ export async function PATCH(
         ).catch(() => {});
       }
 
-      // Fetch next queued lead for this rep
-      const nextLeadRes = await client.query(
-        `SELECT l.id, l.tenant_id as "tenantId", l.assigned_rep_id as "assignedRepId",
-                l.phone_number as "phoneNumber", l.contact_name as "contactName",
-                l.company_name as "companyName", l.website_url as "websiteUrl",
-                l.business_vertical as "businessVertical", l.service_type as "serviceType",
-                l.source, l.status, l.rnr_count as "rnrCount", l.custom_metadata as "customMetadata",
-                l.created_at as "createdAt", l.updated_at as "updatedAt",
-                u.full_name as "assignedRepFullName",
-                (SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id) as "callLogsCount"
-         FROM leads l
-         LEFT JOIN users u ON l.assigned_rep_id = u.id
-         WHERE l.tenant_id = $1 AND l.assigned_rep_id = $2 AND l.id <> $3
-           AND (l.status = 'new' OR (l.status = 'rnr' AND l.rnr_count < 3))
-         ORDER BY CASE WHEN l.status = 'new' THEN 0 ELSE 1 END ASC, l.created_at ASC
-         LIMIT 1`,
-        [tenantId, repId, id]
-      );
+      // Fetch next queued lead for this rep (non-blocking)
+      let nextLead: Record<string, unknown> | null = null;
+      try {
+        const nextLeadRes = await client.query(
+          `SELECT l.id, l.tenant_id as "tenantId", l.assigned_rep_id as "assignedRepId",
+                  l.phone_number as "phoneNumber", l.contact_name as "contactName",
+                  l.company_name as "companyName", l.website_url as "websiteUrl",
+                  l.business_vertical as "businessVertical", l.service_type as "serviceType",
+                  l.source, l.status, l.rnr_count as "rnrCount", l.custom_metadata as "customMetadata",
+                  l.created_at as "createdAt", l.updated_at as "updatedAt",
+                  u.full_name as "assignedRepFullName",
+                  (SELECT COUNT(*)::int FROM call_logs WHERE lead_id = l.id) as "callLogsCount"
+           FROM leads l
+           LEFT JOIN users u ON l.assigned_rep_id = u.id
+           WHERE l.tenant_id = $1 AND l.assigned_rep_id = $2 AND l.id <> $3
+             AND (l.status = 'new' OR (l.status = 'rnr' AND l.rnr_count < 3))
+           ORDER BY CASE WHEN l.status = 'new' THEN 0 ELSE 1 END ASC, l.created_at ASC
+           LIMIT 1`,
+          [tenantId, repId, id]
+        );
 
-      const nextLead =
-        nextLeadRes.rows.length > 0
-          ? {
-              ...nextLeadRes.rows[0],
-              assignedRep: nextLeadRes.rows[0].assignedRepFullName
-                ? { fullName: nextLeadRes.rows[0].assignedRepFullName }
-                : null,
-              _count: { callLogs: nextLeadRes.rows[0].callLogsCount },
-            }
-          : null;
+        if (nextLeadRes.rows.length > 0) {
+          nextLead = {
+            ...nextLeadRes.rows[0],
+            assignedRep: nextLeadRes.rows[0].assignedRepFullName
+              ? { fullName: nextLeadRes.rows[0].assignedRepFullName }
+              : null,
+            _count: { callLogs: nextLeadRes.rows[0].callLogsCount },
+          };
+        }
+      } catch (nextErr) {
+        console.warn("[DISPOSE_NEXT_LEAD]", nextErr);
+      }
 
       return NextResponse.json({ success: true, nextLead });
     });
   } catch (error: any) {
-    console.error("[DISPOSE]", error);
+    const errCode = typeof error?.code === "string" ? error.code : "";
+    console.error("[DISPOSE]", {
+      code: errCode,
+      message: error?.message,
+      detail: error?.detail,
+      leadId: id,
+    });
     return NextResponse.json(
-      { error: "Failed to log disposition" },
+      { error: errCode ? `Failed to log disposition (${errCode})` : "Failed to log disposition" },
       { status: 500 }
     );
   }
