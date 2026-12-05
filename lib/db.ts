@@ -100,6 +100,20 @@ async function ensureCoreSchema(client: PoolClient) {
     await client.query(`ALTER TABLE deals ADD COLUMN IF NOT EXISTS demo_done_at TIMESTAMPTZ;`);
     await client.query(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS utr_reference VARCHAR(150);`);
     await client.query(`UPDATE deals SET demo_done_at = COALESCE(updated_at, created_at) WHERE stage = 'demo_done' AND demo_done_at IS NULL;`);
+    await client.query(`
+      DELETE FROM call_logs
+      WHERE id IN (
+        SELECT id FROM (
+          SELECT id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY tenant_id, lead_id, rep_id, disposition, duration_seconds, date_trunc('minute', call_timestamp)
+                   ORDER BY (recording_url IS NOT NULL) DESC, call_timestamp ASC, id ASC
+                 ) AS rn
+          FROM call_logs
+        ) dupes
+        WHERE dupes.rn > 1
+      );
+    `).catch(() => {});
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS lead_stage_history (
