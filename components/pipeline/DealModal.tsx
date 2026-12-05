@@ -895,10 +895,6 @@ export function DealModal({
           toast.error(`UTR / Bank Reference is required for Closed Won in Package #${i + 1}`);
           return;
         }
-        if (!c.paymentScreenshotUrl || !c.paymentScreenshotUrl.trim()) {
-          toast.error(`Payment Screenshot upload is required for Closed Won in Package #${i + 1}`);
-          return;
-        }
       } else if (c.stage === "closed_lost") {
         if (!c.lostReason) {
           toast.error(`Please select a Lost Reason for Package #${i + 1}`);
@@ -2418,10 +2414,10 @@ export function DealModal({
                             />
                           </div>
 
-                          {/* 20. Payment Screenshot Upload (Required) */}
+                          {/* 20. Payment Screenshot Upload (Optional) */}
                           <div className="sm:col-span-2">
                             <label className="font-semibold text-[var(--text-secondary)] mb-1 block">
-                              Payment Screenshot <span className="text-rose-500">*</span>
+                              Payment Screenshot <span className="text-[var(--text-muted)] font-normal">(Optional)</span>
                             </label>
                             {item.paymentScreenshotUrl && item.paymentScreenshotUrl !== "NA" ? (
                               <div className="flex items-center justify-between gap-3 p-2.5 bg-[var(--bg-surface-1)] border border-emerald-200 rounded-xl">
